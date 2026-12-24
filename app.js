@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 
-import { AppViewModel } from './viewmodels/AppViewModel.js?v=20261117_v36';
-import { SceneView } from './views/SceneView.js?v=20261117_v36';
-import { UIView } from './views/UIView.js?v=20261117_v36';
+import { AppViewModel } from './viewmodels/AppViewModel.js?v=20261224_v44';
+import { SceneView } from './views/SceneView.js?v=20261224_v44';
+import { UIView } from './views/UIView.js?v=20261224_v44';
 
 /**
  * app.js
@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       sceneVM: appVM.sceneVM,
       dissectionVM: appVM.dissectionVM,
       landmarksVM: appVM.landmarksVM,
+      journeyVM: appVM.journeyVM,
       sceneView,
       uiView
     };

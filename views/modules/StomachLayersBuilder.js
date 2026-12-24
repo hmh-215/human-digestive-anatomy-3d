@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { computeTubeCutField, transferFieldFromNearest, buildCutTopology, buildCutLayerGeometry } from './CutawayGeometry.js?v=20261224_v44';
 
 /**
  * StomachLayersBuilder.js (HollowOrganLayersBuilder)
@@ -14,6 +15,9 @@ import * as THREE from 'three';
  * Guarantees strict histological ordering from INSIDE to OUTSIDE:
  *   Mucosa (innermost, smallest radius) -> Submucosa -> Stratum Circulare -> Stratum Longitudinale -> Serosa (outermost, largest radius)
  */
+// Cơ quan hình ống cuộn/gập: cắt theo trục lòng ống thay vì theo một mặt phẳng chung
+const TUBE_CUT_ORGANS = new Set(['small_intestine', 'large_intestine', 'bile_duct']);
+
 export class StomachLayersBuilder {
   constructor(proceduralTextures) {
     this.proceduralTextures = proceduralTextures;
@@ -27,6 +31,7 @@ export class StomachLayersBuilder {
     this.bileDuctWallMeshes = [];
     this.esophagusWallMeshes = [];
     this.baseCenterWorld = new THREE.Vector3(0.688, 0.339, 0.206);
+    this.cutSources = new Map(); // organId -> { geometry, insets, thickness, field, layersBySide }
 
     // Meshes in DigestiveSystem.glb that have a Blender Solidify inner duplicate shell (second half of vertices)
     this.solidifyMeshNames = new Set([
@@ -49,12 +54,8 @@ export class StomachLayersBuilder {
   setOrganCutSide(organId, side = 1.0) {
     this.organCutSides[organId] = side;
     const meshes = this.organLayersMap.get(organId);
-    if (meshes) {
-      meshes.forEach(m => {
-        if (m.material && m.material.userData && m.material.userData.uCutSide) {
-          m.material.userData.uCutSide.value = side;
-        }
-      });
+    if (meshes && meshes[0] && meshes[0].geometry.userData.cutTopology) {
+      this._setOrganCut(organId, true);
     }
   }
 
@@ -222,14 +223,7 @@ export class StomachLayersBuilder {
   }
 
   /**
-   * Computes the longitudinal tube centerline X (`aCutMidX`) for the esophagus
-   * using an O(N) 1D vertical bucket grid along Y with a 5-sample smoothing filter.
-   * This splits the esophagus along the longitudinal vertical axis (as shown in user illustration 1).
-   * By default, vertices with (x - midX) > 0 (anatomical left half) are cut/hidden,
-   * cleanly exposing the internal esophageal lumen.
-   */
-  /**
-   * Computes the longitudinal tube centerline X (`aCutMidX`) for the esophagus
+   * Computes the longitudinal tube centerline X for the esophagus
    * using continuous 1D Gaussian weighting along Y.
    * This splits the esophagus along the longitudinal vertical axis (as shown in user illustration 1)
    * with 100% C^inf smoothness and zero jagged edges.
@@ -289,7 +283,7 @@ export class StomachLayersBuilder {
   }
 
   /**
-   * Computes the local 50% anterior-posterior tube centerline Z (`aCutMidZ`) for each vertex
+   * Computes the local 50% anterior-posterior tube centerline Z for each vertex
    * of a hollow segment using Continuous Gaussian Moving Least Squares (GMLS).
    * Unlike discrete voxel/bucket grids, continuous Gaussian kernel weighting guarantees
    * C^inf mathematical smoothness across every triangle, eliminating all jagged steps
@@ -361,127 +355,8 @@ export class StomachLayersBuilder {
   }
 
   /**
-   * Computes the continuous 3D cut midline Z (`aCutMidZ`) across the entire large intestine (colon)
-   * guided by the clinical landmark trajectory shown in user illustration (ảnh minh họa ranh giới màu đỏ):
-   * 1. Cecum & Appendix: along lateral ridge (x ~ -8.2, y ~ 92.5, z ~ 1.2)
-   * 2. Ascending Colon: along lateral coronal crest (x ~ -8.8, y ~ 97..108, z ~ 1.8..3.4)
-   * 3. Hepatic Flexure: smooth curve over anterolateral flexure (x ~ -7.8..-5.5, y ~ 111..112.2, z ~ 4.0..5.0)
-   * 4. Transverse Colon: along superior/anterior crest across to splenic flexure (x ~ -2.8..6.8, y ~ 111..112, z ~ 6.4..7.5..5.0)
-   * 5. Splenic Flexure: smooth curve over anterolateral flexure (x ~ 8.8..9.2, y ~ 111.2..108, z ~ 3.5..1.8)
-   * 6. Descending Colon: along lateral coronal crest (x ~ 8.8..8.0, y ~ 103..90, z ~ 0.8..-1.4)
-   * 7. Sigmoid Colon: smooth loop down into pelvic cavity (x ~ 6.0..-1.0, y ~ 86..81.5, z ~ -2.8..-6.5)
-   *
-   * By combining Catmull-Rom spline projection with unified continuous Gaussian Moving Least Squares (GMLS),
-   * this guarantees C^inf mathematical smoothness across every triangle with ZERO jagged edges and ZERO flexure tears!
-   */
-  _computeColonCutMidZ(posAttr, cellSize = 0.70) {
-    const count = posAttr.count;
-    const midZ = new Float32Array(count);
-
-    const landmarks = [
-      new THREE.Vector3(-8.2, 92.5, 1.2),
-      new THREE.Vector3(-8.6, 97.0, 1.8),
-      new THREE.Vector3(-8.9, 103.0, 2.5),
-      new THREE.Vector3(-8.8, 108.0, 3.4),
-      new THREE.Vector3(-7.8, 111.0, 4.0),
-      new THREE.Vector3(-5.5, 112.2, 5.0),
-      new THREE.Vector3(-2.8, 111.2, 6.4),
-      new THREE.Vector3(0.5, 110.8, 7.5),
-      new THREE.Vector3(3.8, 111.2, 6.5),
-      new THREE.Vector3(6.8, 112.0, 5.0),
-      new THREE.Vector3(8.8, 111.2, 3.5),
-      new THREE.Vector3(9.2, 108.0, 1.8),
-      new THREE.Vector3(8.8, 103.0, 0.8),
-      new THREE.Vector3(8.4, 96.0, -0.2),
-      new THREE.Vector3(8.0, 90.0, -1.4),
-      new THREE.Vector3(6.0, 86.0, -2.8),
-      new THREE.Vector3(3.0, 84.0, -4.2),
-      new THREE.Vector3(0.5, 83.0, -5.5),
-      new THREE.Vector3(-1.0, 81.5, -6.5)
-    ];
-
-    const spline = new THREE.CatmullRomCurve3(landmarks, false, 'centripetal');
-    const splinePts = spline.getPoints(240);
-
-    const gridRes = cellSize;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (let i = 0; i < count; i++) {
-      const x = posAttr.getX(i);
-      const y = posAttr.getY(i);
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-
-    const anchors = [];
-    const radSq = (gridRes * 1.5) * (gridRes * 1.5);
-    for (let xg = minX; xg <= maxX; xg += gridRes) {
-      for (let yg = minY; yg <= maxY; yg += gridRes) {
-        let localMinZ = Infinity, localMaxZ = -Infinity;
-        let localCount = 0;
-        for (let i = 0; i < count; i++) {
-          const dx = posAttr.getX(i) - xg;
-          const dy = posAttr.getY(i) - yg;
-          if (dx * dx + dy * dy < radSq) {
-            const z = posAttr.getZ(i);
-            if (z < localMinZ) localMinZ = z;
-            if (z > localMaxZ) localMaxZ = z;
-            localCount++;
-          }
-        }
-        if (localCount >= 2) {
-          anchors.push({ x: xg, y: yg, z: 0.5 * (localMinZ + localMaxZ) });
-        }
-      }
-    }
-
-    const sigma = gridRes * 1.35;
-    const twoSigmaSq = 2.0 * sigma * sigma;
-    const cutoffSq = 9.0 * sigma * sigma;
-
-    for (let i = 0; i < count; i++) {
-      const qx = posAttr.getX(i);
-      const qy = posAttr.getY(i);
-      const qz = posAttr.getZ(i);
-
-      let weightSum = 0;
-      let sumZ = 0;
-
-      for (let j = 0; j < anchors.length; j++) {
-        const a = anchors[j];
-        const distSq = (a.x - qx) * (a.x - qx) + (a.y - qy) * (a.y - qy);
-        if (distSq < cutoffSq) {
-          const w = Math.exp(-distSq / twoSigmaSq);
-          weightSum += w;
-          sumZ += w * a.z;
-        }
-      }
-
-      const gmlsMidZ = (weightSum > 1e-6) ? (sumZ / weightSum) : qz;
-
-      let bestDistSq = Infinity;
-      let bestSplineZ = qz;
-      for (let k = 0; k < splinePts.length; k++) {
-        const sp = splinePts[k];
-        const sd2 = (sp.x - qx) * (sp.x - qx) + (sp.y - qy) * (sp.y - qy);
-        if (sd2 < bestDistSq) {
-          bestDistSq = sd2;
-          bestSplineZ = sp.z;
-        }
-      }
-
-      const splineWeight = 0.35;
-      midZ[i] = gmlsMidZ * (1.0 - splineWeight) + bestSplineZ * splineWeight;
-    }
-
-    return midZ;
-  }
-
-  /**
    * Merges an array of Three.js Meshes into a single unified BufferGeometry
-   * in their parent's local coordinate space, stripping any Solidify inner shells first
-   * and computing the unified continuous 50% tube centerline Z (`aCutMidZ`) across the whole organ.
+   * in their parent's local coordinate space, stripping any Solidify inner shells first.
    */
   _mergeMeshesToGeometry(meshes) {
     const positions = [];
@@ -532,10 +407,6 @@ export class StomachLayersBuilder {
     merged.setIndex(indices);
     merged.computeBoundingSphere();
     merged.computeBoundingBox();
-
-    // Unified continuous cut midline Z across the entire merged large intestine (no seam tears!)
-    const colonCutMidZ = this._computeColonCutMidZ(merged.attributes.position);
-    merged.setAttribute('aCutMidZ', new THREE.Float32BufferAttribute(colonCutMidZ, 1));
     return merged;
   }
 
@@ -618,15 +489,8 @@ export class StomachLayersBuilder {
           posAttr.getZ(i) + nz * dOffset
         );
       }
-      posAttr.needsUpdate = true;
-
-      // Precompute coronal cutaway midline metric matching the colon's cutting spline
-      const precomputedMidZ = this._computeColonCutMidZ(posAttr);
-      const cutDistArr = new Float32Array(posAttr.count);
-      for (let i = 0; i < posAttr.count; i++) {
-        cutDistArr[i] = posAttr.getZ(i) - precomputedMidZ[i];
-      }
-      epiploicGeo.setAttribute('aCutDist', new THREE.BufferAttribute(cutDistArr, 1));
+      epiploicGeo.computeBoundingBox();
+      epiploicGeo.computeBoundingSphere();
 
       const tex = this.proceduralTextures.getTextures();
       const epiploicMat = new THREE.MeshStandardMaterial({
@@ -636,37 +500,6 @@ export class StomachLayersBuilder {
         side: THREE.DoubleSide
       });
 
-      // Hook cutaway shader uniforms to the serosa layer's uniform objects so cutaways update synchronously
-      const serosaMat = layers[0].material;
-      if (serosaMat.userData && serosaMat.userData.uCutawayActive) {
-        epiploicMat.userData.uCutawayActive = serosaMat.userData.uCutawayActive;
-        epiploicMat.userData.uCutThreshold = serosaMat.userData.uCutThreshold;
-        epiploicMat.userData.uCutSide = serosaMat.userData.uCutSide;
-        epiploicMat.onBeforeCompile = (shader) => {
-          shader.uniforms.uCutawayActive = epiploicMat.userData.uCutawayActive;
-          shader.uniforms.uCutThreshold = epiploicMat.userData.uCutThreshold;
-          shader.uniforms.uCutSide = epiploicMat.userData.uCutSide;
-          shader.vertexShader = `
-            attribute float aCutDist;
-            varying float vCutDist;
-          ` + shader.vertexShader.replace(
-            '#include <begin_vertex>',
-            `#include <begin_vertex>
-             vCutDist = aCutDist;`
-          );
-          shader.fragmentShader = `
-            uniform float uCutawayActive;
-            uniform float uCutThreshold;
-            uniform float uCutSide;
-            varying float vCutDist;
-          ` + shader.fragmentShader.replace(
-            '#include <clipping_planes_fragment>',
-            `#include <clipping_planes_fragment>
-             if (uCutawayActive > 0.5 && (vCutDist * uCutSide) > uCutThreshold) discard;`
-          );
-        };
-      }
-
       const epiploicMesh = new THREE.Mesh(epiploicGeo, epiploicMat);
       epiploicMesh.name = 'colon_epiploic_appendages';
       epiploicMesh.castShadow = true;
@@ -674,6 +507,7 @@ export class StomachLayersBuilder {
       epiploicMesh.userData = {
         ...layers[0].userData,
         isEpiploicAppendage: true,
+        fullGeometry: epiploicGeo,
         wallLayerName: 'Bọng Mỡ Mạc Nối (Appendices Epiploicae)',
         wallLayerDesc: 'Túi mỡ phúc mạc đính dọc theo dải mạc nối của đại tràng',
         wallLayerColor: '#eab308'
@@ -682,6 +516,7 @@ export class StomachLayersBuilder {
       // Group directly with Serosa layer (layers[0])
       layers[0].add(epiploicMesh);
       layers[0].userData.epiploicMesh = epiploicMesh;
+      this.epiploicMesh = epiploicMesh;
     }
 
     return layers;
@@ -717,11 +552,6 @@ export class StomachLayersBuilder {
     }
     origGeo.computeBoundingSphere();
     origGeo.computeBoundingBox();
-
-    if (!origGeo.attributes.aCutMidZ) {
-      const midZ = this._computeSubMeshCutMidZ(origGeo.attributes.position, (organId === 'duodenum') ? 0.8 : 1.2);
-      origGeo.setAttribute('aCutMidZ', new THREE.Float32BufferAttribute(midZ, 1));
-    }
 
     const localCenter = new THREE.Vector3();
     const localSize = new THREE.Vector3(8, 8, 8);
@@ -806,93 +636,6 @@ export class StomachLayersBuilder {
     };
     const sysVec = organSysVecs[organId] || new THREE.Vector3(0, 0, 5);
 
-    // Anatomical Surface Landmarks defining the 50% Longitudinal Cut Boundary
-    // directly matching the clinical red lines in the user's illustration:
-    // 1. Stomach: Cardia/Upper body -> Mid anterior crest -> Lower antrum -> Pylorus
-    // 2. Duodenum: D1 -> Superior flexure -> D2 outer convexity -> Inferior flexure -> D3 horizontal
-    // 3. Colon: Cecum & Appendix -> Ascending -> Hepatic flexure -> Transverse -> Splenic flexure -> Descending -> Sigmoid (Anterior Taenia Libera)
-    // 4. Esophagus: Cervical -> Thoracic -> Abdominal anterior midline
-    // 5. Gallbladder: Fundus dome arc -> Anterior body
-    // 6. Small Intestine: Longitudinal mesenteric loop pathway
-    const organCutPolylines = {
-      stomach: [
-        new THREE.Vector3(1.8, 120.0, 4.0),
-        new THREE.Vector3(5.5, 117.0, 5.0),
-        new THREE.Vector3(8.0, 115.5, 4.2),
-        new THREE.Vector3(2.0, 112.5, 5.2),
-        new THREE.Vector3(-2.5, 113.0, 5.5)
-      ],
-      duodenum: [
-        new THREE.Vector3(-1.8, 113.5, 4.0),
-        new THREE.Vector3(-5.5, 113.0, 3.8),
-        new THREE.Vector3(-6.2, 109.0, 3.5),
-        new THREE.Vector3(-5.5, 105.5, 3.2),
-        new THREE.Vector3(-2.5, 105.0, 2.8)
-      ],
-      large_intestine: [
-        new THREE.Vector3(-8.2, 92.5, 1.2),
-        new THREE.Vector3(-8.6, 97.0, 1.8),
-        new THREE.Vector3(-8.9, 103.0, 2.5),
-        new THREE.Vector3(-8.8, 108.0, 3.4),
-        new THREE.Vector3(-7.8, 111.0, 4.0),
-        new THREE.Vector3(-5.5, 112.2, 5.0),
-        new THREE.Vector3(-2.8, 111.2, 6.4),
-        new THREE.Vector3(0.5, 110.8, 7.5),
-        new THREE.Vector3(3.8, 111.2, 6.5),
-        new THREE.Vector3(6.8, 112.0, 5.0),
-        new THREE.Vector3(8.8, 111.2, 3.5),
-        new THREE.Vector3(9.2, 108.0, 1.8),
-        new THREE.Vector3(8.8, 103.0, 0.8),
-        new THREE.Vector3(8.4, 96.0, -0.2),
-        new THREE.Vector3(8.0, 90.0, -1.4),
-        new THREE.Vector3(6.0, 86.0, -2.8),
-        new THREE.Vector3(3.0, 84.0, -4.2),
-        new THREE.Vector3(0.5, 83.0, -5.5),
-        new THREE.Vector3(-1.0, 81.5, -6.5)
-      ],
-      esophagus: [
-        new THREE.Vector3(0.2, 146.0, 0.2),
-        new THREE.Vector3(0.4, 133.0, 0.5),
-        new THREE.Vector3(0.8, 120.0, 1.2)
-      ],
-      gallbladder_tree: [
-        new THREE.Vector3(-5.8, 112.5, 6.2),
-        new THREE.Vector3(-4.5, 113.8, 7.5),
-        new THREE.Vector3(-3.2, 114.5, 5.8)
-      ],
-      bile_duct: [
-        new THREE.Vector3(-4.5, 115.0, 3.5),
-        new THREE.Vector3(-3.0, 112.0, 3.5),
-        new THREE.Vector3(-2.0, 109.0, 3.2)
-      ],
-      small_intestine: [
-        new THREE.Vector3(-2.0, 108.0, 5.5),
-        new THREE.Vector3(-3.5, 101.0, 6.2),
-        new THREE.Vector3(0.0, 96.0, 6.5),
-        new THREE.Vector3(4.0, 93.0, 5.8),
-        new THREE.Vector3(6.5, 96.0, 4.8)
-      ]
-    };
-
-    // Precompute cut plane/line metrics for the base geometry based on organ morphology
-    let precomputedMidValues = null;
-    if (organId === 'esophagus') {
-      // Longitudinal tube centerline X (median cut dividing left and right halves) with C^inf Gaussian weighting
-      precomputedMidValues = this._computeEsophagusCutMidX(origGeo.attributes.position, 0.75);
-    } else if (organId === 'stomach') {
-      // Coronal bisection along Greater Curvature (bờ cong lớn) & Lesser Curvature (bờ cong nhỏ)
-      // matching the 3 views in user illustration 2 (ảnh 2) with C^inf continuous Gaussian MLS
-      precomputedMidValues = this._computeSubMeshCutMidZ(origGeo.attributes.position, 1.0);
-    } else if (organId === 'duodenum') {
-      // Continuous C-loop tube centerline cut tracing D1 -> D2 -> D3 -> D4
-      // matching crest and longitudinal lines in user illustration 3 (ảnh 3) with C^inf continuous GMLS on 3,524 subdivided verts
-      precomputedMidValues = this._computeSubMeshCutMidZ(origGeo.attributes.position, 0.75);
-    } else if (organId === 'large_intestine') {
-      precomputedMidValues = origGeo.attributes.aCutMidZ ? origGeo.attributes.aCutMidZ.array : this._computeColonCutMidZ(origGeo.attributes.position);
-    } else {
-      precomputedMidValues = this._computeSubMeshCutMidZ(origGeo.attributes.position, 1.0);
-    }
-
     const layerMeshes = [];
 
     wallLayersDef.forEach((layerDef, idx) => {
@@ -900,71 +643,19 @@ export class StomachLayersBuilder {
       const geo = origGeo.clone();
       const posAttr = geo.attributes.position;
       const normAttr = geo.attributes.normal;
-      const cutDistArr = new Float32Array(posAttr.count);
 
-      for (let i = 0; i < posAttr.count; i++) {
-        const x0 = posAttr.getX(i);
-        const y0 = posAttr.getY(i);
-        const z0 = posAttr.getZ(i);
-
-        let cutDist = 0;
-        if (organId === 'esophagus') {
-          // Esophagus: X relative to longitudinal midline X(Y).
-          // cutDist > 0 is anatomical left half (+X); cutDist <= 0 is right half (-X).
-          cutDist = x0 - precomputedMidValues[i];
-        } else {
-          // Stomach, Duodenum, Colon, Gallbladder, Small Intestine: Z relative to anatomical tube/coronal midline Z(X, Y).
-          cutDist = z0 - precomputedMidValues[i];
-        }
-
-        cutDistArr[i] = cutDist;
-
-        if (d > 0) {
+      if (d > 0) {
+        for (let i = 0; i < posAttr.count; i++) {
           posAttr.setXYZ(
             i,
-            x0 - normAttr.getX(i) * d,
-            y0 - normAttr.getY(i) * d,
-            z0 - normAttr.getZ(i) * d
+            posAttr.getX(i) - normAttr.getX(i) * d,
+            posAttr.getY(i) - normAttr.getY(i) * d,
+            posAttr.getZ(i) - normAttr.getZ(i) * d
           );
         }
       }
-      if (d > 0) {
-        posAttr.needsUpdate = true;
-      }
-      geo.setAttribute('aCutDist', new THREE.BufferAttribute(cutDistArr, 1));
 
-      const mat = (materials[idx] || materials[0]).clone();
-      // Do NOT use artificial polygonOffset, so the 24-bit hardware depth buffer uses true 3D vertex depths:
-      // - On the exterior, Serosa (d = 0) is physically outermost and wins naturally.
-      // - Inside the open cutaway lumen, Mucosa (d = maxInset) is physically innermost (closest to camera on the posterior wall) and wins naturally!
-      mat.polygonOffset = false;
-
-      mat.userData.uCutawayActive = { value: 0.0 };
-      mat.userData.uCutThreshold = { value: 0.0 };
-      mat.userData.uCutSide = { value: (this.organCutSides[organId] !== undefined) ? this.organCutSides[organId] : 1.0 };
-      mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uCutawayActive = mat.userData.uCutawayActive;
-        shader.uniforms.uCutThreshold = mat.userData.uCutThreshold;
-        shader.uniforms.uCutSide = mat.userData.uCutSide;
-        shader.vertexShader = `
-          attribute float aCutDist;
-          varying float vCutDist;
-        ` + shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-           vCutDist = aCutDist;`
-        );
-        shader.fragmentShader = `
-          uniform float uCutawayActive;
-          uniform float uCutThreshold;
-          uniform float uCutSide;
-          varying float vCutDist;
-        ` + shader.fragmentShader.replace(
-          '#include <clipping_planes_fragment>',
-          `#include <clipping_planes_fragment>
-           if (uCutawayActive > 0.5 && (vCutDist * uCutSide) > uCutThreshold) discard;`
-        );
-      };
+      const mat = materials[idx] || materials[0].clone();
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = layerDef.id;
@@ -988,6 +679,7 @@ export class StomachLayersBuilder {
         wallLayerThickness: layerDef.thickness || '',
         wallLayerDesc: layerDef.description || '',
         rawName: layerDef.name,
+        fullGeometry: geo,
         localCenter: localCenter.clone(),
         localSize: localSize.clone(),
         initialPos: baseMesh.position.clone(),
@@ -1001,6 +693,12 @@ export class StomachLayersBuilder {
 
     baseMesh.visible = false;
     this.organLayersMap.set(organId, layerMeshes);
+    this.cutSources.set(organId, {
+      geometry: origGeo,
+      thickness: maxInset / Math.max(1, count - 1),
+      field: null,
+      layersBySide: new Map()
+    });
 
     if (organId === 'stomach') {
       this.stomachWallMeshes = layerMeshes;
@@ -1341,54 +1039,94 @@ export class StomachLayersBuilder {
   }
 
   /**
-   * Task 2: Updates per-organ and per-layer local 50% longitudinal cutaway clipping planes.
-   * Each hollow organ layer is cut at its own exact 50% Z midpoint (worldCenter.z),
-   * with a stepped histological rim when assembled so the order from inside to outside:
-   *   Mucosa (innermost) -> Submucosa -> Stratum -> Serosa (outermost)
-   * is clearly visible without any layer clipping.
+   * Trường khoảng cách tới mặt cắt của một cơ quan (> 0 là nửa bị bỏ). Chỉ tính một lần.
    */
-  updateClipping(selectedOrganId, isCutawayOpen, wallExplodeFactor) {
-    if (typeof selectedOrganId === 'boolean') {
-      wallExplodeFactor = isCutawayOpen;
-      isCutawayOpen = selectedOrganId;
-      selectedOrganId = null;
+  _getCutField(organId) {
+    const source = this.cutSources.get(organId);
+    if (!source.field) {
+      const geo = source.geometry;
+      const pos = geo.attributes.position;
+      if (TUBE_CUT_ORGANS.has(organId)) {
+        source.field = computeTubeCutField(pos, geo.index, organId === 'large_intestine' ? this._computeSubMeshCutMidZ(pos, 0.7) : null);
+      } else {
+        // Thực quản cắt đứng dọc (nửa trái/phải), các tạng còn lại cắt đứng ngang (nửa trước/sau)
+        const isSagittal = organId === 'esophagus';
+        const mid = isSagittal ? this._computeEsophagusCutMidX(pos, 0.75) : this._computeSubMeshCutMidZ(pos, organId === 'duodenum' ? 0.75 : 1.0);
+        source.field = mid.map((m, i) => (isSagittal ? pos.getX(i) : pos.getZ(i)) - m);
+      }
     }
+    return source.field;
+  }
 
-    const t = Math.max(0, Math.min(1, wallExplodeFactor || 0));
+  /**
+   * Dựng (và nhớ lại) hình học đã cắt cho mọi lớp của một cơ quan.
+   */
+  prepareCutaway(organId) {
+    const source = this.cutSources.get(organId);
+    const meshes = this.organLayersMap.get(organId);
+    if (!source || !meshes) return null;
+    const side = this.getOrganCutSide(organId);
+    if (!source.layersBySide.has(side)) {
+      const topology = buildCutTopology(source.geometry.index, this._getCutField(organId), side);
+      const normals = source.geometry.attributes.normal;
+      source.layersBySide.set(side, meshes.map(m => buildCutLayerGeometry(m.userData.fullGeometry, topology, source.thickness, normals)));
+    }
+    return source.layersBySide.get(side);
+  }
 
+  /** Dựng sẵn mặt cắt trong lúc trình duyệt rảnh, mỗi lượt một cơ quan. */
+  prewarmCutaways() {
+    const queue = Array.from(this.cutSources.keys());
+    const schedule = window.requestIdleCallback
+      ? (cb) => window.requestIdleCallback(cb, { timeout: 250 })
+      : (cb) => setTimeout(cb, 60);
+    const next = () => {
+      const organId = queue.shift();
+      if (!organId) return;
+      this.prepareCutaway(organId);
+      if (organId === 'large_intestine' && this.epiploicMesh) this._getEpiploicCutGeometry();
+      schedule(next);
+    };
+    schedule(next);
+  }
+
+  /**
+   * Dải bọng mỡ bám trên thanh mạc đại tràng: lấy giá trị cắt của đỉnh thanh mạc gần nhất.
+   */
+  _getEpiploicCutGeometry() {
+    const side = this.getOrganCutSide('large_intestine');
+    const cache = this.epiploicMesh.userData.cutBySide || (this.epiploicMesh.userData.cutBySide = new Map());
+    if (!cache.has(side)) {
+      const full = this.epiploicMesh.userData.fullGeometry;
+      const field = transferFieldFromNearest(
+        this.cutSources.get('large_intestine').geometry.attributes.position,
+        this._getCutField('large_intestine'),
+        full.attributes.position
+      );
+      cache.set(side, buildCutLayerGeometry(full, buildCutTopology(full.index, field, side), 0, full.attributes.normal));
+    }
+    return cache.get(side);
+  }
+
+  _setOrganCut(organId, isCut) {
+    const meshes = this.organLayersMap.get(organId);
+    const cutGeometries = isCut ? this.prepareCutaway(organId) : null;
+    meshes.forEach((mesh, idx) => {
+      mesh.geometry = cutGeometries ? cutGeometries[idx] : mesh.userData.fullGeometry;
+    });
+    if (organId === 'large_intestine' && this.epiploicMesh) {
+      this.epiploicMesh.geometry = isCut ? this._getEpiploicCutGeometry() : this.epiploicMesh.userData.fullGeometry;
+    }
+  }
+
+  /**
+   * Bật/tắt mặt cắt dọc 50%: cơ quan đang chọn, hoặc mọi tạng rỗng khi xem toàn hệ thống.
+   */
+  updateClipping(selectedOrganId, isCutawayOpen) {
     this.organLayersMap.forEach((meshes, organId) => {
-      const shouldClipThisOrgan = isCutawayOpen && ((!selectedOrganId) || (selectedOrganId === organId) || (selectedOrganId === 'gallbladder_tree' && organId === 'bile_duct'));
-      const N = meshes.length;
-
-      meshes.forEach((mesh, idx) => {
-        if (!mesh.material) return;
-        mesh.material.clippingPlanes = null;
-
-        const uActive = mesh.material.userData && mesh.material.userData.uCutawayActive;
-        const uThresh = mesh.material.userData && mesh.material.userData.uCutThreshold;
-        const uSide = mesh.material.userData && mesh.material.userData.uCutSide;
-
-        if (!shouldClipThisOrgan) {
-          if (uActive) uActive.value = 0.0;
-          if (uThresh) uThresh.value = 0.0;
-          return;
-        }
-
-        // When assembled (t < 0.15), terrace the cut edge from Serosa (outermost, idx=0, threshold > 0)
-        // down to Mucosa (innermost, idx=N-1, threshold < 0) so each outer layer wraps cleanly around
-        // the inner layers (inside -> outside: Mucosa > Submucosa > Stratum > Serosa, matching Figure 3).
-        // When exploded (t >= 0.15), cut every layer at its exact 50.0% tube midline (threshold = 0)!
-        const assembleBlend = Math.max(0, 1 - (t / 0.15));
-        const centeredIdx = ((N - 1) / 2.0) - idx;
-        const rimStep = (organId === 'small_intestine') ? 0.02 : 0.06;
-
-        if (uActive) uActive.value = 1.0;
-        if (uThresh) uThresh.value = assembleBlend * centeredIdx * rimStep;
-        if (uSide) {
-          const sideVal = (this.organCutSides && this.organCutSides[organId] !== undefined) ? this.organCutSides[organId] : 1.0;
-          uSide.value = sideVal;
-        }
-      });
+      const isTarget = !selectedOrganId || selectedOrganId === organId ||
+        (selectedOrganId === 'gallbladder_tree' && organId === 'bile_duct');
+      this._setOrganCut(organId, Boolean(isCutawayOpen && isTarget));
     });
   }
 }

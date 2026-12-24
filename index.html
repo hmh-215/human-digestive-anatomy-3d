@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>3D HỆ TIÊU HÓA NGƯỜI — Giải Phẫu Bóc Tách &amp; Mô Học ĐHYHN</title>
 
-  <!-- Google Fonts: Be Vietnam Pro, Newsreader (từ anatomy-theme.css) & JetBrains Mono -->
+  <!-- Google Fonts: Be Vietnam Pro (UI), Newsreader (Latin giải phẫu) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Newsreader:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/theme.css?v=20261117_v36">
-  <link rel="stylesheet" href="./assets/css/layout-portrait.css?v=20261117_v36">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261224_v44">
+  <link rel="stylesheet" href="./assets/css/layout-portrait.css?v=20261224_v44">
   <link rel="icon" href="data:,">
 
   <!-- ES Module Import Map (Three.js 100% Offline Local Bundle) -->
@@ -24,311 +24,252 @@
   }
   </script>
 </head>
-<body>
+<body data-active-mode="dissection" data-section="3d">
   <div id="app-container">
 
-    <!-- ===================== TOP HEADER & NAVIGATION BAR ===================== -->
-    <header class="site-header app-header" id="top-nav-bar">
-      <div class="header-inner">
-        <!-- BRAND BADGE / LOGO -->
-        <div class="brand" id="brand-logo">
-          <span class="brand-title">3D HỆ TIÊU HÓA NGƯỜI</span>
-          <span class="brand-sub">Giải Phẫu Bóc Tách ĐHYHN</span>
-        </div>
-
-        <!-- MAIN NAVIGATION TABS -->
-        <nav class="main-nav" aria-label="Điều hướng chính">
-          <ul class="nav-list">
-            <li class="nav-item">
-              <button type="button" class="nav-link nav-tab nav-tab-btn active is-active" id="nav-btn-3d" data-section="section-3d-model" aria-selected="true">
-                <span class="nav-tab-title">Mô hình 3D</span>
-              </button>
-            </li>
-            <li class="nav-item">
-              <button type="button" class="nav-link nav-tab nav-tab-btn" id="nav-btn-help" data-section="section-help" aria-selected="false">
-                <span class="nav-tab-title">Trợ giúp</span>
-              </button>
-            </li>
-          </ul>
-        </nav>
-
-        <!-- RIGHT HEADER ACTIONS: MODE SWITCHER & EXPANDABLE SEARCH -->
-        <div class="header-actions">
-          <!-- MODE SWITCHER PILLS (Segmented Switch) -->
-          <nav class="mode-switcher btn-segment-group" id="mode-switcher" aria-label="Chuyển chế độ quan sát">
-            <button type="button" class="mode-pill btn-segment active is-active" data-mode="dissection">Bóc Tách Giải Phẫu</button>
-            <button type="button" class="mode-pill btn-segment" data-mode="pathology">Điểm Mốc Lâm Sàng</button>
-          </nav>
-
-          <!-- REALTIME EXPANDABLE SEARCH BAR -->
-          <div class="expandable-search" id="expandable-search">
-            <div class="search-input-wrapper">
-              <input type="text" id="organ-search" class="search-input input" placeholder="Tìm kiếm bộ phận, cơ quan..." autocomplete="off">
-              <button type="button" id="btn-search-clear" class="search-clear-btn hidden" title="Xóa tìm kiếm">✕</button>
-            </div>
-            <div id="search-results" class="search-results-dropdown hidden"></div>
-          </div>
-
-          <!-- ACTION BUTTONS -->
-          <button type="button" id="btn-reset-camera" class="action-btn btn" title="Căn lại góc nhìn tiêu chuẩn">Căn Lại</button>
-          <button type="button" id="btn-theme-toggle" class="action-btn hidden" style="display:none;" aria-hidden="true">Theme</button>
-        </div>
+    <!-- ===================== THANH ĐIỀU HƯỚNG ĐỎ ===================== -->
+    <header class="rail" id="top-nav-bar">
+      <div class="brand" id="brand-logo">
+        <span class="brand-sub">Giải phẫu 3D</span>
+        <span class="brand-title">Hệ Tiêu Hóa</span>
       </div>
+      <nav class="rail-nav" id="mode-switcher" aria-label="Điều hướng chính">
+        <button type="button" class="rail-item mode-pill active is-active" data-mode="dissection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.500-9 4.500-9-4.500z"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500"/></svg>
+          <span class="rail-text"><span class="rail-label" data-short="Bóc tách"><span>Bóc tách giải phẫu</span></span><span class="rail-desc">Từng lớp và mặt cắt</span></span>
+        </button>
+        <button type="button" class="rail-item mode-pill" data-mode="physiology">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.500"/><path d="M8.500 5H15a3.500 3.500 0 0 1 0 7H9a3.500 3.500 0 0 0 0 7h8"/><path d="m14.500 16 3 3-3 3"/></svg>
+          <span class="rail-text"><span class="rail-label" data-short="Hành trình"><span>Hành trình thức ăn</span></span><span class="rail-desc">Từ miệng tới trực tràng</span></span>
+        </button>
+        <button type="button" class="rail-item mode-pill" data-mode="pathology">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>
+          <span class="rail-text"><span class="rail-label" data-short="Lâm sàng"><span>Điểm mốc lâm sàng</span></span><span class="rail-desc">Ngoại khoa và bệnh học</span></span>
+        </button>
+        <button type="button" class="rail-item nav-tab-btn" id="nav-btn-help" data-section="section-help" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.800v.100"/></svg>
+          <span class="rail-text"><span class="rail-label" data-short="Trợ giúp"><span>Trợ giúp</span></span><span class="rail-desc">Cách điều khiển mô hình</span></span>
+        </button>
+      </nav>
     </header>
 
-    <!-- ===================== SECTION 1: MÔ HÌNH 3D HỆ TIÊU HÓA ===================== -->
+    <!-- ===================== LƯU Ý Y KHOA ===================== -->
+    <footer class="disclaimer" aria-label="Lưu ý y khoa">
+      <p>Nội dung phục vụ học tập, <strong>không thay thế chẩn đoán hay chỉ định của bác sĩ</strong>.</p>
+      <details>
+        <summary>Lưu ý đầy đủ, nguồn</summary>
+        <p>Ứng dụng 3D phục vụ mục đích giáo dục, đào tạo và tham khảo trực quan về giải phẫu, mô học và định vị điểm mốc lâm sàng hệ tiêu hóa người theo chuẩn ĐHYHN và TA2, không thay thế cho chẩn đoán hay chỉ định ngoại khoa chính thức.</p>
+        <p>Mô hình 3D: <a href="https://z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0). Dữ liệu: Giáo trình Giải phẫu ĐHYHN, Netter và Terminologia Anatomica.</p>
+      </details>
+    </footer>
+
+    <!-- ===================== MÔ HÌNH 3D ===================== -->
     <main class="app-layout" id="section-3d-model">
-      <!-- 3D WEBGL VIEWPORT CANVAS -->
-      <div id="canvas-container"></div>
 
-      <!-- MOBILE PORTRAIT PANEL TOGGLE BUTTON (Double Chevron Circle - Chỉ hiển thị ở Portrait Mobile) -->
-      <button type="button" id="portrait-panel-toggle" class="portrait-panel-toggle" aria-label="Mở bảng điều khiển" aria-expanded="false">
-        <svg class="portrait-toggle-icon icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="17 16 12 11 7 16"></polyline>
-          <polyline points="17 10 12 5 7 10"></polyline>
-        </svg>
-        <svg class="portrait-toggle-icon icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="7 8 12 13 17 8"></polyline>
-          <polyline points="7 14 12 19 17 14"></polyline>
-        </svg>
-      </button>
-
-      <!-- CLINICAL LANDMARKS PANEL (CHỈ HIỆN Ở CHẾ ĐỘ LÂM SÀNG) -->
-      <aside id="landmarks-panel" class="landmarks-panel panel panel-left hidden">
-        <div class="landmarks-panel-header">
-          <h4>Điểm Mốc Ngoại Khoa &amp; Bệnh Học</h4>
-        </div>
-
-        <!-- TORSO SKIN OPACITY SLIDER FOR CLINICAL SURFACE PALPATION -->
-        <div class="torso-control-box">
-          <div class="slider-label-row">
-            <span class="torso-label-text">Độ Mờ Da Thân Mình:</span>
-            <span id="torso-opacity-value" class="torso-opacity-badge percent-badge">50%</span>
-          </div>
-          <input type="range" id="torso-opacity-slider" class="layer-slider" min="0" max="1" step="0.05" value="0.50" style="--progress: 50%;">
-          <div class="torso-range-hints">
-            <span>0% (Ẩn Da)</span>
-            <span>50% (Bán Thấu)</span>
-            <span>100% (Khám Da)</span>
+      <section class="viewport-column">
+        <div class="stage-head">
+          <h1 class="stage-title" id="dock-context-title">Toàn hệ tiêu hóa</h1>
+          <div class="stage-pills" role="group" aria-label="Phạm vi quan sát">
+            <button type="button" id="tab-btn-system" class="pill only-dissection active is-active" data-tab="system">Toàn hệ thống</button>
+            <button type="button" id="tab-btn-organ" class="pill only-dissection" data-tab="organ">Cô lập bộ phận</button>
+            <button type="button" id="btn-reset-camera" class="pill pill-end" title="Căn lại góc nhìn tiêu chuẩn">Căn lại</button>
           </div>
         </div>
 
-        <!-- QUICK ASPECT TOGGLE (FRONT ABDOMEN vs DORSAL BACK) -->
-        <div class="aspect-toggle-row">
-          <button type="button" id="btn-view-front" class="mini-btn btn aspect-btn" title="Quan sát mặt trước thành bụng">Mặt Trước</button>
-          <button type="button" id="btn-view-back" class="mini-btn btn aspect-btn aspect-btn-alt" title="Quan sát mặt lưng sau (Cơn đau tụy Mayo-Robson &amp; Grey Turner)">Mặt Sau</button>
-        </div>
+        <!-- 3D WEBGL VIEWPORT CANVAS -->
+        <div id="canvas-container"></div>
 
-        <div id="landmarks-list" class="landmarks-list-scroll"></div>
-      </aside>
-
-      <!-- 2-TAB CONTEXT-AWARE DISSECTION DOCK (GÓC DƯỚI BÊN TRÁI) -->
-      <section id="dissection-dock" class="dissection-dock panel panel-left">
-        <!-- 2 SEPARATE TABS -->
-        <div class="dock-tabs tabs">
-          <button type="button" id="tab-btn-system" class="dock-tab tab active is-active" data-tab="system">
-            Toàn Hệ Thống
-          </button>
-          <button type="button" id="tab-btn-organ" class="dock-tab tab" data-tab="organ">
-            Cô Lập Bộ Phận
-          </button>
-        </div>
-
-        <!-- ACTIVE CONTEXT HEADER -->
-        <div class="dock-context-header">
-          <div class="dock-context-info">
-            <span id="dock-context-sub" class="dock-context-label section-label">CHẾ ĐỘ TOÀN HỆ THỐNG</span>
-            <h3 id="dock-context-title" class="organ-title">Toàn Hệ Tiêu Hóa</h3>
+        <!-- Thanh điều khiển dưới mô hình: Bóc tách -->
+        <div class="dock only-dissection">
+          <div class="explode-control-card">
+            <button type="button" id="btn-animate-explode" class="btn btn-primary explode-trigger-btn" title="Tự động bung hoặc thu gọn các lớp">Tách lớp</button>
+            <div class="explode-main">
+              <div class="slider-label-row">
+                <span id="explode-mode-label" class="explode-label-title">Xếp hàng toàn hệ thống</span>
+                <span id="explode-value-badge" class="slider-num">0%</span>
+              </div>
+              <input type="range" id="unified-explode-slider" class="slider" min="0" max="1" step="0.01" value="0" aria-label="Mức tách lớp">
+              <p id="explode-helper-text" class="explode-helper-text">Kéo thanh trượt hoặc bấm nút để xếp toàn bộ cơ quan và lớp mô học theo 4 hàng ngang</p>
+            </div>
           </div>
-          <button type="button" id="btn-back-system" class="mini-btn btn hidden" title="Quay về Tab Toàn hệ thống">← Toàn hệ thống</button>
-        </div>
-
-        <!-- TAB 1 PANE: WHOLE SYSTEM KNOLLING CATALOG INFO -->
-        <div id="tab-pane-system" class="dock-tab-pane">
-          <div class="system-knolling-banner">
-            <span><strong>Bố cục Xếp Hàng (Knolling 4 Hàng):</strong> Khi tách lớp, toàn bộ các tạng, 8 hạ phân thùy gan &amp; các lớp mô học sẽ xếp thành 4 hàng ngang trực quan.</span>
+          <div class="dock-tools">
+            <div class="segmented" role="group" aria-label="Cách tô màu mô hình">
+              <button type="button" id="label-mode-layers" class="segment active" aria-pressed="true">Mô học</button>
+              <button type="button" id="label-mode-regions" class="segment" aria-pressed="false">Phân vùng</button>
+            </div>
+            <button type="button" id="btn-stomach-cutaway" class="btn" title="Mặt phẳng cắt dọc 50% chiều sâu cho từng lớp của bộ phận đang xem">Mặt cắt dọc 50%</button>
+            <button type="button" id="btn-isolate" class="btn" title="Chỉ hiển thị cơ quan đang chọn">Cô lập</button>
           </div>
         </div>
 
-        <!-- TAB 2 PANE: ISOLATED ORGAN ANATOMICAL BODY MAP -->
-        <div id="tab-pane-organ" class="dock-tab-pane hidden">
-          <!-- INTERACTIVE ANATOMICAL BODY MAP (CLINICAL SURFACE ANATOMY) -->
-          <div id="organ-bodymap-container" class="anatomical-body-map-card">
-            <svg class="body-silhouette-svg" viewBox="0 0 320 370" preserveAspectRatio="xMidYMid meet">
-              <!-- Head & Chin Contour -->
-              <path d="M 136 22 C 136 10, 184 10, 184 22 C 184 32, 190 40, 190 48 C 190 56, 182 60, 174 62 C 168 65, 160 65, 152 62 C 144 60, 136 56, 136 48 C 136 40, 142 32, 136 22 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              
-              <!-- Neck & Clavicles -->
-              <path d="M 144 63 L 140 76 C 122 78, 92 86, 68 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M 176 63 L 180 76 C 198 78, 228 86, 252 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M 142 75 Q 110 74 80 88" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.6" />
-              <path d="M 178 75 Q 210 74 240 88" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.6" />
-
-              <!-- Torso & Flank Outlines (Wide Torso fitting Clinical Anatomy) -->
-              <path d="M 68 104 C 64 122, 66 160, 68 195 C 70 230, 74 255, 72 290 C 70 315, 68 335, 76 355" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M 252 104 C 256 122, 254 160, 252 195 C 250 230, 246 255, 248 290 C 250 315, 252 335, 244 355" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-
-              <!-- Diaphragmatic Dome & Costal Margin -->
-              <path d="M 68 152 C 96 130, 130 114, 160 110 C 190 114, 224 130, 252 152" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3,3" opacity="0.6" />
-              <circle cx="160" cy="110" r="2.2" fill="currentColor" opacity="0.6" />
-
-              <!-- Transpyloric Plane (L1) -->
-              <line x1="88" y1="205" x2="232" y2="205" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2,2" opacity="0.35" />
-
-              <!-- Umbilicus -->
-              <circle cx="160" cy="254" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.65" />
-
-              <!-- Inguinal Fold & Pelvic Brim -->
-              <path d="M 76 322 C 95 330, 130 348, 154 352" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4" />
-              <path d="M 244 322 C 225 330, 190 348, 166 352" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4" />
-
-              <!-- Median Sagittal Symmetry Axis -->
-              <line x1="160" y1="12" x2="160" y2="360" stroke="rgba(148, 163, 184, 0.35)" stroke-width="1.2" stroke-dasharray="3,3" />
-            </svg>
-
-            <!-- Interactive Anatomical Body Pins -->
-            <button type="button" class="organ-chip body-pin pin-oral" data-organ="oral_cavity" title="Vùng Miệng (Hầu, Lưỡi, Khung Hàm &amp; Răng)">Vùng Miệng</button>
-            <button type="button" class="organ-chip body-pin pin-esophagus" data-organ="esophagus" title="Thực Quản">Thực Quản</button>
-            <button type="button" class="organ-chip body-pin pin-liver" data-organ="liver" title="Gan (I–VIII Couinaud)">Gan</button>
-            <button type="button" class="organ-chip body-pin pin-stomach" data-organ="stomach" title="Dạ Dày">Dạ Dày</button>
-            <button type="button" class="organ-chip body-pin pin-gallbladder" data-organ="gallbladder_tree" title="Túi Mật &amp; Đường Dẫn Mật">Túi Mật</button>
-            <button type="button" class="organ-chip body-pin pin-pancreas" data-organ="pancreas" title="Tuyến Tụy &amp; Cây Ống Tụy">Tụy</button>
-            <button type="button" class="organ-chip body-pin pin-duodenum" data-organ="duodenum" title="Tá Tràng Quai Chữ C">Tá Tràng</button>
-            <button type="button" class="organ-chip body-pin pin-portal" data-organ="portal_system" title="Hệ Thống Mạch Máu Cửa Gan">Mạch Cửa</button>
-            <button type="button" class="organ-chip body-pin pin-small-int" data-organ="small_intestine" title="Ruột Non - Hỗng Tràng &amp; Hồi Tràng">Ruột Non</button>
-            <button type="button" class="organ-chip body-pin pin-peritoneum" data-organ="peritoneum_omentum" title="Phúc Mạc &amp; Mạc Nối">Phúc Mạc</button>
-            <button type="button" class="organ-chip body-pin pin-large-int" data-organ="large_intestine" title="Đại Tràng Toàn Khung &amp; Ruột Thừa">Đại Tràng</button>
+        <!-- Thanh điều khiển dưới mô hình: Hành trình thức ăn (JourneyPanelView) -->
+        <div class="dock only-journey" id="journey-dock">
+          <div class="journey-now" aria-live="polite">
+            <p id="journey-place" class="journey-place"></p>
+            <h2 id="journey-step-name" class="journey-step-name"></h2>
+            <p id="journey-summary" class="journey-summary"></p>
+          </div>
+          <div id="journey-bar" class="journey-bar" role="group" aria-label="Chọn bước"></div>
+          <div class="journey-controls">
+            <button type="button" class="btn" data-journey="previous">Bước trước</button>
+            <button type="button" class="btn journey-play" data-journey="play">Dừng</button>
+            <button type="button" class="btn btn-primary" data-journey="next">Bước sau</button>
+            <span class="journey-options">
+              <button type="button" class="btn" data-journey="continuous" title="Hết bước thì tự sang bước sau">Chạy liên tục</button>
+              <button type="button" class="btn" data-journey="follow" title="Camera đi theo thức ăn, bạn vẫn xoay được">Đi theo</button>
+              <span class="segmented" id="journey-speed" role="group" aria-label="Tốc độ">
+                <button type="button" class="segment" data-speed="0.5">0.5x</button>
+                <button type="button" class="segment" data-speed="1">1x</button>
+                <button type="button" class="segment" data-speed="2">2x</button>
+              </span>
+            </span>
           </div>
         </div>
 
-        <!-- ORGAN DISPLAY MODE TOGGLE ROW (COMPACT SWITCH) -->
-        <div class="organ-display-mode-row" title="Gạt công tắc để chuyển giữa Mô Học (Trái) và Phân Vùng Chức Năng (Phải)">
-          <span id="label-mode-layers" class="mode-toggle-text active">Mô Học</span>
-          <label class="ios-switch">
-            <input type="checkbox" id="toggle-display-mode">
-            <span class="ios-slider"></span>
-          </label>
-          <span id="label-mode-regions" class="mode-toggle-text">Phân Vùng</span>
-        </div>
-
-        <!-- UNIFIED EXPLODE CONTROL (SLIDER + ONE-CLICK ANIMATE BUTTON) -->
-        <div class="explode-control-card">
-          <div class="slider-label-row">
-            <span id="explode-mode-label" class="explode-label-title">Xếp Hàng Toàn Hệ Thống:</span>
-            <span id="explode-value-badge" class="explode-value-badge percent-badge">0%</span>
+        <!-- Thanh điều khiển dưới mô hình: Lâm sàng -->
+        <div class="dock only-pathology">
+          <div class="dock-tools">
+            <div class="segmented" role="group" aria-label="Hướng nhìn">
+              <button type="button" id="btn-view-front" class="segment" title="Quan sát mặt trước thành bụng">Nhìn trước</button>
+              <button type="button" id="btn-view-back" class="segment" title="Quan sát mặt lưng (cơn đau tụy Mayo-Robson, Grey Turner)">Nhìn sau</button>
+            </div>
+            <div class="layer-control-card">
+              <label for="torso-opacity-slider">Độ đậm của da</label>
+              <input type="range" id="torso-opacity-slider" class="slider" min="0" max="1" step="0.05" value="0.50">
+              <span id="torso-opacity-value" class="slider-num">50%</span>
+            </div>
           </div>
-          <div class="explode-slider-row">
-            <input type="range" id="unified-explode-slider" class="layer-slider" min="0" max="1" step="0.01" value="0" style="--progress: 0%;">
-            <button type="button" id="btn-animate-explode" class="explode-trigger-btn btn btn-primary" title="Tự động bung hoặc thu gọn các lớp">Tách Lớp</button>
-          </div>
-          <small id="explode-helper-text" class="explode-helper-text">
-            Kéo thanh trượt hoặc bấm nút để xếp toàn bộ cơ quan &amp; lớp mô học theo 4 hàng ngang
-          </small>
-        </div>
-
-        <!-- CLEAN ACTION TOGGLES -->
-        <div class="dock-button-row">
-          <button type="button" id="btn-stomach-cutaway" class="action-btn btn" title="Mặt phẳng cắt dọc 50% chiều sâu cho từng lớp của bộ phận đang xem">Mặt Cắt Dọc 50%</button>
-          <button type="button" id="btn-isolate" class="action-btn btn" title="Chỉ hiển thị cơ quan đang chọn">Cô Lập</button>
         </div>
       </section>
 
-      <!-- ORGAN MEDICAL INFO DRAWER (BÊN PHẢI) -->
-      <aside id="organ-drawer" class="organ-drawer panel panel-right">
-        <div class="drawer-header">
-          <div>
-            <h2 id="drawer-title" class="organ-title">Tên Cơ Quan</h2>
-            <div id="drawer-latin" class="drawer-latin latin">Latin Name</div>
+      <!-- CỘT THÔNG TIN -->
+      <aside class="info-column" id="info-column">
+        <div class="info-column-body">
+          <div class="search-box not-journey" id="expandable-search">
+            <input type="text" id="organ-search" class="search-input" placeholder="Tìm bộ phận, cơ quan" aria-label="Tìm bộ phận, cơ quan" autocomplete="off" spellcheck="false">
+            <button type="button" id="btn-search-clear" class="search-clear-btn hidden" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm">✕</button>
+            <div id="search-results" class="search-results-dropdown hidden"></div>
           </div>
-          <button type="button" id="drawer-close" class="drawer-close-btn" title="Đóng">✕</button>
+
+          <!-- Sơ đồ cơ thể: chọn bộ phận -->
+          <section id="dissection-dock">
+            <h2 class="card-title">Chọn bộ phận</h2>
+            <div id="organ-bodymap-container" class="anatomical-body-map-card">
+              <svg class="body-silhouette-svg" viewBox="0 0 320 370" preserveAspectRatio="xMidYMid meet">
+                <!-- Head & Chin Contour -->
+                <path d="M 136 22 C 136 10, 184 10, 184 22 C 184 32, 190 40, 190 48 C 190 56, 182 60, 174 62 C 168 65, 160 65, 152 62 C 144 60, 136 56, 136 48 C 136 40, 142 32, 136 22 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                
+                <!-- Neck & Clavicles -->
+                <path d="M 144 63 L 140 76 C 122 78, 92 86, 68 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M 176 63 L 180 76 C 198 78, 228 86, 252 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M 142 75 Q 110 74 80 88" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.6" />
+                <path d="M 178 75 Q 210 74 240 88" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.6" />
+
+                <!-- Torso & Flank Outlines (Wide Torso fitting Clinical Anatomy) -->
+                <path d="M 68 104 C 64 122, 66 160, 68 195 C 70 230, 74 255, 72 290 C 70 315, 68 335, 76 355" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M 252 104 C 256 122, 254 160, 252 195 C 250 230, 246 255, 248 290 C 250 315, 252 335, 244 355" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- Diaphragmatic Dome & Costal Margin -->
+                <path d="M 68 152 C 96 130, 130 114, 160 110 C 190 114, 224 130, 252 152" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3,3" opacity="0.6" />
+                <circle cx="160" cy="110" r="2.2" fill="currentColor" opacity="0.6" />
+
+                <!-- Transpyloric Plane (L1) -->
+                <line x1="88" y1="205" x2="232" y2="205" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2,2" opacity="0.35" />
+
+                <!-- Umbilicus -->
+                <circle cx="160" cy="254" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.65" />
+
+                <!-- Inguinal Fold & Pelvic Brim -->
+                <path d="M 76 322 C 95 330, 130 348, 154 352" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4" />
+                <path d="M 244 322 C 225 330, 190 348, 166 352" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4" />
+
+                <!-- Median Sagittal Symmetry Axis -->
+                <line x1="160" y1="12" x2="160" y2="360" stroke="rgba(148, 163, 184, 0.35)" stroke-width="1.2" stroke-dasharray="3,3" />
+              </svg>
+              <button type="button" class="organ-chip body-pin pin-oral" data-organ="oral_cavity" title="Vùng Miệng (Hầu, Lưỡi, Khung Hàm &amp; Răng)">Vùng miệng</button>
+              <button type="button" class="organ-chip body-pin pin-esophagus" data-organ="esophagus" title="Thực Quản">Thực quản</button>
+              <button type="button" class="organ-chip body-pin pin-liver" data-organ="liver" title="Gan (I–VIII Couinaud)">Gan</button>
+              <button type="button" class="organ-chip body-pin pin-stomach" data-organ="stomach" title="Dạ Dày">Dạ dày</button>
+              <button type="button" class="organ-chip body-pin pin-gallbladder" data-organ="gallbladder_tree" title="Túi Mật &amp; Đường Dẫn Mật">Túi mật</button>
+              <button type="button" class="organ-chip body-pin pin-pancreas" data-organ="pancreas" title="Tuyến Tụy &amp; Cây Ống Tụy">Tụy</button>
+              <button type="button" class="organ-chip body-pin pin-duodenum" data-organ="duodenum" title="Tá Tràng Quai Chữ C">Tá tràng</button>
+              <button type="button" class="organ-chip body-pin pin-portal" data-organ="portal_system" title="Hệ Thống Mạch Máu Cửa Gan">Mạch cửa</button>
+              <button type="button" class="organ-chip body-pin pin-small-int" data-organ="small_intestine" title="Ruột Non - Hỗng Tràng &amp; Hồi Tràng">Ruột non</button>
+              <button type="button" class="organ-chip body-pin pin-peritoneum" data-organ="peritoneum_omentum" title="Phúc Mạc &amp; Mạc Nối">Phúc mạc</button>
+              <button type="button" class="organ-chip body-pin pin-large-int" data-organ="large_intestine" title="Đại Tràng Toàn Khung &amp; Ruột Thừa">Đại tràng</button>
+            </div>
+          </section>
+
+          <!-- Hành trình thức ăn: giải thích bước đang xem -->
+          <section class="only-journey">
+            <article id="journey-explain" class="journey-explain"></article>
+            <div class="journey-panel-nav">
+              <button type="button" class="btn" data-journey="previous">Bước trước</button>
+              <button type="button" class="btn btn-primary" data-journey="next">Bước sau</button>
+            </div>
+            <p class="journey-source">Giải phẫu: Giải Phẫu Người, ĐH Y Hà Nội, 2006. Sinh lý, chuyển hóa và thời gian: <a href="https://openstax.org/books/anatomy-and-physiology/pages/23-introduction" target="_blank" rel="noopener">OpenStax Anatomy and Physiology</a>, chương 23. Tốc độ trên mô hình đã được rút ngắn, không theo tỉ lệ thời gian thật.</p>
+          </section>
+
+          <!-- Danh sách điểm mốc (chế độ lâm sàng) -->
+          <section id="landmarks-panel" class="hidden">
+            <h2 class="card-title">Điểm mốc ngoại khoa và bệnh học</h2>
+            <div id="landmarks-list"></div>
+          </section>
         </div>
-        <div id="drawer-content" class="drawer-scroll-body"></div>
+
+        <!-- Hồ sơ cơ quan (trên điện thoại: hộp thông tin ở nửa dưới) -->
+        <section id="organ-drawer" class="organ-drawer" aria-label="Hồ sơ cơ quan">
+          <div class="drawer-header">
+            <div>
+              <h2 id="drawer-title" class="organ-title">Tên cơ quan</h2>
+              <div id="drawer-latin" class="drawer-latin"></div>
+            </div>
+            <button type="button" id="drawer-close" class="drawer-close-btn" title="Đóng" aria-label="Đóng">✕</button>
+          </div>
+          <div id="drawer-content" class="drawer-scroll-body"></div>
+        </section>
       </aside>
 
-      <!-- INTERACTION HINT -->
-      <div class="interaction-hint">
-        <strong>Thao tác:</strong> Rê chuột để xem nhãn từng lớp • Bấm <strong>Tách Lớp</strong> để bung 3D • Bấm vào cơ quan để xem giải phẫu &amp; bệnh học
-      </div>
+      <!-- Nút mở cột thông tin, chỉ hiện trên điện thoại dọc -->
+      <button type="button" id="portrait-panel-toggle" class="portrait-panel-toggle" aria-label="Mở bảng chọn" aria-expanded="false">
+        <span class="icon-expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span class="only-dissection">Chọn bộ phận</span><span class="only-pathology">Xem danh sách điểm mốc</span><span class="only-journey">Xem giải thích</span></span>
+        <span class="icon-collapse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Xem mô hình 3D</span></span>
+      </button>
     </main>
 
-    <!-- ===================== SECTION 2: TRỢ GIÚP (HƯỚNG DẪN THAO TÁC) ===================== -->
+    <!-- ===================== TRỢ GIÚP ===================== -->
     <main class="help-section-layout hidden" id="section-help">
       <div class="help-container">
-        <header class="help-header">
-          <span class="help-badge tag">HƯỚNG DẪN THAO TÁC</span>
-          <h1 class="help-title">Cách Điều Khiển Mô Hình 3D</h1>
-          <p class="help-subtitle">
-            Các thao tác cơ bản bằng chuột hoặc cảm ứng để xoay, phóng to và xem thông tin giải phẫu.
-          </p>
-        </header>
-
+        <h1 class="help-title">Cách điều khiển mô hình 3D</h1>
+        <p class="help-subtitle">Xoay, phóng to và xem thông tin giải phẫu bằng chuột hoặc cảm ứng.</p>
         <div class="help-grid">
-          <article class="help-card layer-card">
-            <div class="help-card-header">
-              <span class="help-step-number">01</span>
-              <h2 class="help-card-title">Điều Khiển Góc Nhìn 3D</h2>
-            </div>
+          <section>
+            <h2 class="help-card-title">Góc nhìn</h2>
             <ul class="help-feature-list">
-              <li>
-                <div class="help-key-badge">Xoay 360°</div>
-                <div class="help-feature-text">Giữ và kéo <strong>chuột trái</strong>, hoặc <strong>vuốt 1 ngón tay</strong> trên màn hình.</div>
-              </li>
-              <li>
-                <div class="help-key-badge">Thu / Phóng</div>
-                <div class="help-feature-text">Cuộn <strong>con lăn chuột</strong>, hoặc <strong>chụm / mở 2 ngón tay</strong>.</div>
-              </li>
-              <li>
-                <div class="help-key-badge">Di Chuyển Tâm Nhìn</div>
-                <div class="help-feature-text">Giữ và kéo <strong>chuột phải</strong>, hoặc <strong>kéo 2 ngón tay</strong>.</div>
-              </li>
-              <li>
-                <div class="help-key-badge">Căn Lại</div>
-                <div class="help-feature-text">Bấm nút <strong>Căn Lại</strong> trên thanh tiêu đề để đưa mô hình về vị trí chuẩn.</div>
-              </li>
+              <li><strong>Xoay 360°</strong><p>Giữ và kéo chuột trái, hoặc vuốt 1 ngón tay trên màn hình.</p></li>
+              <li><strong>Thu, phóng</strong><p>Cuộn con lăn chuột, hoặc chụm và mở 2 ngón tay.</p></li>
+              <li><strong>Di chuyển tâm nhìn</strong><p>Giữ và kéo chuột phải, hoặc kéo 2 ngón tay.</p></li>
+              <li><strong>Căn lại</strong><p>Bấm nút Căn lại phía trên mô hình để đưa mô hình về vị trí chuẩn.</p></li>
             </ul>
-          </article>
-
-          <article class="help-card layer-card">
-            <div class="help-card-header">
-              <span class="help-step-number">02</span>
-              <h2 class="help-card-title">Chọn Bộ Phận &amp; Bảng Điều Khiển</h2>
-            </div>
+          </section>
+          <section>
+            <h2 class="help-card-title">Bộ phận và lớp mô học</h2>
             <ul class="help-feature-list">
-              <li>
-                <div class="help-key-badge">Xem Mô Tả</div>
-                <div class="help-feature-text">Rê chuột hoặc <strong>chạm trực tiếp</strong> vào cơ quan, lớp mô học hay vùng màu trên 3D để hiện nhãn và thông tin chi tiết.</div>
-              </li>
-              <li>
-                <div class="help-key-badge">Đóng Thông Tin</div>
-                <div class="help-feature-text">Bấm nút <strong>X</strong> hoặc <strong>chạm ra vùng trống</strong> bên ngoài mô hình.</div>
-              </li>
-              <li>
-                <div class="help-key-badge">Trên Điện Thoại</div>
-                <div class="help-feature-text">Bấm <strong>nút mũi tên tròn</strong> để mở toàn màn hình bảng điều khiển, tùy chỉnh cơ quan hoặc lớp cắt rồi bấm lại để thu gọn.</div>
-              </li>
+              <li><strong>Xem mô tả</strong><p>Rê chuột hoặc chạm vào cơ quan, lớp mô học hay vùng màu trên mô hình để hiện nhãn. Bấm vào cơ quan để mở hồ sơ chi tiết.</p></li>
+              <li><strong>Tách lớp, mặt cắt dọc</strong><p>Kéo thanh trượt hoặc bấm Tách lớp để bung các lớp. Bấm Mặt cắt dọc 50% để nhìn vào trong lòng ống.</p></li>
+              <li><strong>Hành trình thức ăn</strong><p>Bấm Bước sau hoặc Bước trước, hoặc phím mũi tên trái và phải, để đi từng bước. Panel giải thích hiện tượng và chuyển hóa của bước đang xem. Phím cách để dừng hoặc xem lại bước. Rê chuột lên thức ăn, dòng dịch hoặc cơ quan để xem nó đang làm gì, trên điện thoại thì chạm vào.</p></li>
+              <li><strong>Đóng thông tin</strong><p>Bấm nút ✕ hoặc chạm ra vùng trống bên ngoài mô hình.</p></li>
+              <li><strong>Trên điện thoại</strong><p>Bấm nút Chọn bộ phận dưới mô hình để mở sơ đồ cơ thể, rồi bấm Xem mô hình 3D để quay lại.</p></li>
             </ul>
-          </article>
+          </section>
         </div>
-
-        <div class="help-footer-actions">
-          <button type="button" class="btn btn-primary help-btn-action" id="btn-help-go-3d">Quay Lại Mô Hình 3D</button>
-        </div>
+        <button type="button" class="btn btn-primary" id="btn-help-go-3d">Quay lại mô hình 3D</button>
       </div>
     </main>
-
-    <!-- ===================== BOTTOM MEDICAL DISCLAIMER & FOOTER BAR ===================== -->
-    <footer class="medical-disclaimer-banner disclaimer" role="contentinfo" aria-label="Cảnh báo miễn trừ trách nhiệm y khoa">
-      <div class="disclaimer-inner">
-        <div class="disclaimer-text">
-          <strong class="disclaimer-title">LƯU Ý MIỄN TRỪ TRÁCH NHIỆM Y KHOA:</strong>
-          Ứng dụng 3D phục vụ mục đích <em>giáo dục, đào tạo &amp; tham khảo trực quan</em> về giải phẫu, mô học và định vị điểm mốc lâm sàng hệ tiêu hóa người theo chuẩn ĐHYHN và TA2, không thay thế cho chẩn đoán hay chỉ định ngoại khoa chính thức. Mô hình 3D: <a href="https://z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0) • Dữ liệu: Giáo trình Giải phẫu ĐHYHN, Netter &amp; Terminologia Anatomica.
-        </div>
-      </div>
-    </footer>
 
   </div>
 
   <!-- SCRIPT BOOTSTRAP -->
-  <script type="module" src="./app.js?v=20261117_v36"></script>
+  <script type="module" src="./app.js?v=20261224_v44"></script>
 </body>
 </html>

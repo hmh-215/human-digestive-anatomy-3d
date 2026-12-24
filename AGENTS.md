@@ -25,6 +25,8 @@ Tài liệu này là quy chuẩn kỹ thuật bắt buộc cho toàn bộ các A
 > Giữ các nhãn và tiêu đề tối giản, thanh lịch, trang nhã.  
 > **Loại bỏ toàn bộ các emoji thừa thãi và các phần chú giải dài dòng trong dấu ngoặc đơn `(...)`**.
 
+> **Giao diện đỏ, trắng dùng chung với dự án châm cứu**: thanh điều hướng đỏ `#c8102e` bên trái (ở đáy trên điện thoại), mọi mặt nền trắng, nút phẳng không gradient, nhãn viết hoa chữ đầu câu, cỡ chữ tối thiểu 13px. Màu và bố cục khai báo trong `assets/css/theme.css`, `assets/css/layout-portrait.css`.
+
 > [!IMPORTANT]
 > ### 3. Chế Độ Sơ Đồ Cơ Thể Duy Nhất
 > Trong chế độ cô lập, **đã loại bỏ hoàn toàn chế độ "Danh sách"**.  
@@ -59,7 +61,14 @@ graph TD
 - `views/modules/*`: Chứa các phân hệ kỹ thuật độc lập:
   - `StomachLayersBuilder.js`: Co rút pháp tuyến đỉnh tạo $N$ lớp đồng tâm, nội suy đường cắt mượt theo landmark.
   - `ExplosionManager.js`: Bóc tách chiều sâu $Z$ chống chồng đè, điều khiển mặt phẳng clipping planes.
-  - `ProceduralTextures.js`: Sinh texture thớ cơ, mạng mạch máu dưới niêm mạc, nếp gấp Rugae/Villi.
+  - `CutawayGeometry.js`: Dựng mặt cắt dọc 50% bằng hình học thật (cắt tam giác, thêm bề mặt cắt đặc cho từng lớp), bám theo trục lòng ống với ruột non, đại tràng, ống mật.
+  - `OrganRegions.js`: Nguồn duy nhất quyết định ranh giới phân vùng (heatmap). Shader tô màu, nhãn khi rê chuột và chấm ghim đều đọc từ đây; muốn dời một ranh giới thì sửa số ở file này, muốn sửa chữ hoặc màu thì sửa `data/heatmapCatalog.js`.
+  - `LumenAxis.js`: Dò đường tâm của một ống tiêu hóa từ lưới, dùng chung cho phân vùng và hành trình thức ăn.
+  - `FoodPath.js`: Nối trục các đoạn ống thành một đường liên tục từ miệng tới trực tràng.
+  - `JourneyCallout.js`: Nhãn khi rê chuột hoặc chạm trong chế độ Hành trình thức ăn. Nội dung nhãn theo từng bước ở `data/journeyLabels.js`.
+  - `SwallowRig.js`: Cử động nhai và nuốt: hàm, khẩu cái mềm, xương móng, lưỡi uốn và nắp thanh môn gập. Mọi góc phụ thuộc vào vị trí viên thức ăn, không theo đồng hồ.
+  - `FoodJourneyView.js`: Phần 3D của chế độ Hành trình thức ăn (`activeMode = 'physiology'`): thức ăn, dịch, co bóp, camera. Chế độ này đi theo từng bước: lời giải thích, chuyển hóa và thời lượng mỗi bước ở `data/foodJourney.js`, trạng thái ở `JourneyViewModel.js`.
+  - `ProceduralTextures.js`: Tải texture WebP dùng chung (màn hình đầu trước, lớp trong sau) và sinh bump map. Khi thêm hoặc sửa PNG trong `assets/textures/`, chạy lại `python scripts/build_webp_textures.py`.
   - `HoverCalloutView.js`: Hiển thị thẻ chú giải nổi chống tràn viewport và chống va chạm drawer.
 - `scripts/build_*.py`: Tiền xử lý mô hình 3D bằng Python (Trimesh, pygltflib) uốn nắn mạch máu tránh đâm xuyên lòng dạ dày và vỏ gan.
 

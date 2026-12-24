@@ -32,7 +32,6 @@ export class LandmarksViewModel extends Observable {
         }
       }
     }
-    this.notify('activeLandmarkId', this.state.activeLandmarkId);
   }
 
   toggleMarkers() {

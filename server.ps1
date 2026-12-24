@@ -52,6 +52,7 @@ $mimeTypes = @{
     ".fbx"  = "application/octet-stream"
     ".bin"  = "application/octet-stream"
     ".png"  = "image/png"
+    ".webp" = "image/webp"
     ".jpg"  = "image/jpeg"
     ".svg"  = "image/svg+xml"
     ".ico"  = "image/x-icon"
@@ -77,7 +78,12 @@ try {
             
             $response.ContentType = $mime
             $response.Headers.Add("Access-Control-Allow-Origin", "*")
-            $response.Headers.Add("Cache-Control", "no-cache, no-store, must-revalidate")
+            # Versioned models/textures (?v=...) never change under the same URL, so let the browser keep them
+            if ($request.RawUrl -match '[?&]v=' -and $ext -in @(".webp", ".glb", ".bin")) {
+                $response.Headers.Add("Cache-Control", "public, max-age=31536000, immutable")
+            } else {
+                $response.Headers.Add("Cache-Control", "no-cache, no-store, must-revalidate")
+            }
 
             try {
                 $bytes = [System.IO.File]::ReadAllBytes($filePath)

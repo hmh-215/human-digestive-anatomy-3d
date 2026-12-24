@@ -495,7 +495,7 @@ export class ExplosionManager {
       });
 
       if (this.stomachBuilder) {
-        this.stomachBuilder.updateClipping(null, isCutawayOpen, t);
+        this.stomachBuilder.updateClipping(null, isCutawayOpen);
       }
       this.stomachGuideLine.visible = false;
       return;
@@ -633,13 +633,15 @@ export class ExplosionManager {
 
     // Update per-layer local 50% longitudinal cutaway planes
     if (this.stomachBuilder) {
-      this.stomachBuilder.updateClipping(selectedOrganId, isCutawayOpen, t);
+      this.stomachBuilder.updateClipping(selectedOrganId, isCutawayOpen);
     }
 
     // Update 3D dashed leader line connecting the exploded layers
     if (activeGuidePoints && activeGuidePoints.length >= 2 && activeGuidePoints.every(p => p && typeof p.x === 'number' && !isNaN(p.x)) && t > 0.02) {
       try {
-        this.stomachGuideLine.geometry.setFromPoints(activeGuidePoints);
+        // Số lớp khác nhau giữa các cơ quan nên bộ đệm phải được cấp lại theo số điểm
+        this.stomachGuideLine.geometry.dispose();
+        this.stomachGuideLine.geometry = new THREE.BufferGeometry().setFromPoints(activeGuidePoints);
         this.stomachGuideLine.material.color.setHex(activeGuideColor);
         this.stomachGuideLine.computeLineDistances();
         this.stomachGuideLine.visible = true;

@@ -1,15 +1,16 @@
-import { getOrganHeatmapRegions } from '../data/heatmapCatalog.js?v=20261117_v36';
+import { getOrganHeatmapRegions } from '../data/heatmapCatalog.js?v=20261224_v44';
+import { JourneyPanelView } from './JourneyPanelView.js?v=20261224_v44';
 
 /**
  * UIView.js
  * 2-Tab Context-Aware DOM UI Controller for Human Digestive Anatomy 3D.
  *
  * Features:
- * - Tab 1 (Toan He Thong): Whole-System 4-Row Knolling Catalog Grid
- * - Tab 2 (Co Lap Bo Phan): Isolated Organ Concentric Layer Telescoping (with auto-isolation)
+ * - Red navigation rail (modes + help), white 3D stage with bottom control dock, right info column
+ * - Scope pills: whole-system knolling vs. isolated organ (with auto-isolation), body map to pick an organ
  * - Per-Organ 50% Longitudinal Cutaway Toggle (works on any hollow organ)
  * - Single Unified Explode Slider (0% - 100%) + One-Click Animated Explode Button
- * - Medical Info Drawer (Right side) with ĐHYHN clinical & histological cards
+ * - Organ record under the body map (bottom popup on portrait phones) with ĐHYHN clinical & histological cards
  */
 export class UIView {
   constructor(appVM) {
@@ -21,12 +22,8 @@ export class UIView {
     this.dissectionDockEl = document.getElementById('dissection-dock');
     this.tabBtnSystem = document.getElementById('tab-btn-system');
     this.tabBtnOrgan = document.getElementById('tab-btn-organ');
-    this.tabPaneSystem = document.getElementById('tab-pane-system');
-    this.tabPaneOrgan = document.getElementById('tab-pane-organ');
 
-    this.contextSubEl = document.getElementById('dock-context-sub');
     this.contextTitleEl = document.getElementById('dock-context-title');
-    this.backSystemBtn = document.getElementById('btn-back-system');
     this.organChips = document.querySelectorAll('.organ-chip');
 
     this.explodeSlider = document.getElementById('unified-explode-slider');
@@ -37,12 +34,11 @@ export class UIView {
 
     this.cutawayBtn = document.getElementById('btn-stomach-cutaway');
     this.isolateBtn = document.getElementById('btn-isolate');
-    this.toggleDisplayMode = document.getElementById('toggle-display-mode');
     this.labelModeLayers = document.getElementById('label-mode-layers');
     this.labelModeRegions = document.getElementById('label-mode-regions');
     this.resetCameraBtn = document.getElementById('btn-reset-camera');
-    this.themeToggleBtn = document.getElementById('btn-theme-toggle');
 
+    this.infoColumnEl = document.getElementById('info-column');
     this.drawerEl = document.getElementById('organ-drawer');
     this.drawerTitleEl = document.getElementById('drawer-title');
     this.drawerLatinEl = document.getElementById('drawer-latin');
@@ -58,7 +54,6 @@ export class UIView {
     this.torsoOpacitySlider = document.getElementById('torso-opacity-slider');
     this.torsoOpacityValue = document.getElementById('torso-opacity-value');
 
-    this.navBtn3D = document.getElementById('nav-btn-3d') || document.getElementById('nav-btn-dissection');
     this.navBtnHelp = document.getElementById('nav-btn-help');
     this.btnHelpGo3D = document.getElementById('btn-help-go-3d');
     this.section3D = document.getElementById('section-3d-model');
@@ -67,6 +62,7 @@ export class UIView {
 
     this.portraitPanelToggleBtn = document.getElementById('portrait-panel-toggle');
 
+    this.journeyPanel = new JourneyPanelView(appVM);
     this._bindDOMEvents();
     this._bindViewModelEvents();
     this._renderLandmarksList();
@@ -172,18 +168,25 @@ export class UIView {
       this.tabBtnOrgan.classList.toggle('active', isOrganTab);
       this.tabBtnOrgan.classList.toggle('is-active', isOrganTab);
     }
-    if (this.tabPaneSystem) this.tabPaneSystem.classList.toggle('hidden', isOrganTab);
-    if (this.tabPaneOrgan) this.tabPaneOrgan.classList.toggle('hidden', !isOrganTab);
+  }
+
+  _syncStageTitle() {
+    if (!this.contextTitleEl) return;
+    const organId = this.sceneVM.state.selectedOrganId;
+    const organ = organId ? this.appVM.organsData.find(o => o.id === organId) : null;
+    if (this.appVM.state.activeMode === 'pathology') {
+      this.contextTitleEl.textContent = 'Điểm mốc lâm sàng';
+    } else if (this.appVM.state.activeMode === 'physiology') {
+      this.contextTitleEl.textContent = 'Hành trình thức ăn';
+    } else {
+      this.contextTitleEl.textContent = organ ? organ.vietnameseName : 'Toàn hệ tiêu hóa';
+    }
   }
 
   _setNavTab(tabName) {
     const isHelp = (tabName === 'help');
 
-    if (this.navBtn3D) {
-      this.navBtn3D.classList.toggle('active', !isHelp);
-      this.navBtn3D.classList.toggle('is-active', !isHelp);
-      this.navBtn3D.setAttribute('aria-selected', !isHelp ? 'true' : 'false');
-    }
+    document.body.dataset.section = isHelp ? 'help' : '3d';
     if (this.navBtnHelp) {
       this.navBtnHelp.classList.toggle('active', isHelp);
       this.navBtnHelp.classList.toggle('is-active', isHelp);
@@ -192,17 +195,10 @@ export class UIView {
 
     if (this.section3D) this.section3D.classList.toggle('hidden', isHelp);
     if (this.sectionHelp) this.sectionHelp.classList.toggle('hidden', !isHelp);
-
-    if (isHelp) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
   }
 
   _bindDOMEvents() {
-    // Nav Tabs: Mô hình 3D vs Trợ Giúp
-    if (this.navBtn3D) {
-      this.navBtn3D.addEventListener('click', () => this._setNavTab('3d'));
-    }
+    // Trợ giúp (hai chế độ 3D dùng chung thanh điều hướng, xem mục 12)
     if (this.navBtnHelp) {
       this.navBtnHelp.addEventListener('click', () => this._setNavTab('help'));
     }
@@ -247,16 +243,6 @@ export class UIView {
       });
     }
 
-    // 3. Back to Whole System Button
-    if (this.backSystemBtn) {
-      this.backSystemBtn.addEventListener('click', () => {
-        this._setDockTabUI('system');
-        this.dissectionVM.setState({ isIsolateMode: false, explodeFactor: 0 });
-        this.sceneVM.resetCamera();
-        this.sceneVM.selectOrgan(null);
-      });
-    }
-
     // 4. Quick Organ Chips & Body Pins (Tab 2)
     this.organChips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -289,11 +275,6 @@ export class UIView {
     }
 
     // 7. Organ Display Mode Switcher (Compact Switch: Layers <-> Regions)
-    if (this.toggleDisplayMode) {
-      this.toggleDisplayMode.addEventListener('change', (e) => {
-        this.dissectionVM.setOrganDisplayMode(e.target.checked ? 'regions' : 'layers');
-      });
-    }
     if (this.labelModeLayers) {
       this.labelModeLayers.addEventListener('click', () => {
         this.dissectionVM.setOrganDisplayMode('layers');
@@ -308,17 +289,15 @@ export class UIView {
     // 8. Reset Camera (Reset view)
     if (this.resetCameraBtn) {
       this.resetCameraBtn.addEventListener('click', () => {
+        if (this.appVM.state.activeMode === 'physiology') {
+          this.appVM.journeyVM.setFollowing(false);
+          this.appVM.journeyVM.setFollowing(true);
+          return;
+        }
         this._setDockTabUI('system');
         this.dissectionVM.setState({ isIsolateMode: false, explodeFactor: 0 });
         this.sceneVM.resetCamera();
         this.sceneVM.selectOrgan(null);
-      });
-    }
-
-    // 9. Theme Toggle
-    if (this.themeToggleBtn) {
-      this.themeToggleBtn.addEventListener('click', () => {
-        this.appVM.toggleTheme();
       });
     }
 
@@ -369,6 +348,7 @@ export class UIView {
     this.modePills.forEach((pill) => {
       pill.addEventListener('click', () => {
         const mode = pill.dataset.mode;
+        this._setNavTab('3d');
         if (mode === 'pathology') {
           if (window.__DIGESTIVE_APP__ && window.__DIGESTIVE_APP__.sceneView && window.__DIGESTIVE_APP__.sceneView.explosionManager) {
             window.__DIGESTIVE_APP__.sceneView.explosionManager.stopAnimation();
@@ -381,6 +361,10 @@ export class UIView {
             activeWallLayerId: null
           });
           this.sceneVM.selectOrgan(null);
+        } else if (mode !== this.appVM.state.activeMode && this.appVM.state.activeMode !== 'dissection') {
+          // Rời chế độ lâm sàng hoặc hành trình: trả mô hình về toàn hệ thống, không giữ cơ quan vừa xem
+          this.landmarksVM.state.activeLandmarkId = null;
+          this.sceneVM.resetCamera();
         }
         this.appVM.setMode(mode);
       });
@@ -433,57 +417,55 @@ export class UIView {
 
         const organ = this.appVM.organsData.find(o => o.id === organId);
         if (organ) {
-          if (this.contextSubEl) this.contextSubEl.textContent = 'CHẾ ĐỘ CÔ LẬP TỪNG BỘ PHẬN';
-          this.contextTitleEl.textContent = organ.vietnameseName;
-          this.backSystemBtn.classList.remove('hidden');
+          this._syncStageTitle();
 
           if (organId === 'stomach') {
-            this.explodeModeLabel.textContent = 'Tách Lớp Dạ Dày:';
+            this.explodeModeLabel.textContent = 'Tách lớp dạ dày';
             this.explodeHelperText.textContent = 'Các lớp trong tiến về phía người xem, nằm gọn trong lòng lớp ngoài tương ứng';
           } else if (organId === 'esophagus') {
-            this.explodeModeLabel.textContent = 'Tách Lớp Thực Quản:';
+            this.explodeModeLabel.textContent = 'Tách lớp thực quản';
             this.explodeHelperText.textContent = 'Vỏ xơ Adventitia → Cơ dọc → Cơ vòng → Dưới niêm mạc → Biểu mô lát tầng';
           } else if (organId === 'duodenum') {
-            this.explodeModeLabel.textContent = 'Tách Lớp Tá Tràng:';
+            this.explodeModeLabel.textContent = 'Tách lớp tá tràng';
             this.explodeHelperText.textContent = 'Thanh mạc → Cơ dọc → Cơ vòng → Tuyến Brunner dưới niêm → Nếp vòng Kerckring';
           } else if (organId === 'small_intestine') {
-            this.explodeModeLabel.textContent = 'Tách Lớp Ruột Non:';
+            this.explodeModeLabel.textContent = 'Tách lớp ruột non';
             this.explodeHelperText.textContent = 'Thanh mạc → Cơ dọc Auerbach → Cơ vòng → Dưới niêm mạc → Nhung mao Villi';
           } else if (organId === 'large_intestine') {
-            this.explodeModeLabel.textContent = 'Tách Lớp Đại Tràng:';
+            this.explodeModeLabel.textContent = 'Tách lớp đại tràng';
             this.explodeHelperText.textContent = 'Từ trong ra ngoài: Niêm mạc → Dưới niêm → Cơ vòng & Cơ dọc → Thanh mạc';
           } else if (organId === 'gallbladder_tree') {
-            this.explodeModeLabel.textContent = 'Tách Lớp Túi Mật & Đường Mật:';
+            this.explodeModeLabel.textContent = 'Tách lớp túi mật và đường mật';
             this.explodeHelperText.textContent = 'Thanh mạc & mô xơ quanh cơ → Lớp cơ trơn → Lớp đệm Lamina propria → Niêm mạc tổ ong';
           } else if (organId === 'liver') {
-            this.explodeModeLabel.textContent = 'Phân Tách 8 Hạ Phân Thùy Gan:';
+            this.explodeModeLabel.textContent = 'Tách 8 hạ phân thùy gan';
             this.explodeHelperText.textContent = 'Tách rời 8 hạ phân thùy gan (I → VIII) với nhu mô gan sắc nét';
           } else if (organId === 'portal_system') {
-            this.explodeModeLabel.textContent = 'Hệ Tĩnh Mạch Cửa Gan:';
+            this.explodeModeLabel.textContent = 'Hệ tĩnh mạch cửa gan';
             this.explodeHelperText.textContent = 'TMC hợp bởi TM mạc treo tràng trên & TM tỳ, chia nhánh vào 8 hạ phân thùy gan';
           } else if (organId === 'hepatic_artery') {
-            this.explodeModeLabel.textContent = 'Động Mạch Thân Tạng & Gan:';
+            this.explodeModeLabel.textContent = 'Động mạch thân tạng và gan';
             this.explodeHelperText.textContent = 'Thân tạng → ĐM gan chung → ĐM gan riêng chia 2 ngành P/T cấp máu dinh dưỡng gan';
           } else if (organId === 'hepatic_veins') {
-            this.explodeModeLabel.textContent = 'Các Tĩnh Mạch Gan:';
+            this.explodeModeLabel.textContent = 'Các tĩnh mạch gan';
             this.explodeHelperText.textContent = '3 tĩnh mạch gan (Phải, Giữa, Trái) dẫn lưu máu khử oxy từ các hạ phân thùy gan đổ trực tiếp vào TMC dưới';
           } else if (organId === 'oral_cavity') {
-            this.explodeModeLabel.textContent = 'Vùng Miệng & Hầu:';
-            this.explodeHelperText.textContent = 'Bấm "Mặt Cắt Dọc 50%" để xem mặt phẳng cắt dọc chính giữa mặt qua răng, cơ lưỡi và 3 tầng thành hầu';
+            this.explodeModeLabel.textContent = 'Vùng miệng và hầu';
+            this.explodeHelperText.textContent = 'Bấm "Mặt cắt dọc 50%" để xem mặt phẳng cắt dọc chính giữa mặt qua răng, cơ lưỡi và 3 tầng thành hầu';
           } else if (organId === 'pharynx') {
-            this.explodeModeLabel.textContent = 'Hệ Thống Hầu - Họng:';
+            this.explodeModeLabel.textContent = 'Hầu và họng';
             this.explodeHelperText.textContent = 'Tỵ hầu → Khẩu hầu → Thanh hầu nối tiếp miệng thực quản tại C6';
           } else if (organId === 'tongue') {
-            this.explodeModeLabel.textContent = 'Lưỡi:';
+            this.explodeModeLabel.textContent = 'Lưỡi';
             this.explodeHelperText.textContent = 'Khối cơ vân linh hoạt đảm nhiệm nhai, đảo thức ăn, nuốt và thụ cảm vị giác';
           } else if (organId === 'teeth_and_jaw') {
-            this.explodeModeLabel.textContent = 'Cung Răng & Khung Xương Hàm:';
+            this.explodeModeLabel.textContent = 'Cung răng và xương hàm';
             this.explodeHelperText.textContent = 'Bộ 32 răng vĩnh viễn cắm sâu vào cung huyệt răng của xương hàm trên và xương hàm dưới';
           } else if (organId === 'salivary_glands') {
-            this.explodeModeLabel.textContent = 'Tuyến Nước Bọt:';
+            this.explodeModeLabel.textContent = 'Tuyến nước bọt';
             this.explodeHelperText.textContent = '3 cặp tuyến đối xứng: Tuyến mang tai, Tuyến dưới hàm, Tuyến dưới lưỡi';
           } else {
-            this.explodeModeLabel.textContent = `Tách Cấu Trúc ${organ.vietnameseName}:`;
+            this.explodeModeLabel.textContent = 'Tách cấu trúc';
             this.explodeHelperText.textContent = 'Tách rời các cấu trúc con để rê chuột xem nhãn giải phẫu chi tiết';
           }
 
@@ -493,11 +475,9 @@ export class UIView {
         }
       } else {
         this._setDockTabUI('system');
-        if (this.contextSubEl) this.contextSubEl.textContent = 'CHẾ ĐỘ TOÀN HỆ THỐNG';
-        this.contextTitleEl.textContent = 'Toàn Hệ Tiêu Hóa';
-        this.backSystemBtn.classList.add('hidden');
-        this.explodeModeLabel.textContent = 'Xếp Hàng Toàn Hệ Thống:';
-        this.explodeHelperText.textContent = 'Kéo thanh trượt hoặc bấm nút để xếp toàn bộ cơ quan & lớp mô học theo 4 hàng ngang';
+        this._syncStageTitle();
+        this.explodeModeLabel.textContent = 'Xếp hàng toàn hệ thống';
+        this.explodeHelperText.textContent = 'Kéo thanh trượt hoặc bấm nút để xếp toàn bộ cơ quan và lớp mô học theo 4 hàng ngang';
         this._hideOrganDrawer();
       }
     });
@@ -514,7 +494,7 @@ export class UIView {
         const isExpanded = factor > 0.3;
         this.animateExplodeBtn.classList.toggle('active', isExpanded);
         this.animateExplodeBtn.classList.toggle('is-active', isExpanded);
-        this.animateExplodeBtn.textContent = isExpanded ? 'Thu Gọn' : 'Tách Lớp';
+        this.animateExplodeBtn.textContent = isExpanded ? 'Thu gọn' : 'Tách lớp';
       }
     });
 
@@ -522,7 +502,7 @@ export class UIView {
     this.dissectionVM.subscribe('isIsolateMode', (isIsolate) => {
       if (this.isolateBtn) {
         this.isolateBtn.classList.toggle('active', isIsolate);
-        this.isolateBtn.textContent = isIsolate ? 'Bỏ Cô Lập' : 'Cô Lập';
+        this.isolateBtn.textContent = isIsolate ? 'Bỏ cô lập' : 'Cô lập';
         this.isolateBtn.title = isIsolate ? 'Đang ẩn hoàn toàn cơ quan khác. Bấm để hiển thị dạng mờ (transparent)' : 'Đang hiện mờ cơ quan khác. Bấm để ẩn hoàn toàn';
       }
     });
@@ -530,21 +510,20 @@ export class UIView {
     this.dissectionVM.subscribe('isCutawayOpen', (isOpen) => {
       if (this.cutawayBtn) {
         this.cutawayBtn.classList.toggle('active', isOpen);
-        this.cutawayBtn.textContent = isOpen ? 'Đóng Mặt Cắt' : 'Mặt Cắt Dọc 50%';
+        this.cutawayBtn.textContent = isOpen ? 'Đóng mặt cắt' : 'Mặt cắt dọc 50%';
       }
     });
 
     // 3b. Sync Organ Display Mode (Compact Switch: Layers vs Regions)
     this.dissectionVM.subscribe('organDisplayMode', (mode) => {
       const isLayers = (mode === 'layers');
-      if (this.toggleDisplayMode) {
-        this.toggleDisplayMode.checked = !isLayers;
-      }
       if (this.labelModeLayers) {
         this.labelModeLayers.classList.toggle('active', isLayers);
+        this.labelModeLayers.setAttribute('aria-pressed', String(isLayers));
       }
       if (this.labelModeRegions) {
         this.labelModeRegions.classList.toggle('active', !isLayers);
+        this.labelModeRegions.setAttribute('aria-pressed', String(!isLayers));
       }
 
       // Hide explode control card in regions mode (no exploding in heatmap mode)
@@ -608,28 +587,8 @@ export class UIView {
       if (this.torsoOpacityValue) this.torsoOpacityValue.textContent = `${pct}%`;
     });
 
-    // 6. Theme Toggle (Cố định Light Theme Y Khoa)
-    this.appVM.subscribe('theme', (theme) => {
-      document.body.classList.remove('dark-theme');
-      if (this.themeToggleBtn) {
-        this.themeToggleBtn.innerHTML = 'Giao Diện Sáng';
-      }
-    });
-
     // 7. Mode Switcher (Ensure Landmarks Panel and Dissection Dock NEVER overlap)
     this.appVM.subscribe('activeMode', (mode) => {
-      if (this.navBtnDissection) {
-        this.navBtnDissection.classList.toggle('active', mode === 'dissection');
-        this.navBtnDissection.classList.toggle('is-active', mode === 'dissection');
-      }
-      if (this.navBtnLandmarks) {
-        this.navBtnLandmarks.classList.toggle('active', mode === 'pathology');
-        this.navBtnLandmarks.classList.toggle('is-active', mode === 'pathology');
-      }
-      if (this.navBtnHelp) {
-        this.navBtnHelp.classList.remove('active', 'is-active');
-      }
-
       this.modePills.forEach(p => {
         const isMatch = p.dataset.mode === mode;
         p.classList.toggle('active', isMatch);
@@ -641,9 +600,11 @@ export class UIView {
         this._hideOrganDrawer();
       } else {
         this.landmarksPanel.classList.add('hidden');
-        if (this.dissectionDockEl) this.dissectionDockEl.classList.remove('hidden');
+        if (this.dissectionDockEl) this.dissectionDockEl.classList.toggle('hidden', mode !== 'dissection');
       }
       document.body.dataset.activeMode = mode;
+      this._syncStageTitle();
+      if (this.infoColumnEl) this.infoColumnEl.scrollTop = 0;
       this._setPortraitView('canvas');
       this._setPortraitPopupOpen(false);
     });
@@ -727,7 +688,7 @@ export class UIView {
           <div class="wall-sub-block"><strong>Đại thể:</strong> ${layer.description}</div>
           <div class="wall-sub-block"><strong>Mô học vi thể:</strong> ${layer.histology}</div>
           <div class="wall-sub-block"><strong>Sinh lý:</strong> ${layer.physiology}</div>
-          <div class="wall-clinical-sub"><strong>Lâm sàng ĐHYHN:</strong> ${layer.clinicalNotes}</div>
+          <div class="wall-clinical-sub"><strong>Lâm sàng:</strong> ${layer.clinicalNotes}</div>
         </div>
       `;
       this.drawerEl.classList.add('open');
@@ -747,7 +708,7 @@ export class UIView {
           ${payload.badge ? `<span class="wall-layer-thickness-badge">${payload.badge}</span>` : ''}
         </div>
         <div class="heatmap-region-desc">${organ.structure || payload.subtitle || ''}</div>
-        ${organ.clinicalNotes ? `<div class="wall-clinical-sub" style="margin-top:6px;"><strong>Lâm sàng ĐHYHN:</strong> ${organ.clinicalNotes}</div>` : ''}
+        ${organ.clinicalNotes ? `<div class="wall-clinical-sub"><strong>Lâm sàng:</strong> ${organ.clinicalNotes}</div>` : ''}
       </div>
     `;
     this.drawerEl.classList.add('open');
@@ -757,15 +718,15 @@ export class UIView {
 
   _showPortraitLandmarkPopup(lm) {
     this.drawerTitleEl.textContent = lm.name;
-    this.drawerLatinEl.textContent = lm.category || 'ĐIỂM MỐC LÂM SÀNG';
+    this.drawerLatinEl.textContent = lm.category || 'Điểm mốc lâm sàng';
     this.drawerContentEl.classList.remove('drawer-focused-layers', 'drawer-focused-regions');
     this.drawerContentEl.classList.add('portrait-single-popup');
     this.drawerContentEl.innerHTML = `
       <div class="landmark-card is-active">
-        <p style="font-size: 12px; line-height: 1.45; color: var(--ink-soft); margin-bottom: 6px;">${lm.description}</p>
+        <p>${lm.description}</p>
         ${lm.clinicalSignificance ? `
           <div class="wall-clinical-sub">
-            <strong>Ý Nghĩa Khám & Dấu Hiệu:</strong> ${lm.clinicalSignificance}
+            <strong>Ý nghĩa khám và dấu hiệu:</strong> ${lm.clinicalSignificance}
           </div>
         ` : ''}
       </div>
@@ -775,6 +736,8 @@ export class UIView {
   }
 
   _showOrganDrawer(organ) {
+    const isNewOrgan = this._drawerOrganId !== organ.id;
+    this._drawerOrganId = organ.id;
     this.drawerContentEl.classList.remove('portrait-single-popup');
     this.drawerTitleEl.textContent = organ.vietnameseName;
     this.drawerLatinEl.textContent = `${organ.latinName} • ${organ.englishName}`;
@@ -786,7 +749,7 @@ export class UIView {
     if (organ.subComponents && organ.subComponents.length > 0) {
       subListHtml = `
         <div class="drawer-section">
-          <h4>Cấu Trúc Con Phân Rã (${organ.subComponents.length} thành phần):</h4>
+          <h4>${organ.subComponents.length} cấu trúc con</h4>
           <div class="sub-tags">
             ${organ.subComponents.map(s => `<span class="tag-chip">${s.name}</span>`).join('')}
           </div>
@@ -808,10 +771,8 @@ export class UIView {
 
       primarySectionHtml = `
         <div class="drawer-section">
-          <h4 style="color: #c8102e;">Phân Vùng Chức Năng (${heatmapRegions.length} vùng):</h4>
-          <p style="font-size: 11px; margin-bottom: 8px; color: var(--text-muted);">
-            Màu sắc từng phân đoạn trùng khớp 100% với mô hình 3D. Bấm vào vùng để ghim mốc trên 3D:
-          </p>
+          <h4>${heatmapRegions.length} phân vùng chức năng</h4>
+          <p class="section-lead">Màu trùng với mô hình 3D. Bấm vào một vùng để ghim trên mô hình.</p>
           <div class="mobile-layer-pills">
             ${heatmapRegions.map((r, idx) => {
               const shortLabel = r.title.split('(')[0].trim();
@@ -824,7 +785,7 @@ export class UIView {
               `;
             }).join('')}
           </div>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="card-stack">
             ${heatmapRegions.map((r) => {
               const isAct = (r.key === activeRegionKey);
               return `
@@ -852,12 +813,8 @@ export class UIView {
 
       primarySectionHtml = `
         <div class="drawer-section">
-          <h4 style="color: #e11d48; display: flex; align-items: center; gap: 6px;">
-            Cấu Tạo Mô Học Thành ${organ.vietnameseName} (Trong → Ngoài: ${organ.wallLayers.length} Lớp):
-          </h4>
-          <p style="font-size: 11px; margin-bottom: 8px; color: var(--text-muted);">
-            Thứ tự từ <strong>Trong ra Ngoài</strong>. Bấm vào từng tầng để làm sáng lớp 3D:
-          </p>
+          <h4>${organ.wallLayers.length} lớp mô học, từ trong ra ngoài</h4>
+          <p class="section-lead">Bấm vào một lớp để làm sáng lớp đó trên mô hình.</p>
           <div class="mobile-layer-pills">
             ${orderedLayers.map((l, idx) => {
               const isAct = (l.id === activeLayerId);
@@ -870,7 +827,7 @@ export class UIView {
               `;
             }).join('')}
           </div>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="card-stack">
             ${orderedLayers.map((l, idx) => {
               const isAct = (l.id === activeLayerId);
               const posBadge = idx === 0
@@ -895,7 +852,7 @@ export class UIView {
                   <strong>Sinh lý:</strong> ${l.physiology}
                 </div>
                 <div class="wall-clinical-sub">
-                  <strong>Lâm sàng ĐHYHN:</strong> ${l.clinicalNotes}
+                  <strong>Lâm sàng:</strong> ${l.clinicalNotes}
                 </div>
               </div>
             `;
@@ -906,29 +863,29 @@ export class UIView {
     }
 
     this.drawerContentEl.innerHTML = `
-      <div class="drawer-badge">Tầng Giải Phẫu: ${organ.layer}</div>
+      <div class="drawer-badge">Tầng giải phẫu ${organ.layer}</div>
       ${primarySectionHtml}
-      ${hasFocusedCards ? '<button type="button" class="drawer-overview-toggle">Xem Tổng Quan Cơ Quan</button>' : ''}
+      ${hasFocusedCards ? '<button type="button" class="drawer-overview-toggle">Xem tổng quan cơ quan</button>' : ''}
       <div class="drawer-overview-group ${hasFocusedCards ? 'is-collapsed-mobile' : ''}">
         <div class="drawer-section">
-          <h4>Vị Trí & Liên Quan Giải Phẫu:</h4>
+          <h4>Vị trí và liên quan giải phẫu</h4>
           <p>${organ.location}</p>
         </div>
         <div class="drawer-section">
-          <h4>Hình Thể Ngoài & Cấu Trúc Trong:</h4>
+          <h4>Hình thể ngoài và cấu trúc trong</h4>
           <p>${organ.structure}</p>
         </div>
         ${subListHtml}
         <div class="drawer-section">
-          <h4>Mạch Máu & Thần Kinh Chi Phối:</h4>
+          <h4>Mạch máu và thần kinh chi phối</h4>
           <p>${organ.vasculature}</p>
         </div>
         <div class="drawer-section">
-          <h4>Chức Năng Tiêu Hóa Sinh Lý:</h4>
+          <h4>Chức năng sinh lý</h4>
           <p>${organ.physiology}</p>
         </div>
         <div class="drawer-section highlight-box">
-          <h4>Ý Nghĩa Ngoại Khoa & Lâm Sàng (ĐHYHN):</h4>
+          <h4>Ý nghĩa ngoại khoa và lâm sàng</h4>
           <p>${organ.clinicalNotes}</p>
         </div>
       </div>
@@ -939,7 +896,7 @@ export class UIView {
     if (overviewToggle && overviewGroup) {
       overviewToggle.addEventListener('click', () => {
         const collapsed = overviewGroup.classList.toggle('is-collapsed-mobile');
-        overviewToggle.textContent = collapsed ? 'Xem Tổng Quan Cơ Quan' : 'Thu Gọn Tổng Quan';
+        overviewToggle.textContent = collapsed ? 'Xem tổng quan cơ quan' : 'Thu gọn tổng quan';
       });
     }
 
@@ -972,11 +929,20 @@ export class UIView {
     });
 
     this.drawerEl.classList.add('open');
+    // Chọn cơ quan khác: đưa cột về đầu hồ sơ mới nếu tiêu đề hồ sơ đang nằm ngoài vùng nhìn thấy
+    if (isNewOrgan && this.infoColumnEl) {
+      const column = this.infoColumnEl.getBoundingClientRect();
+      const drawerTop = this.drawerEl.getBoundingClientRect().top;
+      if (drawerTop < column.top || drawerTop > column.bottom - 80) {
+        this.infoColumnEl.scrollTop += drawerTop - column.top;
+      }
+    }
     this._setPortraitPopupOpen(true);
   }
 
   _hideOrganDrawer() {
     this.drawerEl.classList.remove('open');
+    this._drawerOrganId = null;
     this._setPortraitPopupOpen(false);
     const canvasContainer = document.getElementById('canvas-container');
     if (canvasContainer) {
@@ -1032,14 +998,11 @@ export class UIView {
     listContainer.innerHTML = this.appVM.landmarksData.map(lm => `
       <div class="landmark-card" data-id="${lm.id}">
         <div class="landmark-badge">${lm.category}</div>
-        <h5 style="margin: 4px 0 6px 0; font-size: 13px; font-weight: 700; color: var(--text-main);">${lm.name}</h5>
-        <p style="font-size: 11.5px; line-height: 1.45; color: var(--text-muted); margin-bottom: 6px;">${lm.description}</p>
+        <h3 class="landmark-name">${lm.name}</h3>
+        <p>${lm.description}</p>
         ${lm.clinicalSignificance ? `
-          <div style="margin-top: 6px; padding: 7px 9px; background: rgba(225, 29, 72, 0.07); border-left: 3px solid #e11d48; border-radius: 4px; font-size: 11px; line-height: 1.45; color: var(--text-main);">
-            <strong style="color: #e11d48; display: flex; align-items: center; gap: 4px; margin-bottom: 3px;">
-              Ý Nghĩa Khám & Dấu Hiệu:
-            </strong>
-            ${lm.clinicalSignificance}
+          <div class="wall-clinical-sub">
+            <strong>Ý nghĩa khám và dấu hiệu:</strong> ${lm.clinicalSignificance}
           </div>
         ` : ''}
       </div>

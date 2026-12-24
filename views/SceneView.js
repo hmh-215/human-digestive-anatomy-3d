@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ProceduralTextures } from './modules/ProceduralTextures.js?v=20261117_v36';
-import { StomachLayersBuilder } from './modules/StomachLayersBuilder.js?v=20261117_v36';
-import { ExplosionManager } from './modules/ExplosionManager.js?v=20261117_v36';
-import { HoverCalloutView } from './modules/HoverCalloutView.js?v=20261117_v36';
-import { LiverLigamentsBuilder } from './modules/LiverLigamentsBuilder.js?v=20261117_v36';
-import { HEATMAP_CATALOG, getThermalPalette, sampleContinuousThermalColor } from '../data/heatmapCatalog.js?v=20261117_v36';
+import { ProceduralTextures } from './modules/ProceduralTextures.js?v=20261224_v44';
+import { StomachLayersBuilder } from './modules/StomachLayersBuilder.js?v=20261224_v44';
+import { ExplosionManager } from './modules/ExplosionManager.js?v=20261224_v44';
+import { HoverCalloutView } from './modules/HoverCalloutView.js?v=20261224_v44';
+import { LiverLigamentsBuilder } from './modules/LiverLigamentsBuilder.js?v=20261224_v44';
+import { OrganRegions } from './modules/OrganRegions.js?v=20261224_v44';
+import { FoodJourneyView } from './modules/FoodJourneyView.js?v=20261224_v44';
+import { JourneyCallout } from './modules/JourneyCallout.js?v=20261224_v44';
 
 /**
  * SceneView.js
@@ -73,10 +75,13 @@ export class SceneView {
     // Initialize specialized 3D & UI overlay modules
     this.proceduralTextures = new ProceduralTextures();
     this.stomachBuilder = new StomachLayersBuilder(this.proceduralTextures);
+    this.organRegions = new OrganRegions();
     this.liverLigamentsBuilder = new LiverLigamentsBuilder();
     this.liverLigaments = [];
     this.hoverCallout = new HoverCalloutView(this.container);
     this.explosionManager = null;
+    this.foodJourney = null;
+    this.clock = new THREE.Clock();
 
     this._setupLoadingOverlay();
     this._setupLights();
@@ -94,26 +99,11 @@ export class SceneView {
   _setupLoadingOverlay() {
     this.loadingOverlay = document.createElement('div');
     this.loadingOverlay.id = 'loading-overlay';
-    this.loadingOverlay.style.cssText = `
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(248, 250, 252, 0.88);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      transition: opacity 0.3s ease;
-    `;
+    this.loadingOverlay.className = 'loading-overlay';
     this.loadingOverlay.innerHTML = `
-      <div style="width: 32px; height: 32px; border: 3px solid #F1F5F9; border-top-color: #C92A2A; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px;"></div>
-      <div id="loading-status-text" style="font-size: 14px; font-weight: 600; color: #1B1B24; margin-bottom: 10px; font-family: 'Plus Jakarta Sans', sans-serif;">
-        Đang tải mô hình 3D Hệ Tiêu Hóa ĐHYHN...
-      </div>
-      <div style="width: 240px; height: 4px; background: #E2E8F0; border-radius: 2px; overflow: hidden;">
-        <div id="loading-progress-bar" style="width: 20%; height: 100%; background: #C92A2A; transition: width 0.15s;"></div>
-      </div>
+      <div class="spinner"></div>
+      <p id="loading-status-text">Đang tải mô hình 3D hệ tiêu hóa...</p>
+      <div class="loading-track"><div id="loading-progress-bar"></div></div>
     `;
     this.container.appendChild(this.loadingOverlay);
   }
@@ -171,11 +161,8 @@ export class SceneView {
       loadModel('./assets/models/DigestiveSystem.glb?v=20261115_v30'),
       loadModel('./assets/models/UpperDigestiveTract.glb'),
       loadModel('./assets/models/HepaticVessels.glb?v=20261115_v30'),
-      fetch('./data/si_tube_progress.bin?v=20261103_v22').then(r => r.arrayBuffer()).catch(() => null)
-    ]).then(([digestiveGltf, upperGltf, hepaticGltf, siBuffer]) => {
-      if (siBuffer) {
-        this.siTubeProgress = new Float32Array(siBuffer);
-      }
+      this.proceduralTextures.loadFirstView(this.renderer)
+    ]).then(([digestiveGltf, upperGltf, hepaticGltf]) => {
       this._updateLoadingProgress(85, 'Đang khởi tạo các tầng mô học & mạch máu gan PBR...');
       this._processDigestiveScene(digestiveGltf.scene, upperGltf.scene, hepaticGltf.scene);
       this._hideLoadingOverlay();
@@ -183,6 +170,9 @@ export class SceneView {
       // Stage 2: Lazy-load TorsoAbdominalWall.glb during browser idle time
       const schedule = window.requestIdleCallback || ((cb) => setTimeout(cb, 200));
       schedule(() => this._ensureTorsoLoaded());
+      // Stage 3: inner-layer textures and cutaway geometry, so the first "Mặt Cắt Dọc" click is instant
+      this.proceduralTextures.loadRemaining(this.renderer);
+      this.stomachBuilder.prewarmCutaways();
     }).catch((err) => {
       console.error('Lỗi nạp mô hình 3D:', err);
       this._updateLoadingProgress(100, 'Lỗi nạp mô hình 3D.');
@@ -192,6 +182,7 @@ export class SceneView {
   _processDigestiveScene(rootGroup, upperGroup, hepaticGroup) {
     this.masterRoot = new THREE.Group();
     this.masterRoot.name = 'ZAnatomy_Visceral_Master';
+    this.rootInverse = new THREE.Matrix4(); // world -> toạ độ giải phẫu Z-Anatomy (cm)
     this.scene.add(this.masterRoot);
     this.masterRoot.add(rootGroup);
     if (upperGroup) this.masterRoot.add(upperGroup);
@@ -651,24 +642,27 @@ export class SceneView {
         mat.side = THREE.DoubleSide;
         mat.userData.uVesselCutActive = { value: 0.0 };
         mat.userData.uVesselCutZ = { value: 7.2 };
+        mat.userData.uRootInverse = { value: this.rootInverse };
         mat.onBeforeCompile = (shader) => {
           shader.uniforms.uVesselCutActive = mat.userData.uVesselCutActive;
           shader.uniforms.uVesselCutZ = mat.userData.uVesselCutZ;
+          shader.uniforms.uRootInverse = mat.userData.uRootInverse;
           shader.vertexShader = `
-            varying vec3 vVesselWorldPos;
+            uniform mat4 uRootInverse;
+            varying vec3 vVesselRootPos;
           ` + shader.vertexShader.replace(
             '#include <begin_vertex>',
             `#include <begin_vertex>
-             vVesselWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;`
+             vVesselRootPos = (uRootInverse * modelMatrix * vec4(position, 1.0)).xyz;`
           );
           shader.fragmentShader = `
             uniform float uVesselCutActive;
             uniform float uVesselCutZ;
-            varying vec3 vVesselWorldPos;
+            varying vec3 vVesselRootPos;
           ` + shader.fragmentShader.replace(
             '#include <clipping_planes_fragment>',
             `#include <clipping_planes_fragment>
-             if (uVesselCutActive > 0.5 && vVesselWorldPos.z > uVesselCutZ && vVesselWorldPos.x > -2.5 && vVesselWorldPos.x < 7.5 && vVesselWorldPos.y > 109.5 && vVesselWorldPos.y < 122.5) discard;`
+             if (uVesselCutActive > 0.5 && vVesselRootPos.z > uVesselCutZ && vVesselRootPos.x > -2.5 && vVesselRootPos.x < 7.5 && vVesselRootPos.y > 109.5 && vVesselRootPos.y < 122.5) discard;`
           );
         };
       }
@@ -729,6 +723,7 @@ export class SceneView {
       -center.z * scaleFactor
     );
     this.masterRoot.updateMatrixWorld(true);
+    this.rootInverse.copy(this.masterRoot.matrixWorld).invert();
 
     // Record normalized world center of all hollow organs after masterRoot transform is finalized
     this.stomachBuilder.recordBaseCenterWorld();
@@ -746,6 +741,42 @@ export class SceneView {
 
     this._updateOrganVisuals(this.sceneVM.state.selectedOrganId);
     this._syncExplosion();
+
+    this.foodJourney = new FoodJourneyView({
+      root: this.masterRoot,
+      meshes: this.clickableMeshes,
+      layers: this.stomachBuilder,
+      camera: this.camera,
+      controls: this.controls
+    }, this.appVM.journeyVM);
+    this.journeyCallout = new JourneyCallout(this.foodJourney, this.hoverCallout, hit => this._isCutAway(hit));
+    this._syncJourneyMode();
+  }
+
+  /** Bật hoặc tắt phần 3D của Hành trình thức ăn theo chế độ đang chọn. */
+  _syncJourneyMode() {
+    if (!this.foodJourney) return; // mô hình chưa tải xong
+    const isJourney = this.appVM.state.activeMode === 'physiology';
+    if (isJourney === this.foodJourney.isActive) return;
+    if (isJourney) {
+      this.explosionManager.stopAnimation();
+      this._setHoverHighlight(null);
+      this.stomachBuilder.updateClipping(null, true);
+      this._setOralCut(true);
+      this._pinnedCallout = null;
+      this.hoverCallout.update(null);
+      this.foodJourney.enter();
+    } else {
+      this.journeyCallout.clear();
+      this.foodJourney.exit();
+      this._syncExplosion();
+    }
+  }
+
+  _setOralCut(isCut) {
+    this.clickableMeshes.forEach(({ material }) => {
+      if (material.userData.uCutawayActive) material.userData.uCutawayActive.value = isCut ? 1.0 : 0.0;
+    });
   }
 
   _ensureTorsoLoaded() {
@@ -898,107 +929,9 @@ export class SceneView {
     this.landmarksRoot.visible = (this.appVM.state.activeMode === 'pathology');
   }
 
-  /**
-   * Universal Hot-to-Cold Thermal Palette Generator.
-   * Samples n colors smoothly along the scientific thermal gradient:
-   * Hot (Red/Orange) -> Warm (Gold/Amber) -> Neutral (Green) -> Cool (Cyan) -> Cold (Blue/Violet).
-   * Selected dynamically based on the exact number of functional regions in each organ.
-   */
-  /**
-   * Initializes 3D curved centerlines along anatomical organ trajectories
-   * for silky-smooth, continuous gradient parameterization (Zero Jagged Zigzags).
-   */
-  _initHeatmapCenterlines() {
-    if (this._stomachPts) return;
-
-    // Stomach C-curved trajectory: Fundus -> Cardia -> Upper Corpus -> Lower Corpus -> Antrum -> Pylorus
-    const stomachCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.5, 121.8, 3.2),  // 0.00: Fundus (Hot Coral Rose - Nóng nhất)
-      new THREE.Vector3(1.6, 119.5, 3.8),  // 0.20: Cardia (Warm Peach)
-      new THREE.Vector3(2.7, 117.2, 3.2),  // 0.40: Upper Corpus (Sunny Butter)
-      new THREE.Vector3(2.2, 114.8, 2.9),  // 0.60: Lower Corpus (Pastel Mint)
-      new THREE.Vector3(0.5, 113.4, 2.8),  // 0.80: Antrum (Sky Aqua)
-      new THREE.Vector3(-1.5, 114.0, 2.8)  // 1.00: Pylorus (Pastel Lavender - Lạnh nhất)
-    ]);
-    this._stomachPts = stomachCurve.getPoints(50);
-
-    // Duodenum C-loop trajectory: D1 Bulb -> Sup Flexure L1 -> D2 Descending -> Inf Flexure L3 -> D3 -> D4 Treitz
-    const duodCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.8, 113.2, 2.5), // 0.00: D1 Hành tá tràng (Hot Coral Rose - Nóng nhất)
-      new THREE.Vector3(-4.4, 111.5, 2.2), // 0.20: Góc tá trên L1 (Warm Peach)
-      new THREE.Vector3(-5.3, 108.0, 1.8), // 0.40: D2 Đoạn xuống & Nhú Vater (Sunny Butter)
-      new THREE.Vector3(-4.6, 104.8, 1.6), // 0.60: Góc tá dưới L3 (Pastel Mint)
-      new THREE.Vector3(-2.2, 105.2, 1.5), // 0.80: D3 Đoạn ngang (Sky Aqua)
-      new THREE.Vector3(0.2, 108.2, 1.5)   // 1.00: D4 Đoạn lên & Góc Treitz (Pastel Lavender - Lạnh nhất)
-    ]);
-    this._duodPts = duodCurve.getPoints(50);
-
-    // Large Intestine U-shaped frame trajectory: Cecum/Appendix -> Ascending -> Transverse -> Descending -> Sigmoid
-    const colonCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-4.8, 92.0, 2.0),  // 0.00: Manh tràng & Ruột thừa (Hot Coral Rose - Nóng nhất)
-      new THREE.Vector3(-4.6, 102.0, 2.0), // 0.22: Đại tràng lên (Warm Peach)
-      new THREE.Vector3(-3.8, 107.0, 2.0), // 0.35: Góc gan
-      new THREE.Vector3(0.0, 108.5, 2.5),  // 0.50: Đại tràng ngang (Sunny Butter)
-      new THREE.Vector3(3.8, 107.0, 2.0),  // 0.65: Góc lách
-      new THREE.Vector3(4.5, 100.0, 1.8),  // 0.78: Đại tràng xuống (Sky Aqua)
-      new THREE.Vector3(2.5, 91.0, 1.5)    // 1.00: Đại tràng sigma (Pastel Lavender - Lạnh nhất)
-    ]);
-    this._colonPts = colonCurve.getPoints(60);
-  }
-
-  /**
-   * Projects any 3D coordinate (px, py, pz) onto a centerline point array,
-   * returning normalized parameter s in [0.0, 1.0].
-   */
-  _projectToCenterline(px, py, pz, pts) {
-    if (!pts || pts.length === 0) return 0.5;
-    let minDistSq = Infinity;
-    let bestIdx = 0;
-    for (let j = 0; j < pts.length; j++) {
-      const dx = px - pts[j].x;
-      const dy = py - pts[j].y;
-      const dz = pz - pts[j].z;
-      const dSq = dx * dx + dy * dy + dz * dz;
-      if (dSq < minDistSq) {
-        minDistSq = dSq;
-        bestIdx = j;
-      }
-    }
-    let s = bestIdx / (pts.length - 1);
-    if (bestIdx > 0 && bestIdx < pts.length - 1) {
-      const pPrev = pts[bestIdx - 1];
-      const pNext = pts[bestIdx + 1];
-      const segX = pNext.x - pPrev.x;
-      const segY = pNext.y - pPrev.y;
-      const segZ = pNext.z - pPrev.z;
-      const segLenSq = segX * segX + segY * segY + segZ * segZ;
-      if (segLenSq > 1e-6) {
-        const vx = px - pPrev.x;
-        const vy = py - pPrev.y;
-        const vz = pz - pPrev.z;
-        const dot = (vx * segX + vy * segY + vz * segZ) / segLenSq;
-        const localT = Math.max(0, Math.min(1, dot));
-        s = (bestIdx - 1 + localT * 2) / (pts.length - 1);
-      }
-    }
-    return Math.max(0, Math.min(1, s));
-  }
-
-  /**
-   * Samples a continuous, high-luminosity pastel-vibrant thermal color for parameter s in [0.0, 1.0].
-   * Hot (Luminous Coral Rose) -> Warm Peach -> Sunny Butter -> Pastel Lime -> Fresh Mint Emerald
-   * -> Luminous Sky Aqua -> Soft Cornflower -> Pastel Lavender -> Radiant Orchid Pink (Cold).
-   * High lightness (L >= 62%-75%) ensures vivid, clean, museum-quality medical rendering.
-   */
-  _sampleContinuousThermalColor(s) {
-    return sampleContinuousThermalColor(s);
-  }
-
-  /**
-   * Generates n discrete colors sampled evenly along the continuous pastel thermal spectrum.
-   */
-  _getThermalPalette(n) {
-    return getThermalPalette(n);
+  _regionPayload(region, x, y) {
+    const { organId, key, tag, badge, title, subtitle, color } = region;
+    return { organId, regionKey: key, wallLayerId: null, x, y, tag, badge, title, subtitle, color };
   }
 
   /**
@@ -1011,7 +944,7 @@ export class SceneView {
         wallLayerId: null,
         x: screenX,
         y: screenY,
-        tag: 'DÂY CHẰNG GAN',
+        tag: 'Dây chằng gan',
         badge: mesh.userData.latinName || 'Dây Chằng',
         title: mesh.userData.vietnameseName || mesh.name,
         subtitle: `${mesh.userData.description || ''} ${mesh.userData.clinicalNotes || ''}`.trim(),
@@ -1022,101 +955,13 @@ export class SceneView {
     const isRegions = (this.dissectionVM && this.dissectionVM.state.organDisplayMode === 'regions');
     const organId = mesh.userData.organId;
 
-    // 1. Functional Heatmap Regions (reads single source of truth from HEATMAP_CATALOG)
-    if (isRegions) {
-      let catalogOrganId = organId;
-      let regionKey = null;
-      const low = (mesh.userData.rawName || mesh.name || '').toLowerCase();
-      const hitPt = this._lastIntersectionPoint ? this._lastIntersectionPoint.clone() : new THREE.Vector3();
-      const localPt = mesh.worldToLocal(hitPt.clone());
-
-      if (organId === 'stomach' || mesh.userData.isStomachWallLayer) {
-        catalogOrganId = 'stomach';
-        this._initHeatmapCenterlines();
-        const s = this._projectToCenterline(localPt.x, localPt.y, localPt.z, this._stomachPts);
-        if (s < 0.18) regionKey = 'fundus';
-        else if (s < 0.32) regionKey = 'cardia';
-        else if (s < 0.65) regionKey = 'corpus';
-        else if (s < 0.88) regionKey = 'antrum';
-        else regionKey = 'pylorus';
-      } else if (organId === 'pancreas' && !low.includes('duct')) {
-        const s = THREE.MathUtils.clamp((localPt.x - (-3.8)) / (4.8 - (-3.8)), 0, 1);
-        if (s < 0.25) regionKey = 'head';
-        else if (s < 0.45) regionKey = 'neck';
-        else if (s < 0.80) regionKey = 'body';
-        else regionKey = 'tail';
-      } else if (organId === 'duodenum') {
-        this._initHeatmapCenterlines();
-        const s = this._projectToCenterline(localPt.x, localPt.y, localPt.z, this._duodPts);
-        if (s < 0.18) regionKey = 'd1';
-        else if (s < 0.32) regionKey = 'flex_sup';
-        else if (s < 0.58) regionKey = 'd2';
-        else if (s < 0.72) regionKey = 'flex_inf';
-        else if (s < 0.86) regionKey = 'd3';
-        else regionKey = 'd4';
-      } else if (organId === 'large_intestine') {
-        this._initHeatmapCenterlines();
-        const s = this._projectToCenterline(localPt.x, localPt.y, localPt.z, this._colonPts);
-        if (s < 0.18) regionKey = 'cecum';
-        else if (s < 0.38) regionKey = 'ascending';
-        else if (s < 0.65) regionKey = 'transverse';
-        else if (s < 0.85) regionKey = 'descending';
-        else regionKey = 'sigmoid';
-      } else if (organId === 'esophagus') {
-        const s = THREE.MathUtils.clamp((145.0 - localPt.y) / (145.0 - 122.0), 0, 1);
-        if (s < 0.28) regionKey = 'cervical';
-        else if (s >= 0.80) regionKey = 'abdominal';
-        else regionKey = 'thoracic';
-      } else if (organId === 'gallbladder_tree') {
-        if (low.includes('bile') || low.includes('duct')) regionKey = 'bile_duct';
-        else if (localPt.z > 6.0) regionKey = 'fundus';
-        else if (localPt.z <= 4.5) regionKey = 'neck';
-        else regionKey = 'corpus';
-      } else if (organId === 'small_intestine') {
-        let progress = 0.5;
-        if (this.siTubeProgress && this._lastHitIntersection && this._lastHitIntersection.face) {
-          const vIdx = this._lastHitIntersection.face.a;
-          if (this.siTubeProgress[vIdx] !== undefined) {
-            progress = this.siTubeProgress[vIdx];
-          }
-        } else {
-          progress = (localPt.x > 0 || localPt.y > 98.0) ? 0.2 : 0.8;
-        }
-        regionKey = (progress <= 0.40) ? 'jejunum' : 'ileum';
-      } else if (organId === 'liver') {
-        const segMatch = low.match(/\((i|ii|iii|iv|v|vi|vii|viii)\)/i);
-        const roman = segMatch ? segMatch[1].toUpperCase() : 'I';
-        const romanMap = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
-        regionKey = `seg_${romanMap[roman] || 1}`;
-      } else if (organId === 'peritoneum_omentum') {
-        if (low.includes('lesser') || low.includes('minor') || low.includes('minus')) regionKey = 'lesser_omentum';
-        else if (low.includes('mesocolon')) regionKey = 'mesocolon';
-        else if (low.includes('appendix') || low.includes('meso')) regionKey = 'meso_appendix';
-        else regionKey = 'greater_omentum';
-      }
-
-      if (regionKey && HEATMAP_CATALOG[catalogOrganId]) {
-        const c = HEATMAP_CATALOG[catalogOrganId].find(r => r.key === regionKey);
-        if (c) {
-          return {
-            organId: catalogOrganId,
-            regionKey: c.key,
-            wallLayerId: null,
-            x: screenX,
-            y: screenY,
-            tag: c.tag,
-            badge: c.badge,
-            title: c.title,
-            subtitle: c.subtitle,
-            color: c.color
-          };
-        }
-      }
+    if (isRegions && this._lastHitIntersection && this._lastHitIntersection.object === mesh) {
+      const region = this.organRegions.regionAtHit(this._lastHitIntersection);
+      if (region) return this._regionPayload(region, screenX, screenY);
     }
 
     if (mesh.userData.isWallLayer || mesh.userData.isStomachWallLayer) {
       const shortThickness = (mesh.userData.wallLayerThickness || '').split('(')[0].trim();
-      const organTitle = mesh.userData.organTitle ? mesh.userData.organTitle.toUpperCase() : 'MÔ HỌC';
       const total = mesh.userData.totalLayers || (mesh.userData.organId === 'stomach' ? 6 : 5);
       const idx = mesh.userData.wallLayerIndex !== undefined ? mesh.userData.wallLayerIndex : 0;
       const insideOutOrder = total - idx;
@@ -1125,7 +970,7 @@ export class SceneView {
         wallLayerId: mesh.userData.wallLayerId,
         x: screenX,
         y: screenY,
-        tag: `MÔ HỌC ${organTitle} • LỚP ${insideOutOrder}/${total} (TRONG → NGOÀI)`,
+        tag: `Lớp ${insideOutOrder}/${total}, từ trong ra ngoài`,
         badge: shortThickness,
         title: mesh.userData.wallLayerName,
         subtitle: mesh.userData.wallLayerDesc || '',
@@ -1260,7 +1105,7 @@ export class SceneView {
           wallLayerId: null,
           x: screenX,
           y: screenY,
-          tag: 'HỆ THỐNG ỐNG TỤY NGOẠI TIẾT',
+          tag: 'Hệ thống ống tụy ngoại tiết',
           badge: 'Đổ Vào Nhú Tá Bé',
           title: 'Ống Tụy Phụ (Santorini Duct)',
           subtitle: 'Tách từ ống tụy chính ở đầu tụy, dẫn lưu dịch tụy đổ vào Nhú tá bé (nằm trên Nhú tá lớn 2 cm).',
@@ -1272,7 +1117,7 @@ export class SceneView {
           wallLayerId: null,
           x: screenX,
           y: screenY,
-          tag: 'HỆ THỐNG ỐNG TỤY NGOẠI TIẾT',
+          tag: 'Hệ thống ống tụy ngoại tiết',
           badge: 'Đổ Vào Nhú Tá Lớn (Oddi)',
           title: 'Ống Tụy Chính (Main Pancreatic Duct of Wirsung)',
           subtitle: 'Chạy dọc suốt chiều dài tụy từ đuôi đến đầu, hợp lưu cùng Ống mật chủ tại Bóng Vater đổ vào Nhú tá lớn.',
@@ -1362,7 +1207,7 @@ export class SceneView {
       wallLayerId: null,
       x: screenX,
       y: screenY,
-      tag: organ ? organ.vietnameseName.toUpperCase() : 'HỆ TIÊU HÓA',
+      tag: organ ? organ.vietnameseName : 'Hệ tiêu hóa',
       badge: organ ? `Tầng ${organ.layer}` : '',
       title: subPartTitle,
       subtitle,
@@ -1384,30 +1229,19 @@ export class SceneView {
       if (selectedId && obj.userData.organId !== selectedId && obj.material && obj.material.transparent && obj.material.opacity <= 0.15) {
         continue;
       }
-      // Check shader-based 50% longitudinal tube cutaway attribute (aCutDist)
-      if (obj.material && obj.material.userData && obj.material.userData.uCutawayActive && obj.material.userData.uCutawayActive.value > 0.5) {
-        if (obj.userData.organId === 'oral_cavity') {
-          const localPt = obj.worldToLocal(hit.point.clone());
-          if (localPt.x > 0.001) continue;
-        } else {
-          const cutAttr = obj.geometry && obj.geometry.attributes && obj.geometry.attributes.aCutDist;
-          const thresh = obj.material.userData.uCutThreshold ? obj.material.userData.uCutThreshold.value : 0.0;
-          if (cutAttr && hit.face) {
-            const dA = cutAttr.getX(hit.face.a);
-            const dB = cutAttr.getX(hit.face.b);
-            const dC = cutAttr.getX(hit.face.c);
-            if ((dA + dB + dC) / 3.0 > thresh) continue;
-          }
-        }
-      }
-      const planes = obj.material && obj.material.clippingPlanes;
-      if (planes && planes.length > 0) {
-        const isKept = planes.every(p => p.distanceToPoint(hit.point) >= 0);
-        if (!isKept) continue;
-      }
+      if (this._isCutAway(hit)) continue;
       return hit;
     }
     return null;
+  }
+
+  /** The hit point lies in the half of the model that the shader or a clipping plane does not draw. */
+  _isCutAway({ object, point }) {
+    const { material } = object;
+    // Oral cavity is still cut in the shader; hollow organs carry real cut geometry, so any hit on them is visible
+    if (object.userData.organId === 'oral_cavity' && material.userData.uCutawayActive?.value > 0.5
+      && object.worldToLocal(point.clone()).x > 0.001) return true;
+    return (material.clippingPlanes || []).some(plane => plane.distanceToPoint(point) < 0);
   }
 
   _setHoverHighlight(mesh) {
@@ -1489,11 +1323,16 @@ export class SceneView {
 
       // If user is dragging OrbitControls with mouse button down, hide callout
       if (e.buttons !== 0) {
+        this.journeyCallout?.leave();
         this.hoverCallout.update(null);
         return;
       }
 
       const { x, y, screenX, screenY } = getCoords(e);
+      if (this.foodJourney?.isActive) {
+        this.journeyCallout.hover({ x: screenX, y: screenY });
+        return;
+      }
       this.mouse.set(x, y);
       this.raycaster.setFromCamera(this.mouse, this.camera);
 
@@ -1506,7 +1345,7 @@ export class SceneView {
           this.hoverCallout.update({
             x: screenX,
             y: screenY,
-            tag: hitPin.userData.category || 'ĐIỂM MỐC LÂM SÀNG',
+            tag: hitPin.userData.category || 'Điểm mốc lâm sàng',
             badge: hitPin.userData.isBack ? 'MẶT LƯNG' : 'THÀNH BỤNG',
             title: hitPin.userData.name,
             subtitle: hitPin.userData.description,
@@ -1541,6 +1380,10 @@ export class SceneView {
     });
 
     this.renderer.domElement.addEventListener('pointerleave', () => {
+      if (this.foodJourney?.isActive) {
+        this.journeyCallout.leave();
+        return;
+      }
       this._setHoverHighlight(null);
       if (!this._pinnedCallout) {
         this.hoverCallout.update(null);
@@ -1560,6 +1403,16 @@ export class SceneView {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
 
       const { x, y, screenX, screenY } = getCoords(e);
+      if (this.foodJourney?.isActive) {
+        const point = { x: screenX, y: screenY };
+        // Chạm chỉ để xem nhãn; bấm chuột vào tạng đang mờ thì tới chặng của tạng đó
+        if (downPointerType !== 'mouse') this.journeyCallout.pin(point);
+        else {
+          const stageIndex = this.journeyCallout.stageUnder(point);
+          if (stageIndex >= 0) this.appVM.journeyVM.goToStage(stageIndex);
+        }
+        return;
+      }
       this.mouse.set(x, y);
       this.raycaster.setFromCamera(this.mouse, this.camera);
 
@@ -1579,7 +1432,7 @@ export class SceneView {
               const payload = {
                 x: pos.x,
                 y: pos.y,
-                tag: lm.category || 'ĐIỂM MỐC LÂM SÀNG',
+                tag: lm.category || 'Điểm mốc lâm sàng',
                 badge: hitPin.userData.isBack ? 'Mặt lưng' : 'Thành bụng',
                 title: lm.name,
                 subtitle: lm.description,
@@ -1639,7 +1492,7 @@ export class SceneView {
   }
 
   _syncExplosion() {
-    if (!this.explosionManager) return;
+    if (!this.explosionManager || this.foodJourney?.isActive) return;
     this.explosionManager.updateExplosion({
       explodeFactor: this.dissectionVM.state.explodeFactor,
       selectedOrganId: this.sceneVM.state.selectedOrganId,
@@ -1654,10 +1507,8 @@ export class SceneView {
     const selectedId = this.sceneVM.state.selectedOrganId;
     const shouldCutOral = isCutaway && (selectedId === 'oral_cavity');
     const shouldCutStomachVessels = isCutaway && (selectedId === 'stomach');
+    this._setOralCut(shouldCutOral);
     this.clickableMeshes.forEach((mesh) => {
-      if (mesh.userData.organId === 'oral_cavity' && mesh.material && mesh.material.userData && mesh.material.userData.uCutawayActive) {
-        mesh.material.userData.uCutawayActive.value = shouldCutOral ? 1.0 : 0.0;
-      }
       if (mesh.userData.isOralCap) {
         mesh.visible = shouldCutOral;
       }
@@ -1703,8 +1554,11 @@ export class SceneView {
       // In Whole-System Knolling Grid mode, frame the 4 horizontal rows comfortably at 1:1 true scale
       if (!this.sceneVM.state.selectedOrganId && factor >= 0.85) {
         this.controls.target.set(0.0, -1.0, 0.0);
-        if (this.camera.position.z < 38.0) {
-          this.camera.position.set(0.0, -1.0, 42.0);
+        // The grid is about 33 units wide: step back further when the canvas column is narrow
+        const gridDistance = Math.max(24.0, 33.0 / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect));
+        this.controls.maxDistance = Math.max(40.0, gridDistance);
+        if (this.camera.position.z < gridDistance * 0.95) {
+          this.camera.position.set(0.0, -1.0, gridDistance);
         }
       } else if (this.sceneVM.state.selectedOrganId === 'gallbladder_tree') {
         const t = Math.max(0, Math.min(1, factor || 0));
@@ -1783,6 +1637,7 @@ export class SceneView {
       if (this.torsoRoot) {
         this.torsoRoot.visible = (mode === 'pathology') && (this.dissectionVM.state.torsoSkinOpacity > 0.02);
       }
+      this._syncJourneyMode();
     });
 
     this.appVM.subscribe('theme', (theme) => {
@@ -1798,6 +1653,7 @@ export class SceneView {
   }
 
   _updateOrganVisuals(selectedId) {
+    if (this.foodJourney?.isActive) return; // FoodJourneyView tự quyết định tạng nào hiện, tạng nào mờ
     const isIsolate = this.dissectionVM.state.isIsolateMode;
     const isCutaway = this.dissectionVM.state.isCutawayOpen;
     const explodeFactor = this.dissectionVM.state.explodeFactor || 0;
@@ -2011,390 +1867,119 @@ export class SceneView {
     });
 
     this._applyFunctionalHeatmaps();
+    this._syncTransparencyPrograms();
   }
 
   /**
-   * Applies vertex-colored Regional Functional Heatmaps for all digestive organs:
-   * - Stomach (Cardia, Fundus, Corpus, Antrum, Pylorus)
-   * - Pancreas (Head/Uncinate, Neck, Body, Tail)
-   * - Duodenum (D1, Sup Flexure L1, D2, Inf Flexure L3, D3, D4 & Treitz)
-   * - Large Intestine (Cecum/Appendix, Ascending, Transverse, Descending, Sigmoid)
-   * - Esophagus (Cervical, Thoracic, Abdominal)
-   * - Small Intestine (Jejunum, Ileum)
-   * - Gallbladder & Biliary Tree (Fundus, Body, Neck/Hartmann, Common Bile Duct)
-   * - Liver (8 Couinaud Segments)
-   *
-   * Requirement 2: In Isolated mode (or when selecting an organ in Cô Lập),
-   * other non-selected organs are hidden (if isIsolate === true) or ghosted transparent (if isIsolate === false).
-   *
-   * Requirement 3: In Heatmap mode (regions), by default all organs are neutral light gray.
-   * Only the isolated / selected organ receives vibrant functional heatmap colors.
+   * Three.js biên dịch shader khác nhau cho vật liệu đặc và trong suốt, nên khi `transparent` đổi
+   * phải yêu cầu chọn lại shader, nếu không tạng làm mờ vẫn hiện đặc.
+   */
+  _syncTransparencyPrograms() {
+    this.clickableMeshes.forEach(({ material }) => {
+      if (material.userData.compiledTransparent !== material.transparent) {
+        material.userData.compiledTransparent = material.transparent;
+        material.needsUpdate = true;
+      }
+    });
+  }
+
+  /**
+   * Chế độ Phân Vùng: tô màu từng vùng cho tạng đang cô lập, mọi tạng khác giữ màu xám nhạt.
+   * Vùng nào nằm ở đâu do OrganRegions quyết định; hàm này chỉ lo vật liệu và ẩn/hiện.
    */
   _applyFunctionalHeatmaps() {
-    this._initHeatmapCenterlines();
     const isRegions = (this.dissectionVM.state.organDisplayMode === 'regions');
     const selectedId = this.sceneVM.state.selectedOrganId;
     const isIsolate = this.dissectionVM.state.isIsolateMode;
     const isCutaway = this.dissectionVM.state.isCutawayOpen;
+    const isSelected = (organId) => selectedId === organId || (selectedId === 'gallbladder_tree' && organId === 'bile_duct');
 
-    // Neutral anatomical light gray palette (Tailwind slate-200 / clean elegant medical light gray)
-    const cNeutralGray = new THREE.Color(0xe2e8f0);
-
-    // Helper to safely strip procedural textures/bump maps in Heatmap Mode
-    // and restore original histological textures/bump maps in Layers Mode
-    const updateMaterialHeatmapState = (mesh, isHeatmapActive) => {
-      if (!mesh || !mesh.material) return;
+    // Bỏ texture và bump map khi vào chế độ phân vùng, trả lại nguyên trạng khi về Mô Học.
+    // Chỉ chạm vào vật liệu khi chế độ thật sự đổi: hàm này chạy ở mỗi khung hình khi kéo thanh tách lớp
+    const setHeatmapMaterial = (mesh, isActive) => {
       const mat = mesh.material;
-      if (isHeatmapActive) {
-        if (!mesh.userData._origMatProps) {
-          mesh.userData._origMatProps = {
-            map: mat.map,
-            bumpMap: mat.bumpMap,
-            bumpScale: mat.bumpScale,
-            roughnessMap: mat.roughnessMap,
-            normalMap: mat.normalMap,
-            color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
-            roughness: mat.roughness !== undefined ? mat.roughness : 0.5,
-            metalness: mat.metalness !== undefined ? mat.metalness : 0.0
-          };
-        }
-        // Strip textures & bump maps so colors shine at 100% full luminosity without darkening
+      if (!mat || Boolean(mat.userData.isHeatmap) === isActive) return;
+      mat.userData.isHeatmap = isActive;
+      if (isActive) {
+        mat.userData.histology = {
+          map: mat.map,
+          bumpMap: mat.bumpMap,
+          color: mat.color.clone(),
+          roughness: mat.roughness,
+          metalness: mat.metalness
+        };
         mat.map = null;
         mat.bumpMap = null;
-        mat.roughnessMap = null;
-        mat.normalMap = null;
-        if (mat.color) mat.color.setHex(0xffffff);
+        mat.color.setHex(0xe2e8f0); // xám nhạt khi chưa cô lập
         mat.roughness = 0.35;
         mat.metalness = 0.02;
-        mat.needsUpdate = true;
       } else {
-        // Restore original histological texture and shading
-        if (mesh.userData._origMatProps) {
-          const p = mesh.userData._origMatProps;
-          mat.map = p.map;
-          mat.bumpMap = p.bumpMap;
-          if (p.bumpScale !== undefined) mat.bumpScale = p.bumpScale;
-          mat.roughnessMap = p.roughnessMap;
-          mat.normalMap = p.normalMap;
-          if (p.color && mat.color) mat.color.copy(p.color);
-          if (p.roughness !== undefined) mat.roughness = p.roughness;
-          if (p.metalness !== undefined) mat.metalness = p.metalness;
-          mat.vertexColors = false;
-          mat.needsUpdate = true;
-        }
+        const { color, ...props } = mat.userData.histology;
+        Object.assign(mat, props);
+        mat.color.copy(color);
+        this.organRegions.unpaint(mesh);
       }
+      mat.needsUpdate = true;
     };
 
-    // 0. Toggle concentric layer visibility:
-    // In heatmap mode (regions): inner concentric layers (idx > 0) are ALWAYS hidden.
-    // Outermost layer (idx === 0) visibility strictly respects whether another organ is isolated.
-    if (this.stomachBuilder && this.stomachBuilder.organLayersMap) {
-      this.stomachBuilder.organLayersMap.forEach((layers, organId) => {
-        if (!layers || layers.length === 0) return;
-        const isThisSelected = (selectedId === organId) ||
-          (selectedId === 'gallbladder_tree' && organId === 'bile_duct');
+    const setSurface = (mesh, opacity, depthWrite = opacity === 1) => {
+      mesh.material.transparent = opacity < 1;
+      mesh.material.opacity = opacity;
+      mesh.material.depthWrite = depthWrite;
+    };
 
-        if (isRegions) {
-          // Hide all inner concentric layers in heatmap mode
-          for (let i = 1; i < layers.length; i++) {
-            layers[i].visible = false;
-          }
-          const l0 = layers[0];
-          updateMaterialHeatmapState(l0, true);
-
-          if (!selectedId) {
-            // Whole system mode: All organs visible in uniform light gray
-            l0.visible = true;
-            l0.material.transparent = false;
-            l0.material.opacity = 1.0;
-            l0.material.depthWrite = true;
-          } else if (isThisSelected) {
-            // Isolated / Selected organ: Solid, sharp, full heatmap
-            l0.visible = true;
-            l0.material.transparent = false;
-            l0.material.opacity = 1.0;
-            l0.material.depthWrite = true;
-          } else {
-            // Non-selected organs when one organ is isolated
-            l0.visible = !isIsolate;
-            if (!isIsolate) {
-              l0.material.transparent = true;
-              l0.material.opacity = 0.12;
-              l0.material.depthWrite = false;
-            }
-          }
-        } else {
-          // In Layers mode (Mô Học): restore materials and visibility
-          layers.forEach((lMesh) => updateMaterialHeatmapState(lMesh, false));
-
-          if (selectedId && !isThisSelected) {
-            // Another organ is selected: hide inner layers, ghost or hide outer layer
-            for (let i = 0; i < layers.length; i++) {
-              if (i === 0) {
-                layers[0].visible = !isIsolate;
-                if (!isIsolate) {
-                  layers[0].material.transparent = true;
-                  layers[0].material.opacity = 0.12;
-                  layers[0].material.depthWrite = false;
-                }
-              } else {
-                layers[i].visible = false;
-              }
-            }
-          } else {
-            // Selected organ or Whole System: restore layers
-            const isClosedUnexploded = ((this.dissectionVM.state.explodeFactor || 0) < 0.005) &&
-                                       !this.dissectionVM.state.isCutawayOpen;
-            layers.forEach((lMesh, idx) => {
-              if (idx > 0 && isClosedUnexploded) {
-                lMesh.visible = false;
-              } else {
-                lMesh.visible = true;
-                lMesh.material.transparent = false;
-                lMesh.material.opacity = 1.0;
-                lMesh.material.depthWrite = true;
-              }
-            });
-          }
+    if (isRegions) {
+      this.clickableMeshes.forEach(mesh => {
+        const { organId, wallLayerIndex, isLigament, isOralCap } = mesh.userData;
+        if (isLigament) return; // dây chằng gan giữ chất liệu riêng, xử lý ở cuối hàm
+        if (wallLayerIndex > 0) {
+          mesh.visible = false;
+          return;
         }
+        const isPancreaticDuct = organId === 'pancreas' && mesh.name.toLowerCase().includes('duct');
+        if (!isPancreaticDuct) setHeatmapMaterial(mesh, true); // ống tụy luôn giữ màu xanh sứ
+
+        if (isSelected(organId)) {
+          mesh.visible = !isOralCap || isCutaway;
+          setSurface(mesh, 1);
+          if (!isPancreaticDuct) this.organRegions.paint(mesh);
+          return;
+        }
+        this.organRegions.unpaint(mesh);
+        if (selectedId) {
+          mesh.visible = !isIsolate && !isOralCap;
+          if (mesh.visible) setSurface(mesh, 0.12);
+        } else {
+          mesh.visible = !isOralCap;
+          setSurface(mesh, organId === 'peritoneum_omentum' ? 0.25 : 1);
+        }
+      });
+    } else {
+      this.clickableMeshes.forEach(mesh => setHeatmapMaterial(mesh, false));
+
+      // Toggle concentric layer visibility
+      this.stomachBuilder.organLayersMap.forEach((layers, organId) => {
+        if (selectedId && !isSelected(organId)) {
+          // Another organ is selected: hide inner layers, ghost or hide outer layer
+          layers.forEach((lMesh, idx) => {
+            lMesh.visible = idx === 0 && !isIsolate;
+            if (lMesh.visible) setSurface(lMesh, 0.12);
+          });
+        } else {
+          const isClosedUnexploded = ((this.dissectionVM.state.explodeFactor || 0) < 0.005) && !isCutaway;
+          layers.forEach((lMesh, idx) => {
+            lMesh.visible = !(idx > 0 && isClosedUnexploded);
+            if (lMesh.visible) setSurface(lMesh, 1);
+          });
+        }
+      });
+
+      this.clickableMeshes.forEach(mesh => {
+        if (mesh.userData.isOralCap) mesh.visible = isCutaway && selectedId === 'oral_cavity';
       });
     }
 
-    const applyColorsToMesh = (mesh, colorFn, targetOrganId) => {
-      if (!mesh) return;
-      const geo = mesh.geometry;
-      if (!geo || !geo.attributes.position) return;
-
-      if (isRegions) {
-        updateMaterialHeatmapState(mesh, true);
-        // Requirement 3: "mặc định tất cả các cơ quan màu xám nhạt --> chỉ khi cô lập thì hãy tô màu heatmap của mỗi cơ quan được chọn"
-        const isThisOrganIsolated = (selectedId === targetOrganId);
-
-        const count = geo.attributes.position.count;
-        let colorAttr = geo.attributes.color;
-        if (!colorAttr || colorAttr.count !== count) {
-          const colors = new Float32Array(count * 3);
-          colorAttr = new THREE.BufferAttribute(colors, 3);
-          geo.setAttribute('color', colorAttr);
-        }
-
-        const pos = geo.attributes.position;
-        const colors = colorAttr.array;
-
-        for (let i = 0; i < count; i++) {
-          const c = isThisOrganIsolated
-            ? colorFn(pos.getX(i), pos.getY(i), pos.getZ(i), i)
-            : cNeutralGray; // Light gray default when not isolated!
-          colors[i * 3]     = c.r;
-          colors[i * 3 + 1] = c.g;
-          colors[i * 3 + 2] = c.b;
-        }
-        colorAttr.needsUpdate = true;
-
-        if (mesh.material) {
-          mesh.material.vertexColors = true;
-          mesh.material.needsUpdate = true;
-          if (isThisOrganIsolated) {
-            mesh.material.transparent = false;
-            mesh.material.opacity = 1.0;
-            mesh.material.depthWrite = true;
-          } else if (selectedId) {
-            // Another organ is isolated: keep this non-isolated organ transparent light gray or hidden
-            mesh.visible = !isIsolate;
-            if (!isIsolate) {
-              mesh.material.transparent = true;
-              mesh.material.opacity = 0.12;
-              mesh.material.depthWrite = false;
-            }
-          } else {
-            // Whole system: uniform light gray
-            mesh.visible = true;
-            const isOmentum = (targetOrganId === 'peritoneum_omentum');
-            mesh.material.transparent = isOmentum;
-            mesh.material.opacity = isOmentum ? 0.25 : 1.0;
-            mesh.material.depthWrite = !isOmentum;
-          }
-        }
-      } else {
-        updateMaterialHeatmapState(mesh, false);
-      }
-    };
-
-    // 1. Stomach Functional Heatmap (5 Discrete Steps: Fundus -> Cardia -> Corpus -> Antrum -> Pylorus)
-    const palStom = this._getThermalPalette(5);
-    const stomachTarget = (this.stomachWallMeshes && this.stomachWallMeshes.length > 0)
-      ? this.stomachWallMeshes[0]
-      : this.clickableMeshes.find(m => m.userData.organId === 'stomach');
-    applyColorsToMesh(stomachTarget, (x, y, z) => {
-      const s = this._projectToCenterline(x, y, z, this._stomachPts);
-      if (s < 0.18) return palStom[0];
-      else if (s < 0.32) return palStom[1];
-      else if (s < 0.65) return palStom[2];
-      else if (s < 0.88) return palStom[3];
-      else return palStom[4];
-    }, 'stomach');
-
-    // 2. Pancreas Functional Heatmap (4 Discrete Steps: Head -> Neck -> Body -> Tail)
-    const palP = this._getThermalPalette(4);
-    this.clickableMeshes.forEach(mesh => {
-      if (mesh.userData.organId !== 'pancreas') return;
-      const low = (mesh.userData.rawName || mesh.name || '').toLowerCase();
-      if (low.includes('duct')) return; // Ducts stay solid porcelain sky blue
-      applyColorsToMesh(mesh, (x) => {
-        const s = THREE.MathUtils.clamp((x - (-3.8)) / (4.8 - (-3.8)), 0, 1);
-        if (s < 0.25) return palP[0];
-        else if (s < 0.45) return palP[1];
-        else if (s < 0.80) return palP[2];
-        else return palP[3];
-      }, 'pancreas');
-    });
-
-    // 3. Duodenum Functional Heatmap (6 Discrete Steps: D1 -> Flex Sup -> D2 -> Flex Inf -> D3 -> D4)
-    const palD = this._getThermalPalette(6);
-    const duodTarget = (this.duodenumWallMeshes && this.duodenumWallMeshes.length > 0)
-      ? this.duodenumWallMeshes[0]
-      : this.clickableMeshes.find(m => m.userData.organId === 'duodenum');
-    applyColorsToMesh(duodTarget, (x, y, z) => {
-      const s = this._projectToCenterline(x, y, z, this._duodPts);
-      if (s < 0.18) return palD[0];
-      else if (s < 0.32) return palD[1];
-      else if (s < 0.58) return palD[2];
-      else if (s < 0.72) return palD[3];
-      else if (s < 0.86) return palD[4];
-      else return palD[5];
-    }, 'duodenum');
-
-    // 4. Large Intestine / Colon Functional Heatmap (5 Discrete Steps: Cecum -> Ascending -> Transverse -> Descending -> Sigmoid)
-    // Colon Descendens is strictly 1 single solid pastel color (palC[3]) with sharp anatomical borders
-    const palC = this._getThermalPalette(5);
-    const colonTarget = (this.colonWallMeshes && this.colonWallMeshes.length > 0)
-      ? this.colonWallMeshes[0]
-      : this.clickableMeshes.find(m => m.userData.organId === 'large_intestine');
-    applyColorsToMesh(colonTarget, (x, y, z) => {
-      const s = this._projectToCenterline(x, y, z, this._colonPts);
-      if (s < 0.18) return palC[0];      // Manh tràng & Ruột thừa
-      else if (s < 0.38) return palC[1]; // ĐT lên & Góc gan
-      else if (s < 0.65) return palC[2]; // ĐT ngang & Góc lách
-      else if (s < 0.85) return palC[3]; // ĐT xuống (1 màu duy nhất!)
-      else return palC[4];               // ĐT sigma
-    }, 'large_intestine');
-
-    // 5. Esophagus Functional Heatmap (3 Discrete Steps: Cervical -> Thoracic -> Abdominal)
-    const palE = this._getThermalPalette(3);
-    const esophTarget = (this.esophagusWallMeshes && this.esophagusWallMeshes.length > 0)
-      ? this.esophagusWallMeshes[0]
-      : this.clickableMeshes.find(m => m.userData.organId === 'esophagus');
-    applyColorsToMesh(esophTarget, (x, y) => {
-      const s = THREE.MathUtils.clamp((145.0 - y) / (145.0 - 122.0), 0, 1);
-      if (s < 0.28) return palE[0];
-      else if (s >= 0.80) return palE[2];
-      else return palE[1];
-    }, 'esophagus');
-
-    // 6. Gallbladder & Bile Duct Functional Heatmap (4 Discrete Steps: Fundus -> Body -> Neck -> Common Bile Duct)
-    const palG = this._getThermalPalette(4);
-    const gbTarget = (this.gallbladderWallMeshes && this.gallbladderWallMeshes.length > 0)
-      ? this.gallbladderWallMeshes[0]
-      : this.clickableMeshes.find(m => m.userData.organId === 'gallbladder_tree' && m.name === 'Gallbladder');
-    applyColorsToMesh(gbTarget, (x, y, z) => {
-      if (z > 6.0) return palG[0];
-      else if (z <= 4.5) return palG[2];
-      else return palG[1];
-    }, 'gallbladder_tree');
-
-    const bileDuctTarget = (this.bileDuctWallMeshes && this.bileDuctWallMeshes.length > 0)
-      ? this.bileDuctWallMeshes[0]
-      : this.clickableMeshes.find(m => m.name === 'Bile_duct' || (m.userData.organId === 'gallbladder_tree' && m.name.includes('Bile')));
-    applyColorsToMesh(bileDuctTarget, () => palG[3], 'gallbladder_tree');
-
-    // 7. Small Intestine Functional Heatmap (2 Discrete Steps: Jejunum -> Ileum)
-    // Topological Arc-Length / Geodesic Division: Proximal 40% = Jejunum (Hot Coral), Distal 60% = Ileum (Soft Cornflower Blue)
-    const palS = this._getThermalPalette(2);
-    const siMeshes = (this.smallIntestineWallMeshes && this.smallIntestineWallMeshes.length > 0)
-      ? this.smallIntestineWallMeshes
-      : this.clickableMeshes.filter(m => m.userData.organId === 'small_intestine');
-
-    siMeshes.forEach(mesh => {
-      applyColorsToMesh(mesh, (x, y, z, vertexIndex) => {
-        let progress = 0.5;
-        if (this.siTubeProgress && vertexIndex !== undefined) {
-          progress = this.siTubeProgress[vertexIndex];
-        } else {
-          progress = (x > 0 || y > 98.0) ? 0.2 : 0.8;
-        }
-        return (progress <= 0.40) ? palS[0] : palS[1];
-      }, 'small_intestine');
-    });
-
-    // 8. Couinaud Liver Functional Heatmap (8 segments: Hot -> Cold)
-    const palLiver = this._getThermalPalette(8);
-    this.clickableMeshes.forEach(mesh => {
-      if (mesh.userData.organId !== 'liver') return;
-      if (mesh.userData.isLigament) return; // Ligaments retain their pristine glistening peritoneal texture
-      const low = (mesh.userData.rawName || mesh.name || '').toLowerCase();
-      const segMatch = low.match(/\((i|ii|iii|iv|v|vi|vii|viii)\)/i);
-      const roman = segMatch ? segMatch[1].toUpperCase() : null;
-      const romanMap = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
-      const segNum = roman ? romanMap[roman] : 1;
-      const segColor = palLiver[segNum - 1] || palLiver[0];
-      applyColorsToMesh(mesh, () => segColor, 'liver');
-    });
-
-    // 9. Peritoneum & Omentum Functional Heatmap (4 anatomical regions: Hot -> Cold)
-    // Lesser Omentum (hot rose) -> Mesocolon (warm peach) -> Greater Omentum (fresh mint) -> Meso-appendix (lavender)
-    const palPerit = this._getThermalPalette(4);
-    this.clickableMeshes.forEach(mesh => {
-      if (mesh.userData.organId !== 'peritoneum_omentum') return;
-      const low = (mesh.userData.rawName || mesh.name || '').toLowerCase();
-      if (low.includes('lesser') || low.includes('minor') || low.includes('minus')) {
-        // Lesser Omentum: Top hot coral
-        applyColorsToMesh(mesh, () => palPerit[0], 'peritoneum_omentum');
-      } else if (low.includes('mesocolon')) {
-        // Transverse Mesocolon: Warm peach
-        applyColorsToMesh(mesh, () => palPerit[1], 'peritoneum_omentum');
-      } else if (low.includes('greater') || low.includes('majus')) {
-        // Greater Omentum: Solid fresh mint
-        applyColorsToMesh(mesh, () => palPerit[2], 'peritoneum_omentum');
-      } else if (low.includes('appendix') || low.includes('meso')) {
-        // Meso-appendix & Pelvic Douglas fold: Coolest pastel violet
-        applyColorsToMesh(mesh, () => palPerit[3], 'peritoneum_omentum');
-      }
-    });
-
-    // 10. Update any remaining clickable meshes (oral cavity, teeth, jaws, vessels, etc.)
-    this.clickableMeshes.forEach(mesh => {
-      const orgId = mesh.userData.organId;
-      if (['stomach', 'duodenum', 'pancreas', 'large_intestine', 'esophagus', 'gallbladder_tree', 'small_intestine', 'liver', 'peritoneum_omentum'].includes(orgId)) {
-        return; // Already handled above
-      }
-      if (mesh.userData.isOralCap) {
-        mesh.visible = (isCutaway && selectedId === 'oral_cavity');
-        return;
-      }
-      if (isRegions) {
-        updateMaterialHeatmapState(mesh, true);
-        if (selectedId && orgId !== selectedId) {
-          mesh.visible = !isIsolate;
-          if (!isIsolate) {
-            mesh.material.transparent = true;
-            mesh.material.opacity = 0.12;
-            mesh.material.depthWrite = false;
-          }
-        } else {
-          mesh.visible = true;
-          mesh.material.transparent = false;
-          mesh.material.opacity = 1.0;
-          mesh.material.depthWrite = true;
-          mesh.material.vertexColors = false;
-          if (mesh.material.color) mesh.material.color.copy(cNeutralGray);
-          mesh.material.needsUpdate = true;
-        }
-      } else {
-        updateMaterialHeatmapState(mesh, false);
-      }
-    });
-
-    // 11. Ensure liver ligaments remain visible when Liver or Whole System is active
+    // Ensure liver ligaments remain visible when Liver or Whole System is active
     if (this.liverLigaments) {
       this.liverLigaments.forEach(mesh => {
         if (!selectedId || selectedId === 'liver') {
@@ -2596,51 +2181,39 @@ export class SceneView {
   /**
    * Drops a circular pin & callout onto a specific heatmap region of an organ
    * (used both on mobile tap and when selecting a region card from the right drawer).
+   * Turns the camera to the region when it faces away from the viewer.
    */
   pinHeatmapRegion(organId, regionKey) {
-    const regions = HEATMAP_CATALOG[organId];
-    if (!regions) return;
-    const region = regions.find(r => r.key === regionKey);
+    const region = this.organRegions.region(organId, regionKey);
     if (!region) return;
+    const organMeshes = this.clickableMeshes.filter(m => m.visible && m.userData.organId === organId);
+    const pick = (ray) => this._getFirstVisibleHit(ray.intersectObjects(organMeshes, false));
+    const anchor = this.organRegions.findAnchor(organId, regionKey, organMeshes, this.camera, this.controls.target, pick);
+    if (!anchor) return;
+    if (anchor.eye) this._orbitCameraTo(anchor.eye);
 
-    let worldPoint = null;
-    if (organId === 'liver' && region.couinaudRoman) {
-      const targetMesh = this.clickableMeshes.find(m => {
-        if (m.userData.organId !== 'liver' || m.userData.isLigament) return false;
-        const low = (m.userData.rawName || m.name || '').toLowerCase();
-        const match = low.match(/\((i|ii|iii|iv|v|vi|vii|viii)\)/i);
-        return match && match[1].toUpperCase() === region.couinaudRoman;
-      });
-      if (targetMesh) {
-        worldPoint = new THREE.Box3().setFromObject(targetMesh).getCenter(new THREE.Vector3());
-      }
-    } else if (region.centerLocal) {
-      const refMesh = this.clickableMeshes.find(m => m.visible && m.userData.organId === organId)
-        || this.clickableMeshes.find(m => m.userData.organId === organId);
-      if (refMesh) {
-        refMesh.updateWorldMatrix(true, false);
-        worldPoint = new THREE.Vector3(...region.centerLocal).applyMatrix4(refMesh.matrixWorld);
-      }
-    }
-
-    if (!worldPoint) return;
-
-    const screenPos = this._projectWorldToScreen(worldPoint);
-    const payload = {
-      organId,
-      regionKey: region.key,
-      wallLayerId: null,
-      x: screenPos.x,
-      y: screenPos.y,
-      tag: region.tag,
-      badge: region.badge,
-      title: region.title,
-      subtitle: region.subtitle,
-      color: region.color
-    };
-    this._pinnedCallout = { worldPoint, payload, organId };
+    const screenPos = this._projectWorldToScreen(anchor.point);
+    const payload = this._regionPayload(region, screenPos.x, screenPos.y);
+    this._pinnedCallout = { worldPoint: anchor.point, payload, organId };
     this.hoverCallout.update(payload);
     this.sceneVM.setHoveredPart(payload);
+  }
+
+  /** Xoay camera quanh tâm nhìn hiện tại (giữ khoảng cách) tới vị trí `eye`. */
+  _orbitCameraTo(eye) {
+    const target = this.controls.target.clone();
+    const from = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(target));
+    const to = new THREE.Spherical().setFromVector3(eye.clone().sub(target));
+    const turn = THREE.MathUtils.euclideanModulo(to.theta - from.theta + Math.PI, 2 * Math.PI) - Math.PI;
+    let progress = 0;
+    const step = () => {
+      progress = Math.min(1, progress + 0.04);
+      const t = 1 - Math.pow(1 - progress, 3);
+      const at = new THREE.Spherical(from.radius, THREE.MathUtils.lerp(from.phi, to.phi, t), from.theta + turn * t);
+      this.camera.position.setFromSpherical(at).add(target);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    step();
   }
 
   _projectWorldToScreen(worldVec) {
@@ -2656,7 +2229,14 @@ export class SceneView {
 
   _animate() {
     requestAnimationFrame(this._animate);
+    const deltaSeconds = Math.min(0.1, this.clock.getDelta());
+    if (this.foodJourney?.isActive) {
+      this.appVM.journeyVM.tick(deltaSeconds);
+      this.foodJourney.update(deltaSeconds);
+      this._syncTransparencyPrograms();
+    }
     this.controls.update();
+    if (this.foodJourney?.isActive) this.journeyCallout.update(deltaSeconds);
 
     if (this._pinnedCallout && this.hoverCallout) {
       const pos = this._projectWorldToScreen(this._pinnedCallout.worldPoint);

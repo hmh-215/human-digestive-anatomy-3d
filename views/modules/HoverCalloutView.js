@@ -26,12 +26,12 @@ export class HoverCalloutView {
       <div id="hover-callout-card" class="hover-callout-card callout">
         <div class="hover-callout-top">
           <span id="hover-callout-dot" class="hover-callout-dot"></span>
-          <span id="hover-callout-tag" class="hover-callout-tag">MÔ HỌC DẠ DÀY</span>
+          <span id="hover-callout-tag" class="hover-callout-tag"></span>
           <span id="hover-callout-badge" class="hover-callout-badge"></span>
         </div>
         <div id="hover-callout-title" class="hover-callout-title">Tên Lớp / Cơ Quan</div>
         <div id="hover-callout-desc" class="hover-callout-desc"></div>
-        <div class="hover-callout-hint">Bấm để mở hồ sơ giải phẫu chi tiết</div>
+        <div id="hover-callout-hint" class="hover-callout-hint"></div>
       </div>
     `;
     this.container.appendChild(this.overlayEl);
@@ -46,6 +46,7 @@ export class HoverCalloutView {
     this.badgeEl = this.overlayEl.querySelector('#hover-callout-badge');
     this.titleEl = this.overlayEl.querySelector('#hover-callout-title');
     this.descEl = this.overlayEl.querySelector('#hover-callout-desc');
+    this.hintEl = this.overlayEl.querySelector('#hover-callout-hint');
   }
 
   /**
@@ -59,7 +60,7 @@ export class HoverCalloutView {
       return;
     }
 
-    const { x, y, title, subtitle, tag, badge, color } = hoverData;
+    const { x, y, title, subtitle, tag, badge, color, hint = 'Bấm để mở hồ sơ giải phẫu chi tiết', isDocked = false } = hoverData;
     const vw = this.container.clientWidth || window.innerWidth;
     const vh = this.container.clientHeight || window.innerHeight;
 
@@ -70,7 +71,7 @@ export class HoverCalloutView {
     this.lineEl.setAttribute('stroke', accentColor);
     if (this.pinEl) this.pinEl.setAttribute('fill', accentColor);
 
-    this.tagEl.textContent = tag || 'GIẢI PHẪU 3D';
+    this.tagEl.textContent = tag || 'Giải phẫu 3D';
     if (badge) {
       this.badgeEl.textContent = badge;
       this.badgeEl.style.display = 'inline-block';
@@ -79,6 +80,7 @@ export class HoverCalloutView {
     }
 
     this.titleEl.textContent = title || '';
+    this.hintEl.textContent = hint;
     if (subtitle) {
       this.descEl.textContent = subtitle;
       this.descEl.style.display = 'block';
@@ -86,39 +88,19 @@ export class HoverCalloutView {
       this.descEl.style.display = 'none';
     }
 
-    this.cardEl.style.borderColor = accentColor;
-
-    const isCompact = vw <= 960 || vh <= 540;
-    const drawerEl = document.getElementById('organ-drawer');
-    const isDrawerOpen = !!(drawerEl && drawerEl.classList.contains('open') && drawerEl.offsetWidth > 0);
-    this.cardEl.classList.toggle('is-drawer-compact', isCompact && isDrawerOpen);
+    // The canvas column is narrower than the window, so "compact" is decided by the window itself
+    const isCompact = window.innerWidth <= 820 || window.innerHeight <= 540;
 
     // Show overlay first so cardEl has layout dimensions
     this.overlayEl.classList.remove('hidden');
+    this.overlayEl.classList.toggle('is-docked', isDocked);
 
-    const cardWidth = Math.min(isCompact ? 175 : 310, Math.max(isCompact ? 135 : 240, this.cardEl.offsetWidth || (isCompact ? 160 : 285)));
-    const cardHeight = Math.max(36, this.cardEl.offsetHeight || (isCompact && isDrawerOpen ? 44 : 105));
+    const cardWidth = this.cardEl.offsetWidth || (isCompact ? 160 : 285);
+    const cardHeight = Math.max(36, this.cardEl.offsetHeight || 105);
 
-    // Measure actual open panels so the callout adapts dynamically on both desktop & mobile
-    const containerRect = this.container.getBoundingClientRect();
-    let minSafeLeft = 12;
-    const leftPanelEl = ['dissection-dock', 'landmarks-panel']
-      .map(id => document.getElementById(id))
-      .find(el => el && !el.classList.contains('hidden') && el.offsetWidth > 0);
-    if (leftPanelEl) {
-      const r = leftPanelEl.getBoundingClientRect();
-      if (r.width < vw * 0.5 && r.bottom > containerRect.top + 80) {
-        minSafeLeft = Math.max(12, Math.round(r.right - containerRect.left + 10));
-      }
-    }
-
-    let maxSafeRight = vw - 12;
-    if (isDrawerOpen) {
-      const r = drawerEl.getBoundingClientRect();
-      if (r.width < vw * 0.5 && r.left > containerRect.left + vw * 0.4) {
-        maxSafeRight = Math.min(vw - 12, Math.round(r.left - containerRect.left - 10));
-      }
-    }
+    // Panels sit beside the canvas, so the whole container is free for the callout
+    const minSafeLeft = 12;
+    const maxSafeRight = vw - 12;
 
     let cardLeft;
     let cardTop;
@@ -127,51 +109,39 @@ export class HoverCalloutView {
     let elbowX;
     let elbowY;
 
-    if (isCompact && isDrawerOpen) {
-      // On compact screens with an open drawer, dock badge cleanly above/below the organ so 3D anatomy & pin stay clear
-      const centerLane = (minSafeLeft + maxSafeRight) * 0.5;
-      cardLeft = Math.max(minSafeLeft, Math.min(maxSafeRight - cardWidth, Math.round(centerLane - cardWidth * 0.5)));
-      const placeAbove = y > vh * 0.45;
-      cardTop = placeAbove ? 10 : Math.max(10, vh - cardHeight - 10);
-      attachX = Math.max(cardLeft + 12, Math.min(cardLeft + cardWidth - 12, x));
-      attachY = placeAbove ? (cardTop + cardHeight) : cardTop;
-      elbowX = x;
-      elbowY = Math.round((y + attachY) * 0.5);
-    } else {
-      const offsetGap = isCompact ? 18 : 54;
-      const availableLeft = x - minSafeLeft;
-      const availableRight = maxSafeRight - x;
+    const offsetGap = isCompact ? 18 : 54;
+    const availableLeft = x - minSafeLeft;
+    const availableRight = maxSafeRight - x;
 
-      // Decide placement side: prefer side with ample room
-      let placeLeft = (availableLeft >= availableRight);
-      if (availableLeft < cardWidth + offsetGap && availableRight >= cardWidth + offsetGap) {
-        placeLeft = false;
-      } else if (availableRight < cardWidth + offsetGap && availableLeft >= cardWidth + offsetGap) {
-        placeLeft = true;
-      }
-
-      if (placeLeft) {
-        cardLeft = Math.max(8, Math.max(minSafeLeft, x - cardWidth - offsetGap));
-        cardLeft = Math.min(vw - cardWidth - 8, cardLeft);
-        attachX = cardLeft + cardWidth; // Line touches the right border of the card
-      } else {
-        cardLeft = Math.min(vw - cardWidth - 8, Math.min(maxSafeRight - cardWidth, x + offsetGap));
-        cardLeft = Math.max(8, cardLeft);
-        attachX = cardLeft; // Line touches the left border of the card
-      }
-
-      // Vertical placement clamped safely inside canvas container
-      cardTop = y - (isCompact ? 18 : 26);
-      cardTop = Math.max(8, Math.min(Math.max(8, vh - cardHeight - 10), cardTop));
-      attachY = Math.min(vh - 14, cardTop + 22); // Points directly to the header line of the card
-
-      if (placeLeft) {
-        elbowX = attachX + Math.min(32, Math.max(16, (x - attachX) * 0.45));
-      } else {
-        elbowX = attachX - Math.min(32, Math.max(16, (attachX - x) * 0.45));
-      }
-      elbowY = attachY;
+    // Decide placement side: prefer side with ample room
+    let placeLeft = (availableLeft >= availableRight);
+    if (availableLeft < cardWidth + offsetGap && availableRight >= cardWidth + offsetGap) {
+      placeLeft = false;
+    } else if (availableRight < cardWidth + offsetGap && availableLeft >= cardWidth + offsetGap) {
+      placeLeft = true;
     }
+
+    if (placeLeft) {
+      cardLeft = Math.max(8, Math.max(minSafeLeft, x - cardWidth - offsetGap));
+      cardLeft = Math.min(vw - cardWidth - 8, cardLeft);
+      attachX = cardLeft + cardWidth; // Line touches the right border of the card
+    } else {
+      cardLeft = Math.min(vw - cardWidth - 8, Math.min(maxSafeRight - cardWidth, x + offsetGap));
+      cardLeft = Math.max(8, cardLeft);
+      attachX = cardLeft; // Line touches the left border of the card
+    }
+
+    // Vertical placement clamped safely inside canvas container
+    cardTop = y - (isCompact ? 18 : 26);
+    cardTop = Math.max(8, Math.min(Math.max(8, vh - cardHeight - 10), cardTop));
+    attachY = Math.min(vh - 14, cardTop + 22); // Points directly to the header line of the card
+
+    if (placeLeft) {
+      elbowX = attachX + Math.min(32, Math.max(16, (x - attachX) * 0.45));
+    } else {
+      elbowX = attachX - Math.min(32, Math.max(16, (attachX - x) * 0.45));
+    }
+    elbowY = attachY;
 
     // Compute Leader Line Points
     // 1. Anchor Dot on Organ: (x, y)
@@ -186,6 +156,12 @@ export class HoverCalloutView {
     if (this.pinEl) {
       this.pinEl.setAttribute('cx', attachX);
       this.pinEl.setAttribute('cy', attachY);
+    }
+
+    // Narrow screens: the card would cover the very spot it describes, so it sits at the far edge without a leader line
+    if (isDocked) {
+      cardLeft = 8;
+      cardTop = y < vh * 0.6 ? vh - cardHeight - 8 : 8;
     }
 
     // Apply card position
