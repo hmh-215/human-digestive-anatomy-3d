@@ -57,7 +57,7 @@
         },
         {
           "id": "stomach_mucosa",
-          "name": "Lớp niêm mạc & Nếp gấp Rugae",
+          "name": "Lớp niêm mạc & Nếp vị",
           "explodeVector": [
             0,
             0,
@@ -71,10 +71,10 @@
           "name": "Lớp 1: Thanh Mạc (Tunica Serosa)",
           "latinName": "Tunica Serosa & Tela Subserosa",
           "layerOrder": 1,
-          "thickness": "0.5 - 0.8 mm",
+          "thickness": "0,5 - 0,8 mm",
           "color": "#e11d48",
           "description": "Lá tạng của màng bụng (phúc mạc) bao bọc toàn bộ mặt trước và mặt sau dạ dày, trừ dọc theo 2 bờ cong (nơi hai lá của mạc nối lớn và mạc nối nhỏ bám vào) và một vùng trần nhỏ ở mặt sau gần tâm vị tiếp xúc trực tiếp với cơ hoành.",
-          "histology": "Gồm một hàng tế bào biểu mô vảy đơn (Mesothelium) tiết thanh dịch bôi trơn, tựa trên lá đáy và tầng dưới thanh mạc (tela subserosa) mỏng chứa các mạch máu và bạch huyết nông.",
+          "histology": "Lớp mô liên kết mỏng, mặt ngoài phủ trung biểu mô, tức biểu mô lát đơn có nguồn gốc từ trung mô. Trong mô liên kết có mạch máu và mạch bạch huyết.",
           "physiology": "Tạo bề mặt trơn láng, giảm tối đa lực ma sát giữa dạ dày với thành bụng trước, gan và ruột non trong quá trình dạ dày co bóp nhào trộn thức ăn liên tục.",
           "clinicalNotes": "Khi ổ loét dạ dày ăn thủng mặt trước, dịch vị và thức ăn tràn tự do vào ổ phúc mạc lớn gây viêm phúc mạc toàn thể cấp tính nguy kịch (bụng cứng như gỗ). Thủng mặt sau thường khu trú trong hậu cung mạc nối (túi mạc nối)."
         },
@@ -83,10 +83,10 @@
           "name": "Lớp 2A: Thớ Cơ Dọc (Stratum Longitudinale)",
           "latinName": "Stratum Longitudinale Tunicae Muscularis",
           "layerOrder": 2,
-          "thickness": "0.8 - 1.2 mm",
+          "thickness": "0,8 - 1,2 mm",
           "color": "#be123c",
           "description": "Lớp nông nhất của tầng cơ trơn dạ dày. Các thớ chạy dọc liên tục từ lớp cơ dọc của thực quản tỏa xuống, phân bố dày đặc nhất dọc theo bờ cong nhỏ và bờ cong lớn dạ dày rồi hội tụ về phía môn vị.",
-          "histology": "Gồm các tế bào cơ trơn hình thoi xếp song song theo trục dọc dạ dày, liên kết chặt chẽ bằng các thể liên kết khe (gap junctions) giúp dẫn truyền nhanh sóng khử cực nhu động.",
+          "histology": "Lớp ngoài của tầng cơ, gồm các sợi cơ trơn hình thoi, mỗi sợi có một nhân nằm ở chỗ phình giữa sợi. Đám rối thần kinh Auerbach nằm giữa lớp cơ dọc và lớp cơ vòng.",
           "physiology": "Co rút theo chiều dọc giúp rút ngắn chiều dài dạ dày khi co bóp, tống dồn dưỡng trấp theo trục dạ dày hướng về phía hang môn vị.",
           "clinicalNotes": "Khi phẫu thuật nối vị tràng hoặc mở dạ dày nuôi dưỡng, phẫu thuật viên rạch vuông góc với các thớ cơ dọc này để tiếp cận nhanh các tầng sâu hơn."
         },
@@ -95,11 +95,11 @@
           "name": "Lớp 2B: Thớ Cơ Vòng (Stratum Circulare)",
           "latinName": "Stratum Circulare Tunicae Muscularis",
           "layerOrder": 3,
-          "thickness": "1.2 - 2.5 mm (Dày tới 5 - 8 mm tại cơ thắt môn vị)",
+          "thickness": "1,2 - 2,5 mm (Cơ thắt môn vị dày gấp 1,5 - 2 lần cơ vùng hang)",
           "color": "#991b1b",
           "description": "Lớp cơ ở giữa, bao bọc liên tục xung quanh toàn bộ chu vi thân và hang vị dạ dày. Đặc biệt dày lên vượt bậc tại ranh giới giữa dạ dày và tá tràng tạo nên Cơ thắt môn vị (M. sphincter pylori).",
-          "histology": "Các bó cơ trơn chạy vòng cung đồng tâm khép kín quanh lòng dạ dày. Chứa mạng lưới thụ thể phong phú đáp ứng với kích thích đối giao cảm (dây thần kinh lang thang CN X).",
-          "physiology": "Tạo lực co thắt chu vi mạnh mẽ để nghiền nát thức ăn dạng cơ học thành nhũ trấp. Cơ thắt môn vị hoạt động như một van điều áp nhịp nhàng mở đóng để dưỡng trấp đi vào tá tràng từng lượng nhỏ.",
+          "histology": "Lớp giữa của tầng cơ, các sợi cơ trơn xếp thành bó chạy vòng quanh lòng dạ dày. Ở môn vị, lớp này dày lên thành cơ thắt môn vị. Mặt ngoài của lớp giáp với đám rối thần kinh Auerbach.",
+          "physiology": "Tạo lực co thắt chu vi mạnh mẽ để nghiền nát thức ăn dạng cơ học thành nhũ trấp. Cơ thắt môn vị luôn co nhẹ, chỉ hé cho nước và vị trấp lỏng đi qua; mỗi sóng co ở hang vị đẩy vài mililít sang tá tràng, phần còn lại dội ngược về thân dạ dày để trộn tiếp.",
           "clinicalNotes": "Hẹp phì đại môn vị bẩm sinh (Congenital Hypertrophic Pyloric Stenosis) ở trẻ sơ sinh do phì đại quá mức lớp cơ vòng môn vị gây nôn vọt. Phẫu thuật Fredet-Ramstedt chỉ rạch dọc lớp cơ vòng mà bảo tồn nguyên vẹn niêm mạc."
         },
         {
@@ -107,22 +107,22 @@
           "name": "Lớp 2C: Thớ Cơ Chéo (Fibrae Obliquae)",
           "latinName": "Fibrae Obliquae Tunicae Muscularis",
           "layerOrder": 4,
-          "thickness": "0.8 - 1.5 mm",
+          "thickness": "0,8 - 1,5 mm",
           "color": "#7f1d1d",
-          "description": "Lớp cơ sâu nhất chỉ có duy nhất ở dạ dày (thực quản và ruột không có). Các thớ cơ uốn thành hình quai móng ngựa quanh khuyết tâm vị, tỏa chếch 45 độ xuống thành trước và thành sau của đáy vị và thân vị.",
-          "histology": "Các dải cơ trơn chạy chéo góc, tạo thành cấu trúc khung treo nâng đỡ toàn bộ túi dạ dày chống lại sức nặng của khối thức ăn chứa đựng.",
+          "description": "Các sợi chéo nằm trong lớp cơ vòng, chỉ có ở dạ dày. Các thớ cơ uốn thành hình quai móng ngựa quanh khuyết tâm vị, tỏa chếch 45 độ xuống thành trước và thành sau của đáy vị và thân vị.",
+          "histology": "Lớp trong cùng của tầng cơ, gồm các bó cơ trơn chạy chéo. Các đoạn khác của ống tiêu hóa chỉ có hai lớp cơ vòng và dọc, nên lớp chéo là đặc điểm riêng của dạ dày.",
           "physiology": "Phối hợp với 2 lớp cơ dọc và cơ vòng tạo ra chuyển động co bóp 3 chiều (xoắn vặn và nhào trộn) cực kỳ hiệu quả, giống như động tác vắt khăn để nghiền nát thức ăn đặc.",
-          "clinicalNotes": "Sự phân bố thớ chéo giúp duy trì trương lực thành dạ dày khi dung tích chứa căng giãn từ 50ml lúc rỗng lên đến 1.5 - 2 lít sau bữa ăn lớn mà không làm tăng vọt áp lực nội dạ dày (hiện tượng dãn tiếp nhận - Receptive relaxation)."
+          "clinicalNotes": "Sự phân bố thớ chéo giúp duy trì trương lực thành dạ dày khi dung tích chứa căng giãn từ 50ml lúc rỗng lên đến khoảng 1,5 lít sau bữa ăn lớn mà không làm tăng vọt áp lực nội dạ dày (hiện tượng dãn tiếp nhận - Receptive relaxation)."
         },
         {
           "id": "stomach_submucosa",
           "name": "Lớp 3: Tầng Dưới Niêm Mạc (Tela Submucosa)",
           "latinName": "Tela Submucosa",
           "layerOrder": 5,
-          "thickness": "1.5 - 2.5 mm",
+          "thickness": "1,5 - 2,5 mm",
           "color": "#fbcfe8",
           "description": "Tầng mô liên kết lỏng lẻo đệm nằm giữa tầng cơ và lớp niêm mạc, cho phép niêm mạc có thể trượt và gấp nếp tự do trên tầng cơ.",
-          "histology": "Mô liên kết giàu sợi collagen và sợi chun, đặc biệt dày đặc mạng lưới mao mạch máu và mạng bạch huyết phân nhánh nuôi dưỡng niêm mạc. Nơi phân bố của Đám rối thần kinh dưới niêm mạc Meissner (Plexus submucosus) chi phối hoạt động bài tiết của các tuyến vị và trương lực thành mạch máu tại chỗ.",
+          "histology": "Mô liên kết thưa có nhiều tế bào mỡ, dưỡng bào, lympho bào và bạch cầu hạt trung tính, cùng nhiều mạch máu và mạch bạch huyết. Đám rối thần kinh Meissner nằm trong tầng này.",
           "physiology": "Cung cấp dinh dưỡng, oxy và nguyên liệu tổng hợp axit/men cho các tuyến niêm mạc. Điều tiết lưu lượng tuần hoàn mao mạch tại chỗ đáp ứng với sự có mặt của thức ăn trong lòng dạ dày.",
           "clinicalNotes": "Trong thủ thuật cắt tách dưới niêm mạc qua nội soi (Endoscopic Submucosal Dissection - ESD) điều trị ung thư dạ dày giai đoạn sớm, phẫu thuật viên bơm dung dịch muối vào tầng dưới niêm mạc để nâng khối u lên, sau đó dùng dao điện cắt bóc tách trọn vẹn trong tầng này mà không làm thủng tầng cơ."
         },
@@ -131,18 +131,19 @@
           "name": "Lớp 4: Lớp Niêm Mạc Tuyến (Tunica Mucosa & Rugae)",
           "latinName": "Tunica Mucosa & Rugae Gastricae",
           "layerOrder": 6,
-          "thickness": "1.0 - 1.5 mm (các nếp gấp Rugae cao tới 3 - 5 mm)",
+          "thickness": "1,0 - 1,5 mm (các nếp gấp Rugae cao tới 3 - 5 mm)",
           "color": "#f43f5e",
-          "description": "Lớp lót trong cùng của lòng dạ dày. Khi dạ dày rỗng, niêm mạc xếp thành các nếp gấp vị (Rugae gastricae) rất rõ nét chạy dọc theo bờ cong nhỏ (rãnh vị) và đan chéo ngoằn ngoèo ở thân vị; khi dạ dày căng đầy thức ăn, các nếp gấp dãn phẳng ra.",
-          "histology": "Biểu mô trụ đơn tiết nhầy bao phủ bề mặt và lót các hố vị (foveolae gastricae). Lớp đệm chứa hàng triệu tuyến vị gồm: 1. Tế bào viền (Parietal cells) tiết Acid HCl và Yếu tố nội Castle; 2. Tế bào chính (Chief cells) tiết Pepsinogen; 3. Tế bào nhầy cổ tuyến tiết chất nhầy kiềm bảo vệ; 4. Tế bào nội tiết G tiết Gastrin.",
-          "physiology": "Tạo hàng rào bảo vệ niêm mạc (Mucosal Barrier) chống lại sự tự tiêu hủy của acid dịch vị pH 1.5 - 2.0. Tiết dịch vị (2 - 2.5 lít/ngày) để tiêu hóa hóa học protein và diệt khuẩn thức ăn.",
+          "description": "Lớp lót trong cùng của lòng dạ dày. Khi dạ dày rỗng, niêm mạc có những nếp dọc gọi là nếp vị, rõ và đều nhất dọc bờ cong nhỏ; khi dạ dày căng đầy thức ăn, các nếp gấp dãn phẳng ra.",
+          "histology": "Mặt niêm mạc chia thành các tiểu thùy đường kính 2 - 4 mm, trên đó có những lỗ nhỏ gọi là phễu dạ dày. Biểu mô trụ đơn cao 20 - 40 µm chỉ gồm một loại tế bào, tiết chất nhầy chống lại HCl. Lớp đệm chứa khoảng 15 triệu tuyến. Tuyến đáy vị có bốn loại tế bào: tế bào chính ở phần sâu, tiết pepsinogen; tế bào viền đường kính khoảng 25 µm, tiết HCl và yếu tố nội; tế bào nhầy ở cổ tuyến; tế bào nội tiết ưa bạc, tiết serotonin. Tuyến môn vị cong queo, tiết nhầy và có tế bào tiết gastrin.",
+          "physiology": "Tạo hàng rào bảo vệ niêm mạc (Mucosal Barrier) chống lại sự tự tiêu hủy của acid và pepsin nhờ lớp chất nhầy kiềm dày trên 1 mm. Tiết 1 - 3 lít dịch vị mỗi ngày, lúc mới tiết có pH khoảng 1. Pepsin hoạt động mạnh nhất ở pH 2 - 3 và ngừng hoạt động khi pH trên 5.",
           "clinicalNotes": "Nhiễm vi khuẩn Helicobacter pylori (Hp) bám dính vào lớp chất nhầy niêm mạc gây viêm teo niêm mạc mạn tính, loét dạ dày - tá tràng và ung thư dạ dày. Teo niêm mạc dạ dày tự miễn làm mất tế bào viền gây thiếu yếu tố nội Castle dẫn đến bệnh thiếu máu ác tính Biermer."
         }
       ],
-      "location": "Nằm ở ô dưới hoành trái và vùng thượng vị, hình chữ J. Phía trên nối với thực quản qua lỗ tâm vị (ngang T11), phía dưới nối với tá tràng qua lỗ môn vị (ngang L1).",
-      "structure": "Gồm 2 mặt (trước, sau), 2 bờ (bờ cong nhỏ có khuyết góc, bờ cong lớn), 4 phần chính: Tâm vị, Đáy vị (chứa túi hơi trên X-quang), Thân vị, và Phần môn vị (hang môn vị + ống môn vị + lỗ môn vị có cơ thắt môn vị dày chắc). Thành dạ dày dày 4 lớp: Thanh mạc, Lớp cơ (3 tầng: cơ dọc nông, cơ vòng giữa, cơ chéo sâu), Tầng dưới niêm mạc, và Lớp niêm mạc có các nếp gấp rugae dày đặc.",
-      "vasculature": "Cấp máu bởi 2 vòng mạch dọc 2 bờ cong: Vòng bờ cong nhỏ (ĐM vị trái từ ĐM thân tạng nối ĐM vị phải từ ĐM gan riêng) và Vòng bờ cong lớn (ĐM vị mạc nối trái từ ĐM lách nối ĐM vị mạc nối phải từ ĐM vị tá tràng). Máu tĩnh mạch đổ về Tĩnh mạch cửa. Thần kinh chi phối bởi 2 thân thần kinh lang thang (CN X) trước và sau.",
-      "physiology": "Chứa đựng thức ăn (dung tích 1 - 1.5 lít). Tiết dịch vị (axit HCl pH 1.5 - 2.5 tiêu diệt vi khuẩn, hoạt hóa men Pepsinogen thành Pepsin tiêu hóa protein; chất nhầy Mucin bảo vệ niêm mạc; yếu tố nội Castle giúp hấp thu vitamin B12). Co bóp nhào trộn nghiền nát thức ăn thành dưỡng trấp (chyme) rồi tống từng đợt qua môn vị vào tá tràng (2 - 4 giờ).",
+      "location": "Nằm ở vùng thượng vị, vùng rốn và hạ sườn trái, dưới vòm hoành trái. Phía trên nối với thực quản qua lỗ tâm vị ở ngang mức T11, phía dưới nối với tá tràng qua lỗ môn vị.",
+      "structure": "Dạ dày có hai thành trước và sau, hai bờ là bờ cong nhỏ có khuyết góc và bờ cong lớn dài gấp khoảng năm lần. Các phần gồm tâm vị quanh lỗ tâm vị, đáy vị nằm trên mặt phẳng ngang qua lỗ tâm vị, thân vị, và phần môn vị gồm hang môn vị, ống môn vị dài 2 - 3 cm và môn vị. Thành dạ dày có các lớp thanh mạc, cơ, dưới niêm mạc và niêm mạc. Lớp cơ có thêm các sợi chéo nằm trong các sợi vòng; lớp cơ vòng dày lên quanh lỗ môn vị thành cơ thắt môn vị. Khi dạ dày rỗng, niêm mạc có những nếp dọc gọi là nếp vị.",
+      "histology": "Thành dạ dày có bốn tầng như các đoạn khác của ống tiêu hóa: niêm mạc, dưới niêm mạc, cơ và vỏ ngoài. Theo loại tuyến, niêm mạc chia thành ba vùng. Vùng tâm vị là một dải hẹp quanh tâm vị, chứa tuyến tâm vị. Vùng thân và đáy vị chứa tuyến đáy vị, tiết HCl và pepsinogen. Vùng môn vị chứa tuyến môn vị, tiết nhầy và gastrin.",
+      "vasculature": "Các động mạch đều bắt nguồn từ thân tạng và nối nhau thành hai vòng mạch. Vòng bờ cong nhỏ do động mạch vị trái, nhánh của thân tạng, nối với động mạch vị phải, nhánh của động mạch gan chung. Vòng bờ cong lớn do động mạch vị mạc nối phải, nhánh của động mạch vị tá tràng, nối với động mạch vị mạc nối trái, nhánh của động mạch lách. Đáy vị và phần trên thân vị còn nhận các động mạch vị ngắn và động mạch vị sau của động mạch lách. Tĩnh mạch đi kèm động mạch và đổ về tĩnh mạch cửa. Thần kinh đến từ hai thân lang thang trước, sau và đám rối tạng.",
+      "physiology": "Chứa thức ăn, nhào trộn và tiêu hóa một phần protein. Phần trên dạ dày giãn dần khi thức ăn vào, chứa tối đa tới khoảng 1,5 lít mà áp suất bên trong vẫn thấp. Mỗi ngày dạ dày tiết 1 - 3 lít dịch vị gồm acid HCl, pepsin, lipase, yếu tố nội và chất nhầy. HCl diệt khuẩn và hoạt hóa pepsinogen thành pepsin; pepsin tiêu hóa khoảng 10 - 20% protein thức ăn; yếu tố nội cần cho hấp thu vitamin B12 ở hồi tràng; chất nhầy kiềm bảo vệ niêm mạc. Sóng co bóp nghiền thức ăn thành vị trấp rồi đẩy từng đợt vài mililít qua môn vị, thường hết sau 2 - 4 giờ. Rượu và một số thuốc như aspirin được hấp thu một ít ở dạ dày.",
       "clinicalNotes": "Vùng thượng vị (Huyệt Trung Quản CV-12). Loét dạ dày tá tràng thường gặp ở bờ cong nhỏ và hang vị do vi khuẩn Helicobacter pylori hoặc dùng thuốc NSAIDs. Thủng ổ loét mặt trước gây viêm phúc mạc cấp, ổ loét mặt sau có thể ăn thủng vào ĐM lách gây xuất huyết tiêu hóa ồ ạt nguy kịch. Cắt dạ dày nạo vét hạch ung thư cần nắm vững các chặng hạch dọc 2 vòng mạch bờ cong."
     },
     {
@@ -157,7 +158,7 @@
       "subComponents": [
         {
           "id": "liver_seg_1",
-          "name": "Hạ phân thùy I (Thùy đuôi Spigel)",
+          "name": "Phân thùy I (Thùy đuôi)",
           "explodeVector": [
             0,
             0.4,
@@ -166,7 +167,7 @@
         },
         {
           "id": "liver_seg_2",
-          "name": "Hạ phân thùy II (Bên sau trái)",
+          "name": "Phân thùy II (Bên-trái sau)",
           "explodeVector": [
             -0.6,
             0.4,
@@ -175,7 +176,7 @@
         },
         {
           "id": "liver_seg_3",
-          "name": "Hạ phân thùy III (Bên trước trái)",
+          "name": "Phân thùy III (Bên-trái trước)",
           "explodeVector": [
             -0.6,
             0.1,
@@ -184,7 +185,7 @@
         },
         {
           "id": "liver_seg_4",
-          "name": "Hạ phân thùy IV (Thùy vuông / Giữa trái)",
+          "name": "Phân thùy IV (Giữa-trái)",
           "explodeVector": [
             -0.2,
             -0.1,
@@ -193,7 +194,7 @@
         },
         {
           "id": "liver_seg_5",
-          "name": "Hạ phân thùy V (Trước dưới phải)",
+          "name": "Phân thùy V (Giữa-phải trước)",
           "explodeVector": [
             0.4,
             -0.3,
@@ -202,7 +203,7 @@
         },
         {
           "id": "liver_seg_6",
-          "name": "Hạ phân thùy VI (Sau dưới phải)",
+          "name": "Phân thùy VI (Bên-phải trước)",
           "explodeVector": [
             0.7,
             -0.3,
@@ -211,7 +212,7 @@
         },
         {
           "id": "liver_seg_7",
-          "name": "Hạ phân thùy VII (Sau trên phải)",
+          "name": "Phân thùy VII (Bên-phải sau)",
           "explodeVector": [
             0.7,
             0.3,
@@ -220,7 +221,7 @@
         },
         {
           "id": "liver_seg_8",
-          "name": "Hạ phân thùy VIII (Trước trên phải)",
+          "name": "Phân thùy VIII (Giữa-phải sau)",
           "explodeVector": [
             0.3,
             0.4,
@@ -237,11 +238,12 @@
           ]
         }
       ],
-      "location": "Nằm ở ô dưới hoành phải, chiếm toàn bộ hạ sườn phải, thượng vị và lấn sang một phần hạ sườn trái. Tuyến lớn nhất cơ thể, nặng 1.4 - 1.8 kg ở người sống (chứa gần 1 lít máu).",
-      "structure": "Gồm 2 mặt: Mặt hoành (lồi, áp sát vòm hoành, chia thành thùy phải và thùy trái bởi Dây chằng liềm; phía sau có vùng trần không có phúc mạc); Mặt tạng (phẳng lõm, nhìn xuống dưới ra sau, có 2 rãnh dọc và 1 rãnh ngang tạo hình chữ H; rãnh ngang là Cửa gan/Porta hepatis chứa Cuống gan). Phân chia chức năng theo Couinaud thành 8 hạ phân thùy độc lập (I đến VIII) dựa trên cấu trúc mạch máu: Mỗi phân thùy nhận một cuống Glisson độc lập (nhánh TM cửa, nhánh ĐM gan riêng, ống mật phân thùy) và được ngăn cách bởi 3 tĩnh mạch trên gan (Phải, Giữa, Trái) chạy trong 3 khe liên phân thùy đổ về TMC dưới, cho phép phẫu thuật cắt gan theo từng phân thùy an toàn.",
-      "vasculature": "Nhận 2 nguồn máu: (1) Máu dinh dưỡng từ ĐM gan riêng (chiếm 20 - 25% lưu lượng, giàu oxy) chia nhánh phải/trái rồi phân vào 8 hạ phân thùy; (2) Máu chức phận từ Tĩnh mạch cửa (chiếm 75 - 80% lưu lượng, thu gom toàn bộ máu giàu chất dinh dưỡng từ ruột non qua TM mạc treo tràng trên và đại tràng qua TM mạc treo tràng dưới). Máu qua xoang tĩnh mạch gan rồi theo 3 tĩnh mạch trên gan (phải, giữa, trái) đổ về Tĩnh mạch chủ dưới.",
+      "location": "Nằm ở vùng hạ sườn phải và thượng vị, lấn sang hạ sườn trái, ngay dưới cơ hoành. Đây là tuyến lớn nhất cơ thể, chiếm khoảng 2% trọng lượng người lớn: 1400 - 1800 g ở nam và 1200 - 1400 g ở nữ.",
+      "structure": "Gan có mặt hoành lồi áp vào cơ hoành và mặt tạng hướng xuống dưới, ra sau. Phía sau có vùng trần không được phúc mạc phủ. Trên mặt tạng, hai rãnh dọc và một rãnh ngang tạo hình chữ H; rãnh ngang là cửa gan, nơi cuống gan đi vào. Khe cửa chính đi qua hố túi mật và rãnh tĩnh mạch chủ dưới, chia gan thành phần gan phải và phần gan trái. Theo đường đi của ống mật, động mạch gan và tĩnh mạch cửa, gan được chia tiếp thành các tiểu phần rồi thành 8 phân thùy: I là thùy đuôi, II bên-trái sau, III bên-trái trước, IV giữa-trái, V giữa-phải trước, VI bên-phải trước, VII bên-phải sau, VIII giữa-phải sau.",
+      "histology": "Gan gồm nhiều tiểu thùy hình khối đa diện, đường kính 1 - 2 mm. Giữa tiểu thùy có tĩnh mạch trung tâm; từ đó tế bào gan xếp thành dây tỏa ra ngoài, gọi là bè Remak. Tế bào gan đường kính 20 - 30 µm. Giữa các bè là mao mạch nan hoa, nơi trộn máu tĩnh mạch cửa với máu động mạch gan; thành mao mạch có tế bào Kupffer làm nhiệm vụ thực bào. Khoảng Disse nằm giữa mao mạch và tế bào gan, là nơi trao đổi chất với huyết tương. Mật đi trong vi quản mật giữa các tế bào gan, qua ống Hering ra các ống mật ở khoảng cửa. Khoảng cửa chứa nhánh tĩnh mạch cửa, nhánh động mạch gan, ống mật và mao mạch bạch huyết.",
+      "vasculature": "Gan nhận hai nguồn máu. Động mạch gan riêng, tiếp nối từ động mạch gan chung, chia nhánh phải và nhánh trái, mang khoảng 30% lưu lượng. Tĩnh mạch cửa mang khoảng 70% lưu lượng, đưa máu từ phần bụng của ống tiêu hóa, lách, tụy và túi mật về gan. Máu qua các mao mạch dạng xoang rồi theo tĩnh mạch gan phải, trung gian và trái đổ vào tĩnh mạch chủ dưới. Trong cuống gan, tĩnh mạch cửa nằm sau, ống mật nằm trước bên phải và động mạch gan riêng nằm trước bên trái.",
       "physiology": "Là trung tâm chuyển hóa lớn nhất cơ thể: chuyển hóa carbohydrate (tổng hợp/giáng hóa glycogen, tân tạo đường); chuyển hóa lipid (tổng hợp lipoprotein, cholesterol, muối mật); chuyển hóa protein (tổng hợp albumin, prothrombin, fibrinogen, các yếu tố đông máu); chức năng giải độc (khử độc thuốc, độc chất qua hệ enzym cytochrom P450, chuyển NH3 thành ure); chức năng bài tiết mật (khoảng 800 - 1000 ml/ngày nhũ tương hóa lipid); dự trữ vitamin A, D, B12 và sắt (ferritin).",
-      "clinicalNotes": "Vùng hạ sườn phải (Huyệt Kỳ Môn LR-14, Nhật Nguyệt GB-24). Xơ gan làm tăng áp lực tĩnh mạch cửa dẫn đến mở các vòng nối gánh - chủ (gây trĩ, giãn vỡ tĩnh mạch thực quản, tuần hoàn bàng hệ đầu sứa quanh rốn). Ung thư biểu mô tế bào gan (HCC) thường phát triển trên nền xơ gan/viêm gan B, C; phẫu thuật cắt hạ phân thùy gan theo giải phẫu Couinaud là phương pháp điều trị triệt căn hàng đầu."
+      "clinicalNotes": "Vùng hạ sườn phải (Huyệt Kỳ Môn LR-14, Nhật Nguyệt GB-24). Xơ gan làm tăng áp lực tĩnh mạch cửa dẫn đến mở các vòng nối gánh - chủ (gây trĩ, giãn vỡ tĩnh mạch thực quản, tuần hoàn bàng hệ đầu sứa quanh rốn). Ung thư biểu mô tế bào gan (HCC) thường phát triển trên nền xơ gan/viêm gan B, C; phẫu thuật cắt gan theo phân thùy là phương pháp điều trị triệt căn hàng đầu."
     },
     {
       "id": "gallbladder_tree",
@@ -264,7 +266,7 @@
         },
         {
           "id": "gb_body",
-          "name": "Thân & Phễu túi mật (Túi Hartmann)",
+          "name": "Thân túi mật",
           "explodeVector": [
             0.3,
             -0.2,
@@ -273,7 +275,7 @@
         },
         {
           "id": "gb_neck",
-          "name": "Cổ túi mật & Ống túi mật (Van xoắn Heister)",
+          "name": "Cổ túi mật & Ống túi mật (Nếp xoắn)",
           "explodeVector": [
             0.2,
             0,
@@ -323,10 +325,10 @@
           "name": "Lớp 1: Thanh Mạc & Mô Xơ Quanh Cơ (Serosa & Perimuscular Fibrous Tissue)",
           "latinName": "Tunica Serosa & Tela Subserosa Fibrosa",
           "layerOrder": 1,
-          "thickness": "0.3 - 0.6 mm",
+          "thickness": "0,3 - 0,6 mm",
           "color": "#65a30d",
           "description": "Lớp vỏ ngoài cùng bao bọc túi mật. Mặt dưới và đáy túi mật được phủ bởi lá thanh mạc phúc mạc (Serosa) liên tục với phúc mạc mặt tạng của gan; mặt trên dính trực tiếp vào hố túi mật của gan bằng mô liên kết xơ quanh cơ (Perimuscular fibrous connective tissue).",
-          "histology": "Lớp biểu mô vảy đơn (Mesothelium) ở mặt tự do và lớp mô liên kết đặc giàu sợi collagen, sợi chun đan chéo cùng các nhánh mạch máu, bạch huyết và thần kinh.",
+          "histology": "Mô liên kết giàu sợi collagen và sợi chun, chứa mạch máu, mạch bạch huyết và thần kinh. Mặt tự do được phủ trung biểu mô, tức biểu mô lát đơn của phúc mạc.",
           "physiology": "Bảo vệ cơ học cho túi mật khi căng đầy dịch mật, đồng thời neo giữ chắc chắn thân túi mật vào giường túi mật ở mặt dưới gan.",
           "clinicalNotes": "Trong phẫu thuật cắt túi mật nội soi, phẫu tích đúng lớp mô xơ quanh cơ ở giường túi mật giúp bóc tách túi mật khỏi nhu mô gan an toàn, hạn chế chảy máu giường túi mật."
         },
@@ -335,22 +337,22 @@
           "name": "Lớp 2: Lớp Cơ Trơn Đan Chéo (Muscular Layer / Tunica Muscularis)",
           "latinName": "Tunica Muscularis Vesicae Biliaris",
           "layerOrder": 2,
-          "thickness": "0.5 - 1.0 mm",
+          "thickness": "0,5 - 1,0 mm",
           "color": "#be123c",
           "description": "Lớp cơ trơn mỏng nhưng dẻo dai của thành túi mật, không phân tách thành các tầng riêng biệt rõ rệt như ống tiêu hóa mà gồm các bó sợi cơ trơn chạy dọc, chạy vòng và chạy chéo đan lưới vào nhau.",
-          "histology": "Các bó tế bào cơ trơn đan chéo đa hướng, xen giữa các bó cơ là mạng lưới sợi chun (elastic fibers) và sợi collagen phong phú.",
+          "histology": "Sách mô học gọi đây là tầng xơ cơ. Tầng này dày, gồm các bó cơ trơn không có hướng nhất định, xen với sợi chun và sợi collagen.",
           "physiology": "Khi thức ăn có mỡ xuống tá tràng kích thích tiết hormone Cholecystokinin (CCK) và thần kinh lang thang (CN X), lớp cơ này co bóp đồng bộ làm giảm thể tích túi mật, tống dịch mật cô đặc qua ống túi mật vào ống mật chủ.",
           "clinicalNotes": "Viêm túi mật mạn tính do sỏi làm lớp cơ trơn phì đại dày lên kèm hiện tượng thoát vị niêm mạc xuyên qua kẽ cơ (Xoang Rokitansky-Aschoff)."
         },
         {
           "id": "gb_lamina_propria",
-          "name": "Lớp 3: Lớp Đệm Dưới Niêm Mạc (Lamina Propria / Submucosa)",
+          "name": "Lớp 3: Lớp Đệm Của Niêm Mạc (Lamina Propria)",
           "latinName": "Lamina Propria Mucosae",
           "layerOrder": 3,
-          "thickness": "0.4 - 0.8 mm",
+          "thickness": "0,4 - 0,8 mm",
           "color": "#fda4af",
           "description": "Lớp mô liên kết thưa nằm ngay dưới biểu mô. Điểm đặc trưng mô học của túi mật là KHÔNG có lớp cơ niêm (Muscularis mucosae), nên lớp đệm tiếp giáp trực tiếp với lớp cơ trơn.",
-          "histology": "Mô liên kết lỏng lẻo giàu sợi chun, mao mạch có cửa sổ (fenestrated capillaries) và tiểu tĩnh mạch dày đặc phục vụ dẫn lưu lượng lớn nước tái hấp thu từ dịch mật. Ở cổ túi mật có các tuyến tiết nhầy ống - túi.",
+          "histology": "Mô liên kết thưa giàu mạch máu, là phần sâu của tầng niêm mạc. Túi mật chỉ có ba tầng là niêm mạc, xơ cơ và vỏ ngoài, không có tầng dưới niêm mạc riêng. Mô hình tách lớp đệm khỏi biểu mô để dễ quan sát. Tuyến nhầy chỉ có ở cổ túi mật.",
           "physiology": "Đóng vai trò trung chuyển nước và điện giải (Na+, Cl-, HCO3-) được biểu mô bơm từ lòng túi mật vào hệ mao mạch máu để cô đặc dịch mật.",
           "clinicalNotes": "Khi sỏi kẹt ở cổ túi mật, muối mật ứ đọng gây kích ứng hóa học và phù nề xung huyết dữ dội tại lớp đệm, khởi phát cơn viêm túi mật cấp tính."
         },
@@ -359,18 +361,18 @@
           "name": "Lớp 4: Niêm Mạc Biểu Mô Trụ Đơn Dạng Tổ Ong (Epithelium / Mucosa)",
           "latinName": "Tunica Mucosa & Plicae Tunicae Mucosae",
           "layerOrder": 4,
-          "thickness": "0.6 - 1.2 mm",
+          "thickness": "0,6 - 1,2 mm",
           "color": "#881337",
           "description": "Lớp trong cùng tiếp xúc trực tiếp với dịch mật. Khi túi mật rỗng, niêm mạc xếp thành vô số nếp gấp cao đan chéo nhau tạo hình mạng lưới tổ ong (Honeycomb appearance) đặc trưng.",
-          "histology": "Biểu mô trụ đơn cao (Simple columnar epithelium) có vi nhung mao (Microvilli) dày đặc ở cực ngọn, giàu ti thể và bơm Na+/K+-ATPase ở màng bên để vận chuyển tích cực nước và ion.",
-          "physiology": "Hấp thu tới 90% lượng nước trong dịch mật gan, giúp cô đặc muối mật, cholesterol và bilirubin lên gấp 5 - 10 lần trong dung tích chỉ 30 - 50 ml.",
+          "histology": "Biểu mô trụ đơn gồm các tế bào có mâm khía, tức vi nhung mao xếp dày ở cực ngọn, dùng để hấp thu nước và ion. Biểu mô túi mật không có tế bào tiết nhầy, trừ các tuyến ở cổ túi mật.",
+          "physiology": "Hấp thu liên tục nước, Na+ và Cl- từ mật do gan tiết ra. Nhờ vậy muối mật, cholesterol, lecithin và bilirubin được cô đặc khoảng 5 lần, và túi mật chỉ chứa 20 - 60 ml vẫn trữ được lượng mật tiết trong 12 giờ, khoảng 450 ml.",
           "clinicalNotes": "Tình trạng ứ đọng cholesterol quá bão hòa tại bề mặt các hốc niêm mạc tạo thành tinh thể cholesterol lắng đọng trên biểu mô (Bệnh túi mật hình quả dâu tây - Cholesterolosis) và hình thành sỏi túi mật."
         }
       ],
-      "location": "Túi mật hình quả lê dài 7 - 10 cm, dung tích 30 - 50 ml, nằm trong hố túi mật ở mặt dưới gan. Ống mật chủ dài 7 - 8 cm chạy trong cuống gan sau D1 tá tràng và đầu tụy đổ vào D2 tá tràng.",
-      "structure": "Túi mật gồm 4 phần: Đáy (nhô ra khỏi bờ dưới gan tại điểm giao giữa bờ ngoài cơ thẳng bụng phải và bờ sườn phải - Điểm Murphy), Thân, Phễu (nơi hay kẹt sỏi tạo túi Hartmann) và Cổ. Ống túi mật dài 3 - 4 cm có nếp van xoắn Heister. Đường mật ngoài gan: Ống gan phải + Ống gan trái → Ống gan chung. Ống gan chung + Ống túi mật → Ống mật chủ (Ductus choledochus). Ống mật chủ hợp lưu với Ống tụy chính tạo thành Bóng gan tụy (Ampulla of Vater), bao quanh bởi Cơ thắt Oddi tại Nhú tá lớn.",
-      "vasculature": "Động mạch túi mật thường tách từ nhánh phải của ĐM gan riêng trong Tam giác gan mật Calot (giới hạn bởi Ống túi mật, Ống gan chung và Bờ dưới gan). Máu tĩnh mạch đổ về tĩnh mạch cửa.",
-      "physiology": "Dự trữ và cô đặc dịch mật gấp 5 - 10 lần (hấp thu bớt nước và ion). Khi thức ăn giàu chất béo vào tá tràng, tá tràng tiết hormone Cholecystokinin (CCK) kích thích túi mật co bóp tống mật vào tá tràng để nhũ hóa lipid và tạo micelle giúp hấp thu vitamin tan trong dầu (A, D, E, K).",
+      "location": "Túi mật hình quả lê nằm trong hố túi mật ở mặt tạng của gan, dài khoảng 8 cm, chỗ rộng nhất khoảng 3 cm. Ống mật chủ đi trong bờ phải mạc nối nhỏ, sau phần trên tá tràng, rồi trong rãnh ở mặt sau đầu tụy trước khi đổ vào phần xuống tá tràng.",
+      "structure": "Túi mật gồm ba phần: đáy vượt quá bờ dưới gan và chạm thành bụng trước tại nơi bờ ngoài cơ thẳng bụng bắt chéo bờ sườn, thân, và cổ hẹp uốn cong. Chỗ phình ở cổ, lâm sàng gọi là túi Hartmann, là nơi sỏi hay kẹt. Ống túi mật dài 3 - 4 cm, niêm mạc có 5 - 12 nếp hình liềm gọi là nếp xoắn. Đường mật chính gồm ống gan phải và ống gan trái hợp thành ống gan chung dài khoảng 3 cm; ống gan chung hợp với ống túi mật thành ống mật chủ dài khoảng 7,5 cm, đường kính khoảng 6 mm. Ống mật chủ thường hợp với ống tụy thành bóng gan tụy, mở vào phần xuống tá tràng ở đỉnh nhú tá lớn.",
+      "vasculature": "Động mạch túi mật thường tách từ nhánh phải của động mạch gan riêng và đi trong tam giác gan mật Calot, giới hạn bởi ống túi mật, ống gan chung và bờ dưới gan. Tĩnh mạch túi mật đổ về tĩnh mạch cửa.",
+      "physiology": "Dự trữ 20 - 60 ml mật và cô đặc mật khoảng 5 lần, tối đa có thể tới 12 - 20 lần, nhờ hấp thu nước và ion. Khi thức ăn giàu chất béo vào tá tràng, tá tràng tiết hormone Cholecystokinin (CCK) làm túi mật co bóp và cơ thắt Oddi giãn ra, đưa mật vào tá tràng để nhũ hóa lipid và tạo micelle giúp hấp thu vitamin tan trong dầu (A, D, E, K).",
       "clinicalNotes": "Sỏi túi mật rất phổ biến. Sỏi kẹt ở cổ túi mật gây cơn đau quặn mật và viêm túi mật cấp (dấu hiệu Murphy dương tính). Tam giác Calot là mốc phẫu thuật sống còn trong cắt túi mật nội soi để phẫu tích an toàn ĐM túi mật và tránh cắt nhầm vào Ống mật chủ. Sỏi ống mật chủ rơi xuống kẹt tại cơ vòng Oddi gây Tam chứng Charcot (Đau - Sốt - Vàng da) và Viêm tụy cấp do trào ngược dịch mật vào ống tụy."
     },
     {
@@ -426,10 +428,10 @@
           "name": "Lớp 1: Vỏ Xơ Ngoài (Tunica Adventitia / Fibrosa)",
           "latinName": "Tunica Fibrosa Ductus Choledochi",
           "layerOrder": 1,
-          "thickness": "0.2 - 0.4 mm",
+          "thickness": "0,2 - 0,4 mm",
           "color": "#84cc16",
           "description": "Lớp mô liên kết sợi collagen bao bọc bên ngoài ống dẫn mật, cố định ống trong mạc nối nhỏ và rãnh tụy tá tràng.",
-          "histology": "Mô liên kết đặc giàu sợi collagen, sợi chun và đám rối mao mạch nuôi dưỡng thành ống mật.",
+          "histology": "Mô liên kết giàu sợi collagen và sợi chun, chứa mạch máu nuôi ống mật, liên kết với mạc nối nhỏ.",
           "physiology": "Bảo vệ cơ học và neo giữ đường mật trong cuống gan.",
           "clinicalNotes": "Trong phẫu tích tam giác Calot, bảo tồn vỏ xơ giúp tránh làm tổn thương mạch máu nuôi dưỡng ống mật chủ."
         },
@@ -438,22 +440,22 @@
           "name": "Lớp 2: Lớp Cơ Trơn & Cơ Vòng Oddi (Tunica Muscularis & Sphincter Oddi)",
           "latinName": "Tunica Muscularis & Sphincter Oddi",
           "layerOrder": 2,
-          "thickness": "0.3 - 0.8 mm",
+          "thickness": "0,3 - 0,8 mm",
           "color": "#be123c",
-          "description": "Lớp cơ trơn gồm sợi dọc và sợi vòng; dày đặc tại đoạn cuối tạo thành cơ vòng Oddi kiểm soát dòng chảy mật vào tá tràng.",
-          "histology": "Các bó tế bào cơ trơn đan chéo; tại nhú tá lớn các bó cơ vòng dày lên tạo cơ thắt cơ học Oddi.",
+          "description": "Lớp cơ trơn gồm sợi dọc và sợi vòng; dày đặc tại đoạn cuối tạo thành cơ thắt bóng gan tụy, còn gọi là cơ vòng Oddi, kiểm soát dòng chảy mật vào tá tràng.",
+          "histology": "Thành ống gan chỉ có tầng xơ. Thành ống mật chủ là tầng xơ cơ với hai lớp cơ trơn, lớp trong vòng và lớp ngoài dọc. Ở đoạn cuối, cơ vòng dày lên thành cơ thắt Oddi.",
           "physiology": "Điều hòa nhịp nhàng dòng chảy mật và dịch tụy vào lòng D2 tá tràng, chống trào ngược dịch tá tràng lên đường mật.",
           "clinicalNotes": "Rối loạn chức năng cơ vòng Oddi hoặc sỏi kẹt gây viêm tụy cấp và viêm đường mật cấp."
         },
         {
           "id": "bile_submucosa",
-          "name": "Lớp 3: Lớp Đệm Tuyến Dưới Niêm (Tela Submucosa & Glandulae Biliosae)",
-          "latinName": "Tela Submucosa & Glandulae Mucosae Biliosae",
+          "name": "Lớp 3: Lớp Đệm Có Tuyến Nhầy (Lamina Propria & Glandulae Biliosae)",
+          "latinName": "Lamina Propria Mucosae & Glandulae Biliosae",
           "layerOrder": 3,
-          "thickness": "0.2 - 0.5 mm",
+          "thickness": "0,2 - 0,5 mm",
           "color": "#e2e8f0",
           "description": "Mô liên kết chứa nhiều mạch máu nhỏ và các tuyến nhầy đường mật tiết chất nhầy bảo vệ bề mặt ống mật.",
-          "histology": "Mô liên kết lỏng lẻo giàu vi mạch, bạch huyết và các tuyến nhầy ống dẫn mật (Glandulae mucosae biliosae).",
+          "histology": "Mô liên kết giàu mạch máu, là phần sâu của tầng niêm mạc; đường mật không có tầng dưới niêm mạc riêng. Các tế bào hình đài có thể họp thành tuyến nhầy nằm trong lớp này.",
           "physiology": "Bài tiết chất nhầy bảo vệ biểu mô khỏi tác động xói mòn của muối mật.",
           "clinicalNotes": "Tuyến đường mật có thể phì đại trong viêm xơ đường mật mạn tính."
         },
@@ -462,18 +464,18 @@
           "name": "Lớp 4: Niêm Mạc Biểu Mô Trụ Đơn (Tunica Mucosa)",
           "latinName": "Tunica Mucosa Ductus Biliaris",
           "layerOrder": 4,
-          "thickness": "0.2 - 0.4 mm",
+          "thickness": "0,2 - 0,4 mm",
           "color": "#eab308",
           "description": "Biểu mô trụ đơn với các nếp gấp dọc, ngấm sắc tố mật vàng óng, dẫn mật lưu thông thông suốt từ gan/túi mật.",
-          "histology": "Lớp tế bào biểu mô trụ đơn tiết nhầy (Cholangiocytes) lợp trên màng đáy mỏng.",
+          "histology": "Biểu mô trụ đơn gồm tế bào mâm khía và tế bào hình đài tiết nhầy, tựa trên màng đáy. Niêm mạc có nếp dọc ở ống gan và ống mật chủ, nếp ngang ở ống túi mật.",
           "physiology": "Điều tiết bài tiết bicarbonat và dịch loãng theo kích thích của Secretin.",
           "clinicalNotes": "Ung thư đường mật (Cholangiocarcinoma) xuất phát từ biểu mô cholangiocytes của lớp niêm mạc này."
         }
       ],
-      "location": "Đường dẫn mật ngoài gan nối từ cuống gan qua mạc nối nhỏ xuống phía sau D1 tá tràng và rãnh tụy tá tràng đổ vào D2 tá tràng.",
-      "structure": "Gồm ống gan chung, ống túi mật và ống mật chủ (Common bile duct) dài 7-8 cm.",
+      "location": "Đường mật ngoài gan đi từ cửa gan qua bờ phải mạc nối nhỏ, xuống sau phần trên tá tràng và mặt sau đầu tụy, rồi đổ vào phần xuống tá tràng ở nhú tá lớn.",
+      "structure": "Đường mật chính gồm ống gan phải, ống gan trái, ống gan chung dài khoảng 3 cm và ống mật chủ dài khoảng 7,5 cm, đường kính khoảng 6 mm. Túi mật và ống túi mật dài 3 - 4 cm là đường mật phụ.",
       "vasculature": "Được cấp máu bởi các nhánh nhỏ từ ĐM gan riêng và ĐM vị tá tràng chạy dọc hai bên thành ống mật.",
-      "physiology": "Dẫn dịch mật từ gan và túi mật xuống tá tràng nhũ hóa chất béo.",
+      "physiology": "Dẫn mật từ gan và túi mật xuống tá tràng để nhũ tương hóa mỡ. Tế bào ống mật bổ sung dung dịch bicarbonat, làm lượng mật tăng khoảng gấp đôi và góp phần trung hòa acid ở tá tràng.",
       "clinicalNotes": "Sỏi ống mật chủ gây tắc nghẽn tạo tam chứng Charcot (Đau bụng HSP, Sốt run, Vàng da)."
     },
     {
@@ -541,10 +543,11 @@
           ]
         }
       ],
-      "location": "Tạng nằm sau phúc mạc vắt ngang thành bụng sau từ quai tá tràng đến rốn lách (ngang mức L1 - L2), nằm sau dạ dày và trước cột sống thắt lưng. Dài 12 - 15 cm, nặng khoảng 80 g.",
-      "structure": "Gồm 4 phần: Đầu tụy (hình dẹt, nằm lọt trong vòng chữ C tá tràng, phía dưới có mỏm móc kẹp bó mạch mạc treo tràng trên); Cổ tụy (chỗ thắt hẹp nằm ngay trước tĩnh mạch cửa); Thân tụy (chạy chếch lên trên sang trái); Đuôi tụy (di động, đi trong dây chằng lách - thận chạm vào rốn lách). Hệ thống ống dẫn: Ống tụy chính (Wirsung) chạy dọc suốt chiều dài tụy đổ vào Nhú tá lớn; Ống tụy phụ (Santorini) tách từ ống chính ở đầu tụy đổ vào Nhú tá bé (nằm trên nhú lớn 2 cm).",
-      "vasculature": "Được cấp máu phong phú từ nhiều nguồn: Các ĐM tụy tá tràng trên (từ ĐM vị tá tràng), ĐM tụy tá tràng dưới (từ ĐM mạc treo tràng trên), và các nhánh tụy của ĐM lách (chạy uốn lượn ở bờ trên tụy). Thần kinh tự chủ từ đám rối tạng (Celiac plexus).",
-      "physiology": "Tuyến pha đặc biệt: Ngoại tiết (chiếm 98% thể tích, tiết 1.2 - 1.5 lít/ngày dịch tụy giàu enzyme: Trypsinogen/Chymotrypsinogen tiêu đạm, Amylase tiêu tinh bột, Lipase tiêu mỡ; nồng độ kiềm cao $NaHCO_3$ trung hòa axit vị); Nội tiết (chiếm 1-2%, gồm 1 triệu đảo tụy Langerhans: tế bào Beta tiết Insulin hạ đường huyết, tế bào Alpha tiết Glucagon nâng đường huyết, tế bào Delta tiết Somatostatin).",
+      "location": "Nằm sau phúc mạc, vắt ngang thành bụng sau từ phần xuống tá tràng đến gần rốn lách, sau dạ dày và trước cột sống thắt lưng ngang mức L1 - L2. Tụy dài 12 - 15 cm.",
+      "structure": "Tụy gồm bốn phần. Đầu tụy nằm trong vòng cung tá tràng, phía dưới có mỏm móc nhô sang trái ở sau các mạch mạc treo tràng trên. Cổ tụy dài khoảng 2 cm, nằm trước tĩnh mạch mạc treo tràng trên và chỗ bắt đầu của tĩnh mạch cửa. Thân tụy chạy sang trái và hơi lên trên. Đuôi tụy là phần hẹp ở đầu trái, di động trong dây chằng lách thận và thường tới sát lách. Ống tụy chính chạy dọc tuyến từ đuôi tới đầu, thường hợp với ống mật chủ rồi mở ở nhú tá lớn. Ống tụy phụ dẫn lưu phần trên đầu tụy, mở ở nhú tá bé cách nhú tá lớn khoảng 2 cm về phía trên; khoảng 9% số người có ống phụ không nối với ống chính.",
+      "histology": "Phần ngoại tiết gồm các nang tuyến nhỏ. Tế bào chế tiết hình tháp chứa hạt men; tế bào trung tâm nang tuyến lót mặt trong nang và nối vào ống trung gian. Dịch tụy đi qua các ống trong và giữa tiểu thùy rồi vào ống tụy chính và ống tụy phụ. Phần nội tiết là các tiểu đảo Langerhans, đường kính 100 - 300 µm, nhiều nhất ở đuôi tụy. Mỗi tiểu đảo có bốn loại tế bào: tế bào B ở trung tâm tiết insulin; tế bào A ở ngoại vi tiết glucagon; tế bào D ít hơn, tiết somatostatin; tế bào PP rất ít, tiết polypeptid tụy.",
+      "vasculature": "Đầu tụy nhận các động mạch tá tụy trên từ động mạch vị tá tràng và động mạch tá tụy dưới từ động mạch mạc treo tràng trên. Thân và đuôi tụy nhận các nhánh tụy của động mạch lách, chạy dọc bờ trên tụy. Thần kinh đến từ đám rối tạng và đám rối mạc treo tràng trên.",
+      "physiology": "Tuyến pha đặc biệt: Ngoại tiết (chiếm khoảng 99% khối lượng, tiết khoảng 1 lít dịch tụy mỗi ngày, giàu enzyme: Trypsinogen/Chymotrypsinogen tiêu đạm, Amylase tiêu tinh bột, Lipase tiêu mỡ; dịch chứa nhiều NaHCO₃, pH khoảng 8, trung hòa acid từ dạ dày xuống); Nội tiết (chiếm khoảng 1%, gồm khoảng 1 triệu tiểu đảo Langerhans: tế bào B, còn gọi là Beta, tiết Insulin hạ đường huyết, tế bào A, còn gọi là Alpha, tiết Glucagon nâng đường huyết, tế bào D, còn gọi là Delta, tiết Somatostatin; tế bào PP tiết polypeptid tụy kìm hãm tụy ngoại tiết).",
       "clinicalNotes": "Viêm tụy cấp là bệnh cấp cứu nội ngoại khoa nặng nề (enzym tụy tự tiêu hủy mô tụy, gây đau xuyên lưng kinh hoàng). Ung thư đầu tụy gây chèn ép sớm ống mật chủ dẫn đến vàng da tắc mật không đau (dấu hiệu Courvoisier: túi mật to căng không đau kèm vàng da tăng dần). Đám rối tạng nằm ngay sau tụy nên phong bế đám rối tạng bằng cồn là phương pháp giảm đau then chốt trong ung thư tụy giai đoạn cuối."
     },
     {
@@ -559,7 +562,7 @@
       "subComponents": [
         {
           "id": "duodenum_d1",
-          "name": "Đoạn trên (D1 / Hành tá tràng)",
+          "name": "Phần trên (D1, có hành tá tràng)",
           "explodeVector": [
             0.1,
             0.4,
@@ -568,7 +571,7 @@
         },
         {
           "id": "duodenum_d2",
-          "name": "Đoạn xuống (D2 - Có Nhú tá lớn/bé)",
+          "name": "Phần xuống (D2, có nhú tá lớn và nhú tá bé)",
           "explodeVector": [
             0.5,
             0,
@@ -577,7 +580,7 @@
         },
         {
           "id": "duodenum_d3",
-          "name": "Đoạn ngang (D3 - Dưới mạch mạc treo)",
+          "name": "Phần ngang (D3)",
           "explodeVector": [
             0.2,
             -0.4,
@@ -586,7 +589,7 @@
         },
         {
           "id": "duodenum_d4",
-          "name": "Đoạn lên (D4 - Góc tá hỗng tràng Treitz)",
+          "name": "Phần lên (D4) & Góc tá hỗng tràng",
           "explodeVector": [
             -0.3,
             -0.1,
@@ -595,7 +598,7 @@
         },
         {
           "id": "duodenum_papilla",
-          "name": "Nhú tá tràng lớn (Papilla Vater)",
+          "name": "Nhú tá lớn",
           "explodeVector": [
             0.4,
             0,
@@ -609,10 +612,10 @@
           "name": "Lớp 1: Thanh Mạc / Ngoại Mạc (Tunica Serosa & Adventitia)",
           "latinName": "Tunica Serosa / Tunica Adventitia",
           "layerOrder": 1,
-          "thickness": "0.4 - 0.7 mm",
+          "thickness": "0,4 - 0,7 mm",
           "color": "#ea580c",
-          "description": "Lớp ngoài cùng của tá tràng. Đoạn D1 di động được phúc mạc bao bọc cả hai mặt (thanh mạc); từ D2 đến D4 cố định vào thành bụng sau nên chỉ có phúc mạc phủ mặt trước, mặt sau dính bởi mô liên kết ngoại mạc và mạc Treitz.",
-          "histology": "Mặt trước lót bởi tế bào biểu mô vảy đơn (Mesothelium) tiết thanh dịch trơn láng; mặt sau là mô liên kết thưa giàu mạch máu dính chặt vào thành bụng sau và đầu tụy.",
+          "description": "Lớp ngoài cùng của tá tràng. Nửa đầu của phần trên, tức hành tá tràng, di động và được phúc mạc bọc cả hai mặt, nằm giữa mạc nối nhỏ và mạc nối lớn. Phần còn lại nằm sau phúc mạc, chỉ có phúc mạc phủ mặt trước, mặt sau dính vào thành bụng sau bằng mô liên kết.",
+          "histology": "Mô liên kết thưa. Mặt có phúc mạc được phủ trung biểu mô, tức biểu mô lát đơn. Mặt không có phúc mạc chỉ là mô liên kết dính vào thành bụng sau và đầu tụy.",
           "physiology": "Cố định quai tá tràng hình chữ C quanh đầu tụy, đồng thời tạo bề mặt trơn láng mặt trước giảm ma sát với gan và đại tràng ngang.",
           "clinicalNotes": "Vết loét thủng tá tràng ở mặt trước D1 làm tràn dịch tiêu hóa vào khoang phúc mạc lớn gây viêm phúc mạc cấp tính. Thủng mặt sau D2-D3 tràn dịch sau phúc mạc, tạo ổ áp-xe sau phúc mạc khó chẩn đoán."
         },
@@ -621,10 +624,10 @@
           "name": "Lớp 2A: Thớ Cơ Dọc Ngoài (Stratum Longitudinale)",
           "latinName": "Stratum Longitudinale Tunicae Muscularis",
           "layerOrder": 2,
-          "thickness": "0.6 - 1.0 mm",
+          "thickness": "0,6 - 1,0 mm",
           "color": "#c2410c",
           "description": "Lớp cơ trơn nông nhất chạy dọc liên tục theo chiều cong chữ C của tá tràng, tiếp nối từ thớ cơ dọc môn vị dạ dày tỏa xuống.",
-          "histology": "Các bó tế bào cơ trơn hình thoi xếp song song theo trục dọc ống tá tràng, liên kết khe đồng bộ điện thế.",
+          "histology": "Lớp ngoài của tầng cơ, gồm sợi cơ trơn hình thoi dài khoảng 0,2 mm, xếp dọc theo ruột. Đám rối thần kinh Auerbach nằm giữa lớp này và lớp cơ vòng.",
           "physiology": "Co rút làm ngắn đoạn tá tràng, mở đường tiếp nhận đợt dưỡng trấp mới từ dạ dày tống qua lỗ môn vị.",
           "clinicalNotes": "Phẫu thuật viên bóc tách lớp cơ dọc khi thực hiện thủ thuật mở rộng môn vị - tá tràng (Pyloroplasty) điều trị hẹp môn vị do loét xơ chai."
         },
@@ -633,10 +636,10 @@
           "name": "Lớp 2B: Thớ Cơ Vòng Trong (Stratum Circulare)",
           "latinName": "Stratum Circulare Tunicae Muscularis",
           "layerOrder": 3,
-          "thickness": "1.0 - 1.8 mm",
+          "thickness": "1,0 - 1,8 mm",
           "color": "#9a3412",
-          "description": "Lớp cơ trơn dày hơn nằm bên trong, các thớ cơ chạy vòng quanh chu vi lòng tá tràng. Tại nhú tá lớn, thớ cơ vòng dày lên bao quanh bóng gan tụy tạo thành Cơ thắt Oddi (Sphincter of Oddi).",
-          "histology": "Các sợi cơ trơn chạy vòng khép kín quanh lòng ống. Chứa đám rối thần kinh cơ ruột Auerbach nằm giữa lớp cơ dọc và cơ vòng.",
+          "description": "Lớp cơ trơn dày hơn nằm bên trong, các thớ cơ chạy vòng quanh chu vi lòng tá tràng. Tại nhú tá lớn có các sợi cơ vòng riêng bao quanh đoạn cuối bóng gan tụy, gọi là cơ thắt bóng gan tụy hay cơ thắt Oddi.",
+          "histology": "Lớp trong của tầng cơ, các bó sợi cơ trơn chạy vòng quanh lòng ruột. Giữa hai lớp cơ có đám rối thần kinh Auerbach.",
           "physiology": "Tạo các co bóp phân đoạn nhào trộn dịch tụy, dịch mật với dưỡng trấp axit, đồng thời tạo sóng nhu động đẩy dưỡng trấp chuyển sang hỗng tràng.",
           "clinicalNotes": "Rối loạn chức năng cơ thắt Oddi (Sphincter of Oddi Dysfunction) gây đau hạ sườn phải và ứ trệ dịch mật tụy tái phát. Cắt cơ thắt Oddi qua nội soi mật tụy ngược dòng (ERCP) để gắp sỏi ống mật chủ."
         },
@@ -645,11 +648,11 @@
           "name": "Lớp 3: Tầng Dưới Niêm Mạc & Tuyến Brunner (Tela Submucosa & Duodenal Glands)",
           "latinName": "Tela Submucosa & Glandulae Duodenales (Brunner)",
           "layerOrder": 4,
-          "thickness": "1.2 - 2.2 mm",
+          "thickness": "1,2 - 2,2 mm",
           "color": "#fed7aa",
-          "description": "Tầng mô liên kết lỏng lẻo đặc trưng bởi sự hiện diện dày đặc của các Tuyến tá tràng Brunner (Brunner's glands) - đặc điểm vi thể phân biệt tá tràng với tất cả các đoạn ruột khác.",
-          "histology": "Mô liên kết giàu collagen, chứa các chùm tuyến ống - túi phân nhánh Brunner và mạng lưới mao mạch nuôi dưỡng dày đặc cùng đám rối thần kinh Meissner.",
-          "physiology": "Tuyến Brunner bài tiết chất nhầy kiềm chứa nồng độ cao HCO3- (pH 8.2 - 9.3) ngay khi có dưỡng trấp axit tràn vào, bảo vệ biểu mô tá tràng khỏi bị loét do HCl và pepsin.",
+          "description": "Tầng mô liên kết lỏng lẻo đặc trưng bởi tuyến Brunner, còn gọi là tuyến tá tràng. Trong ruột non, tuyến này chỉ có ở tá tràng.",
+          "histology": "Mô liên kết có nhiều sợi chun, đôi khi có thùy mỡ, chứa đám rối thần kinh Meissner. Tuyến Brunner nằm ở cả tầng này và lớp đệm của niêm mạc. Tế bào tuyến hình khối vuông hoặc trụ đơn, bào tương sáng màu. Chất tiết đổ vào ruột qua tuyến Lieberkühn.",
+          "physiology": "Tuyến Brunner tiết chất nhầy kiềm khi thức ăn chạm vào niêm mạc, khi dây X bị kích thích hoặc khi có secretin. Chất nhầy bảo vệ tá tràng khỏi HCl và pepsin của dịch vị. Kích thích giao cảm làm tuyến giảm tiết, có thể vì vậy mà hành tá tràng dễ loét.",
           "clinicalNotes": "Sự suy giảm bài tiết kiềm của tuyến Brunner là yếu tố bệnh sinh hàng đầu dẫn đến loét hành tá tràng do vi khuẩn Helicobacter pylori hoặc stress."
         },
         {
@@ -657,18 +660,18 @@
           "name": "Lớp 4: Tầng Niêm Mạc & Nếp Van Kerckring (Tunica Mucosa & Plicae Circulares)",
           "latinName": "Tunica Mucosa & Plicae Circulares (Kerckring)",
           "layerOrder": 5,
-          "thickness": "1.0 - 1.6 mm",
+          "thickness": "1,0 - 1,6 mm",
           "color": "#f97316",
           "description": "Lớp lót trong cùng của lòng tá tràng. Bắt đầu từ đoạn D2 xuất hiện các nếp gấp van vòng Kerckring (Plicae circulares) nhô cao vào lòng ống, cùng Nhú tá lớn (Papilla duodeni major) nơi đổ vào của ống mật chủ và ống tụy chính.",
-          "histology": "Biểu mô trụ đơn phủ các vi nhung mao (microvilli), xen kẽ tế bào đài tiết nhầy và tế bào nội tiết ruột (tiết Secretin và Cholecystokinin CCK). Các hốc tuyến Lieberkühn cắm sâu vào lớp đệm.",
+          "histology": "Biểu mô trụ đơn phủ các nhung mao, gồm ba loại tế bào: tế bào hấp thu có mâm khía, tế bào hình đài tiết nhầy và tế bào nội tiết. Lớp đệm có tuyến Lieberkühn và một phần tuyến Brunner. Cơ niêm bị các tuyến Brunner chen vào nên chia nhánh giữa những tuyến này.",
           "physiology": "Tiết hormone Secretin (kích thích tụy tiết HCO3-) và CCK (kích thích túi mật co bóp và tụy tiết enzym tiêu hóa). Các nếp van vòng tăng diện tích tiếp xúc hóa học lên gấp 3 lần.",
           "clinicalNotes": "Nội soi dạ dày tá tràng quan sát trực tiếp nếp niêm mạc D2 và nhú tá lớn. U quanh bóng Vater (ung thư nhú tá lớn, ung thư đoạn cuối ống mật chủ) gây tắc mật vàng da sớm."
         }
       ],
-      "location": "Đoạn đầu tiên của ruột non, dài khoảng 25 cm (12 khoanh ngón tay), uốn hình chữ C ôm lấy đầu tụy. Cố định chặt vào thành bụng sau bởi Mạc dính Treitz.",
-      "structure": "Chia làm 4 phần: Đoạn trên (D1 - 2/3 đầu phình to gọi là Hành tá tràng / Bulbus duodeni, di động, dễ loét); Đoạn xuống (D2 - dài 8 cm, chạy dọc bờ phải đốt sống L1-L3, thành trong có Nhú tá lớn và Nhú tá bé); Đoạn ngang (D3 - dài 10 cm, bắt chéo trước TM chủ dưới và ĐM chủ bụng, bị kẹp giữa ĐM chủ bụng và ĐM mạc treo tràng trên); Đoạn lên (D4 - dài 2-3 cm, tận cùng ở Góc tá hỗng tràng được treo bởi Dây chằng Treitz).",
+      "location": "Đoạn đầu của ruột non, dài khoảng 25 cm, uốn hình chữ C ôm lấy đầu tụy. Phần lớn tá tràng nằm sau phúc mạc và cố định vào thành bụng sau; chỉ nửa đầu của phần trên di động.",
+      "structure": "Tá tràng gồm bốn phần. Phần trên dài khoảng 5 cm, nửa trái phình to gọi là hành tá tràng. Phần xuống dài khoảng 8 cm, chạy dọc bên phải các đốt sống L1 - L3; nhú tá lớn ở thành sau trong, chỗ nối hai phần ba trên với một phần ba dưới, nhú tá bé ở phía trên nhú lớn khoảng 2 cm. Phần ngang dài khoảng 10 cm, bắt chéo trước tĩnh mạch chủ dưới, đốt sống L3 và động mạch chủ bụng; các mạch mạc treo tràng trên bắt chéo mặt trước của nó. Phần lên dài khoảng 2,5 cm, tới góc tá hỗng tràng ngang mức L2; góc này được cố định bởi dây chằng Treitz.",
       "vasculature": "Nhận máu từ các vòng cung động mạch tụy tá tràng trước và sau (sự tiếp nối giữa ĐM thân tạng qua ĐM vị tá tràng và ĐM mạc treo tràng trên qua ĐM tụy tá tràng dưới).",
-      "physiology": "Trung tâm trung hòa dưỡng trấp và tiêu hóa hóa học: Nhận dưỡng trấp giàu axit từ dạ dày, lập tức kích thích tiết dịch kiềm tá tràng (tuyến Brunner) cùng dịch tụy và dịch mật. Hầu hết các quá trình thủy phân đại phân tử (protein, lipid, glucid) thành các đơn phân diễn ra mạnh mẽ tại lòng tá tràng.",
+      "physiology": "Trung tâm trung hòa dưỡng trấp và tiêu hóa hóa học: Nhận dưỡng trấp giàu axit từ dạ dày, lập tức kích thích tiết dịch kiềm tá tràng (tuyến Brunner) cùng dịch tụy và dịch mật. Enzym tụy cắt protein, lipid và tinh bột thành các phân tử nhỏ hơn ngay trong lòng tá tràng; enzym ở bờ bàn chải của niêm mạc ruột non hoàn tất khâu cuối.",
       "clinicalNotes": "Loét hành tá tràng là bệnh lý đường tiêu hóa rất hay gặp (đau lúc đói, ăn vào đỡ đau). Hội chứng kẹp động mạch mạc treo tràng trên (Wilkie syndrome): D3 tá tràng bị chèn ép giữa góc tạo bởi ĐM chủ bụng và ĐM mạc treo tràng trên gây tắc tá tràng bán phần. Góc tá hỗng tràng (Dây chằng Treitz) là ranh giới phân định xuất huyết tiêu hóa trên (nôn máu, đi ngoài phân đen) và xuất huyết tiêu hóa dưới."
     },
     {
@@ -715,10 +718,10 @@
           "name": "Lớp 1: Thanh Mạc (Tunica Serosa)",
           "latinName": "Tunica Serosa & Tela Subserosa",
           "layerOrder": 1,
-          "thickness": "0.3 - 0.6 mm",
+          "thickness": "0,3 - 0,6 mm",
           "color": "#fb7185",
-          "description": "Lá tạng của phúc mạc bao bọc liên tục xung quanh toàn bộ chu vi các quai hỗng tràng và hồi tràng, liên tiếp với hai lá của mạc treo ruột non tại bờ mạc treo.",
-          "histology": "Lớp tế bào biểu mô vảy đơn (Mesothelium) tựa trên lá đáy và tầng dưới thanh mạc mỏng chứa mạch máu nông.",
+          "description": "Lá tạng của phúc mạc bọc các quai hỗng tràng và hồi tràng, trừ dọc bờ mạc treo. Tại bờ này hai lá của mạc treo ruột non tách ra để ôm lấy ruột, chừa chỗ cho mạch và thần kinh đi vào thành ruột.",
+          "histology": "Mô liên kết thưa, mặt ngoài phủ trung biểu mô, tức biểu mô lát đơn, nối tiếp với mạc treo ruột.",
           "physiology": "Tạo bề mặt trơn bóng và tiết vi lượng thanh dịch bôi trơn, cho phép các quai ruột non trượt linh hoạt lên nhau trong ổ bụng khi co bóp nhu động.",
           "clinicalNotes": "Tổn thương thanh mạc do phẫu thuật mở bụng dễ hình thành các dải xơ dính ruột (Adhesions), là nguyên nhân hàng đầu gây tắc ruột cơ học sau mổ."
         },
@@ -727,10 +730,10 @@
           "name": "Lớp 2A: Thớ Cơ Dọc Ngoài (Stratum Longitudinale)",
           "latinName": "Stratum Longitudinale Tunicae Muscularis",
           "layerOrder": 2,
-          "thickness": "0.5 - 0.9 mm",
+          "thickness": "0,5 - 0,9 mm",
           "color": "#e11d48",
           "description": "Lớp cơ trơn mỏng hơn nằm phía ngoài, các thớ cơ chạy dọc song song theo chiều dài ống ruột non từ góc Treitz đến van hồi manh tràng.",
-          "histology": "Bó sợi cơ trơn hình thoi xếp dọc theo trục ống ruột non.",
+          "histology": "Lớp ngoài của tầng cơ, gồm sợi cơ trơn hình thoi dài khoảng 0,2 mm, xếp dọc theo ruột và gắn với nhau bằng sợi collagen và sợi võng mảnh.",
           "physiology": "Co thắt theo chiều dọc làm ngắn và mở rộng lòng quai ruột phía trước làn sóng nhu động, chuẩn bị đón khối dưỡng chất di chuyển tới.",
           "clinicalNotes": "Thiếu máu mạc treo cấp tính làm tê liệt lớp cơ dọc trước tiên, dẫn đến liệt ruột cơ năng và chướng bụng cấp."
         },
@@ -739,11 +742,11 @@
           "name": "Lớp 2B: Thớ Cơ Vòng & Đám Rối Auerbach (Stratum Circulare & Myenteric Plexus)",
           "latinName": "Stratum Circulare & Plexus Myentericus (Auerbach)",
           "layerOrder": 3,
-          "thickness": "0.8 - 1.5 mm",
+          "thickness": "0,8 - 1,5 mm",
           "color": "#991b1b",
           "description": "Lớp cơ trơn dày hơn nằm bên trong, chạy vòng quanh chu vi quai ruột. Nằm kẹp giữa lớp cơ dọc và cơ vòng là Đám rối thần kinh cơ ruột Auerbach (Myenteric plexus).",
-          "histology": "Các thớ cơ trơn đồng tâm khép kín quanh lòng ruột. Đám rối Auerbach gồm các chuỗi hạch thần kinh tự chủ liên kết mạng lưới sợi thần kinh không myelin.",
-          "physiology": "Tạo các đợt co thắt phân đoạn (Segmentation contractions) nhào trộn chyme 12-16 lần/phút và sóng nhu động đẩy dịch ruột tiến dần về manh tràng. Đám rối Auerbach điều hòa nhịp điệu nhu động tự chủ ruột.",
+          "histology": "Lớp trong của tầng cơ, các bó sợi cơ trơn chạy vòng quanh lòng ruột. Đám rối Auerbach nằm giữa hai lớp cơ, gồm các tế bào hạch và sợi thần kinh không myelin.",
+          "physiology": "Tạo các đợt co thắt phân đoạn (Segmentation contractions) nhào trộn dưỡng trấp, khoảng 12 lần/phút ở tá tràng và 8 lần/phút ở hồi tràng, và sóng nhu động đẩy dịch ruột tiến dần về manh tràng. Đám rối Auerbach điều hòa nhịp điệu nhu động tự chủ ruột.",
           "clinicalNotes": "Rối loạn đám rối thần kinh Auerbach do thuốc giảm đau opioid hoặc đái tháo đường gây liệt dạ dày ruột (gastroparesis) và táo bón trơ."
         },
         {
@@ -751,10 +754,10 @@
           "name": "Lớp 3: Tầng Dưới Niêm Mạc & Mảng Peyer (Tela Submucosa & Peyer's Patches)",
           "latinName": "Tela Submucosa & Noduli Lymphoidei Aggregati",
           "layerOrder": 4,
-          "thickness": "1.0 - 1.8 mm",
+          "thickness": "1,0 - 1,8 mm",
           "color": "#fce7f3",
-          "description": "Tầng mô liên kết collagen và sợi chun dày dặn, giàu mạng lưới vi mạch máu và mạch bạch huyết. Ở đoạn cuối hồi tràng tập trung các Mảng Peyer (nang bạch huyết chùm lớn).",
-          "histology": "Mô liên kết chứa đám rối thần kinh dưới niêm mạc Meissner chi phối bài tiết men ruột; tại hồi tràng có 30 - 40 Mảng Peyer (Peyer's patches) lồi vào lòng ruột.",
+          "description": "Tầng mô liên kết collagen và sợi chun dày dặn, giàu mạng lưới vi mạch máu và mạch bạch huyết. Các nang bạch huyết chùm, còn gọi là mảng Peyer, có nhiều ở hồi tràng và hầu như không có ở phần đầu hỗng tràng.",
+          "histology": "Mô liên kết nhiều sợi chun, lồi về phía niêm mạc để tạo trục giữa của các nếp vòng, và chứa đám rối thần kinh Meissner. Mỗi mảng Peyer là một đám khoảng 30 - 40 nang bạch huyết, hình bầu dục, dài 8 - 20 mm, nhìn thấy được bằng mắt thường. Mảng nằm trong lớp đệm của niêm mạc, các nang lớn lan xuống tầng dưới niêm mạc.",
           "physiology": "Trung tâm miễn dịch niêm mạc đường tiêu hóa (GALT): Mảng Peyer chứa tế bào M bắt giữ kháng nguyên vi khuẩn lòng ruột, kích hoạt tế bào lympho B tiết kháng thể IgA tiết bảo vệ.",
           "clinicalNotes": "Bệnh thương hàn (Salmonella Typhi) làm viêm loét hoại tử các mảng Peyer ở hồi tràng, nguy cơ ăn thủng thành ruột gây viêm phúc mạc vào tuần thứ 3 của bệnh."
         },
@@ -763,19 +766,20 @@
           "name": "Lớp 4: Tầng Niêm Mạc & Nhung Mao Ruột (Tunica Mucosa & Intestinal Villi)",
           "latinName": "Tunica Mucosa & Villi Intestinales",
           "layerOrder": 5,
-          "thickness": "1.2 - 2.0 mm (Nhung mao cao 0.5 - 1 mm)",
+          "thickness": "1,2 - 2,0 mm (Nhung mao cao 0,2 - 0,5 mm)",
           "color": "#f59e0b",
-          "description": "Tầng trong cùng thực hiện chức năng hấp thu dinh dưỡng chính của cơ thể. Bề mặt phủ kín hàng triệu vi nhung mao (Villi) mịn như nhung và các nếp gấp van Kerckring làm tăng diện tích hấp thu lên tới 250 m2.",
-          "histology": "Biểu mô trụ đơn gồm tế bào hấp thu (Enterocytes) có bờ bàn chải, tế bào đài tiết nhầy, tế bào Paneth tiết lysozyme diệt khuẩn, và tế bào nội tiết ruột (tiết GIP, GLP-1). Trung tâm mỗi nhung mao có một mao mạch dưỡng chấp bạch huyết (Lacteal) hấp thu chất béo.",
-          "physiology": "Hấp thu 90% nước, điện giải, đường đơn, axit amin, axit béo và vitamin. Tiết enzyme màng bờ bàn chải (Lactase, Maltase, Peptidase) hoàn tất quá trình tiêu hóa đại phân tử.",
-          "clinicalNotes": "Bệnh Celiac (dị ứng gluten) gây teo đét toàn bộ nhung mao ruột non, dẫn đến hội chứng kém hấp thu trầm trọng, tiêu chảy phân mỡ và sụt cân suy dinh dưỡng."
+          "description": "Tầng trong cùng thực hiện chức năng hấp thu dinh dưỡng chính của cơ thể. Bề mặt phủ kín hàng triệu nhung mao mịn như nhung, sách gọi là mao tràng, nằm trên các nếp vòng. Nhờ đó diện tích hấp thu ước tính 200 - 250 m².",
+          "histology": "Diện tích niêm mạc tăng nhờ ba cấp cấu trúc: nếp vòng cao 8 - 10 mm, nhung mao cao 0,2 - 0,5 mm và vi nhung mao cao 1 - 1,4 µm. Biểu mô trụ đơn gồm tế bào hấp thu có mâm khía, tế bào hình đài tiết nhầy và tế bào nội tiết. Trục nhung mao có mạch dưỡng chấp ở giữa, mao mạch sát biểu mô và sợi cơ trơn gọi là cơ Brücke. Tuyến Lieberkühn nằm trong lớp đệm, đáy tuyến có tế bào Paneth.",
+          "physiology": "Hấp thu nước, điện giải, đường đơn, acid amin, acid béo và vitamin. Đường và acid amin vào máu, còn phần lớn mỡ vào mạch bạch huyết. Enzym ở bờ bàn chải (maltase, sucrase, lactase, peptidase) cắt nốt thức ăn thành chất hấp thu được. Vitamin B12 và muối mật được hấp thu ở đoạn cuối hồi tràng.",
+          "clinicalNotes": "Bệnh Celiac, một bệnh tự miễn do gluten khởi phát, gây teo đét toàn bộ nhung mao ruột non, dẫn đến hội chứng kém hấp thu trầm trọng, tiêu chảy phân mỡ và sụt cân suy dinh dưỡng."
         }
       ],
-      "location": "Chiếm phần lớn tầng dưới mạc treo đại tràng ngang và khoang chậu hông, dài 6 - 7 mét, xếp thành 14 - 16 quai ruột hình chữ U.",
-      "structure": "Tiếp nối từ góc tá hỗng tràng đến van hồi manh tràng. Hỗng tràng chiếm 2/5 trên (thành dày, khẩu kính lớn, nhiều nếp vòng van nhung mao, mạng mạch máu ít cung nhưng nhánh thẳng dài); Hồi tràng chiếm 3/5 dưới (thành mỏng hơn, có nhiều nang bạch huyết chùm - Mảng Peyer, mạng mạch nhiều tầng cung nhánh thẳng ngắn). Toàn bộ ruột non được treo vào thành bụng sau bởi Mạc treo ruột non (rễ mạc treo dài chỉ 15 cm nhưng bờ tự do dài tới 6 mét bám vào quai ruột).",
-      "vasculature": "Được cấp máu độc quyền bởi Động mạch mạc treo tràng trên (SMA) qua 12 - 18 nhánh ĐM hỗng - hồi tràng; các nhánh nối nhau tạo thành các cung mạch bậc 1, bậc 2, bậc 3 rồi cho các nhánh thẳng cắm vào thành ruột. Tĩnh mạch mạc treo tràng trên dẫn máu về tĩnh mạch cửa.",
-      "physiology": "Cơ quan hấp thu dưỡng chất chính của cơ thể (khoảng 90% chất dinh dưỡng và 8 lít dịch mỗi ngày). Niêm mạc có diện tích hấp thu khổng lồ (~250 $m^2$ nhờ các nếp gấp van Kerckring, vi nhung mao microvilli). Nhu động ruột (sóng co bóp đẩy tới và co thắt từng đoạn nhào trộn) đẩy dưỡng chất với tốc độ 1 cm/phút (thời gian lưu 3 - 5 giờ).",
-      "clinicalNotes": "Tắc ruột cơ học do xoắn ruột quanh rễ mạc treo hoặc dây chằng dính sau mổ. Lồng ruột cấp hay gặp ở trẻ nhỏ (quai ruột lộn chui vào quai ruột kế cận). Viêm ruột hoại tử do tắc động mạch mạc treo tràng trên gây thiếu máu toàn bộ ruột non dẫn đến tử vong nhanh chóng nếu không mổ kịp thời. Túi thừa Meckel: di tích ống noãn hoàng ở bờ tự do hồi tràng (cách van Bauhin khoảng 60-100 cm), có thể gây viêm hoặc xuất huyết tiêu hóa giống viêm ruột thừa."
+      "location": "Chiếm phần giữa và phần dưới ổ bụng, được đại tràng vây quanh, đoạn cuối hồi tràng có thể xuống tới chậu hông. Hỗng tràng và hồi tràng dài 6 - 7 m, ở người sống khoảng 5 m do trương lực cơ.",
+      "structure": "Đi từ góc tá hỗng tràng tới lỗ hồi tràng ở manh tràng, tại đó hồi tràng lồi vào lòng manh tràng thành nhú hồi tràng, còn gọi là van hồi manh tràng. Hỗng tràng chiếm khoảng 2/5 trên, đường kính khoảng 4 cm, thành dày, nhiều nếp vòng và ít cung mạch. Hồi tràng chiếm khoảng 3/5 dưới, đường kính khoảng 3,5 cm, thành mỏng hơn, có nhiều nang bạch huyết chùm và nhiều tầng cung mạch. Các quai ruột treo vào thành bụng sau bằng mạc treo ruột non; rễ mạc treo dài khoảng 15 cm, đi từ bên trái đốt sống L2 xuống khớp cùng chậu phải.",
+      "histology": "Ba đoạn ruột non có cùng bốn tầng nhưng khác nhau ở chi tiết. Tuyến Brunner chỉ có ở tá tràng. Nếp vòng cao và nhiều ở hỗng tràng, giảm dần từ nửa dưới hồi tràng. Mô bạch huyết tăng dần về phía ruột già và họp thành mảng Peyer ở hồi tràng.",
+      "vasculature": "Cấp máu bởi 12 - 18 nhánh hỗng tràng và hồi tràng của động mạch mạc treo tràng trên. Các nhánh này nối nhau thành các cung mạch trong mạc treo rồi cho các nhánh thẳng đi vào thành ruột. Máu tĩnh mạch theo tĩnh mạch mạc treo tràng trên về tĩnh mạch cửa.",
+      "physiology": "Nơi hoàn tất tiêu hóa và là nơi hấp thu chính của cơ thể. Mỗi ngày có 8 - 9 lít dịch được hấp thu, trong đó ruột non hấp thu khoảng 7,5 lít. Nếp vòng, nhung mao và vi nhung mao đưa diện tích hấp thu lên khoảng 250 - 300 m². Co bóp phân đoạn trộn dưỡng trấp với dịch tiêu hóa. Sóng nhu động chạy 0,5 - 2 cm/giây nhưng thường tắt sau 3 - 5 cm, nên dưỡng trấp cần 3 - 5 giờ để đi từ tá tràng tới van hồi manh tràng. Lúc đói, khoảng 90 phút lại có một đợt sóng mạnh đi dọc từ dạ dày tới cuối ruột non để quét sạch thức ăn thừa.",
+      "clinicalNotes": "Tắc ruột cơ học do xoắn ruột quanh rễ mạc treo hoặc dây chằng dính sau mổ. Lồng ruột cấp hay gặp ở trẻ nhỏ (quai ruột lộn chui vào quai ruột kế cận). Nhồi máu ruột do tắc động mạch mạc treo tràng trên gây thiếu máu toàn bộ ruột non dẫn đến tử vong nhanh chóng nếu không mổ kịp thời. Túi thừa Meckel: di tích ống noãn hoàng ở bờ đối mạc treo của hồi tràng, gặp ở khoảng 3% số người, cách nhú hồi tràng trung bình 1 m và dài khoảng 5 cm, có thể gây viêm hoặc xuất huyết tiêu hóa giống viêm ruột thừa."
     },
     {
       "id": "large_intestine",
@@ -789,7 +793,7 @@
       "subComponents": [
         {
           "id": "colon_cecum",
-          "name": "Manh tràng & Van Bauhin",
+          "name": "Manh tràng & Nhú hồi tràng",
           "explodeVector": [
             0.6,
             -0.4,
@@ -857,10 +861,10 @@
           "name": "Serosa (Ngoài cùng): Thanh Mạc & Bọng Mỡ Mạc Nối (Tunica Serosa & Appendices Epiploicae)",
           "latinName": "Tunica Serosa & Appendices Omentales",
           "layerOrder": 5,
-          "thickness": "0.4 - 0.8 mm",
+          "thickness": "0,4 - 0,8 mm",
           "color": "#84cc16",
-          "description": "Lá thanh mạc bao bọc ngoài cùng của đại tràng. Trên bề mặt dọc bờ tự do và dải mạc nối đính dày đặc các túi thừa mạc nối (Appendices epiploicae) - các túi mỡ nhỏ bọc bởi phúc mạc đặc trưng của đại tràng.",
-          "histology": "Biểu mô vảy đơn phủ trên lớp dưới thanh mạc chứa các bọc mô mỡ có cuống mạch máu nuôi dưỡng.",
+          "description": "Lá tạng của phúc mạc phủ mặt ngoài đại tràng. Đại tràng lên và đại tràng xuống không có phúc mạc ở mặt sau. Các túi thừa mạc nối là những mẩu mỡ nhỏ bọc phúc mạc, nằm rải rác trên mặt tự do của đại tràng, không có ở manh tràng, ruột thừa và trực tràng.",
+          "histology": "Mô liên kết nối tiếp với lá tạng của phúc mạc, mặt ngoài phủ trung biểu mô, tức biểu mô lát đơn. Các túi thừa mạc nối chứa mô mỡ và mạch máu.",
           "physiology": "Bọng mỡ có vai trò đệm giảm chấn động cơ học khi đại tràng co bóp mạnh tống phân và hỗ trợ tuần hoàn tại chỗ.",
           "clinicalNotes": "Xoắn hoặc nhồi máu bọng mỡ mạc nối (Epiploic Appendagitis) gây cơn đau bụng cấp khu trú giống viêm ruột thừa (nếu ở hố chậu phải) hoặc viêm túi thừa (nếu ở hố chậu trái)."
         },
@@ -869,10 +873,10 @@
           "name": "Stratum Longitudinale (Cơ dọc ngoài): Thớ Cơ Dọc & 3 Dải Cơ Dọc (Taeniae Coli)",
           "latinName": "Stratum Longitudinale & Taeniae Coli",
           "layerOrder": 4,
-          "thickness": "0.5 - 1.2 mm (Dày tới 2 - 3 mm tại dải cơ dọc)",
+          "thickness": "0,5 - 1,2 mm (Dày tới 2 - 3 mm tại dải cơ dọc)",
           "color": "#b91c1c",
-          "description": "Lớp cơ trơn dọc đặc biệt của ruột già (nằm ngay dưới Serosa, bên ngoài lớp cơ vòng): tập trung thành 3 dải cơ dọc dày chắc (Taeniae coli): Dải tự do (Taenia libera), Dải mạc treo (Taenia mesocolica) và Dải mạc nối (Taenia omentalis).",
-          "histology": "Các bó cơ trơn dọc dày đặc hội tụ lại tại gốc ruột thừa manh tràng và tỏa ra chạy suốt khung đại tràng đến bóng trực tràng.",
+          "description": "Lớp cơ trơn dọc đặc biệt của ruột già (nằm ngay dưới Serosa, bên ngoài lớp cơ vòng): là một lớp hoàn chỉnh nhưng dày lên thành ba dải sán đại tràng (Taeniae coli): Dải tự do (Taenia libera), Dải mạc treo (Taenia mesocolica) và Dải mạc nối (Taenia omentalis).",
+          "histology": "Lớp cơ trơn dọc dày lên ở ba nơi thành ba dải, nhìn thấy được bằng mắt thường. Ba dải hội tụ ở gốc ruột thừa và chạy dọc đại tràng; ở khoảng 5 cm trên chỗ nối đại tràng sigma với trực tràng, chúng tản ra thành hai dải rộng ở mặt trước và mặt sau trực tràng.",
           "physiology": "Ba dải cơ dọc ngắn hơn chiều dài tổng thể của đại tràng khoảng 1/6, tạo lực chun kéo làm thành đại tràng phình ra thành các túi phình (Haustra).",
           "clinicalNotes": "Trong mổ tìm ruột thừa khó, phẫu thuật viên lần theo dải cơ dọc tự do của manh tràng đi xuống dưới sẽ luôn dẫn chính xác đến gốc ruột thừa."
         },
@@ -881,11 +885,11 @@
           "name": "Stratum Circulare (Cơ vòng trong): Thớ Cơ Vòng & Túi Phình Đại Tràng (Haustra Coli)",
           "latinName": "Stratum Circulare & Haustra Coli",
           "layerOrder": 3,
-          "thickness": "1.0 - 1.8 mm",
+          "thickness": "1,0 - 1,8 mm",
           "color": "#9a3412",
           "description": "Lớp cơ trơn bên trong bao bọc quanh chu vi thành đại tràng (nằm ngoài Submucosa, bên trong lớp cơ dọc), dày lên rõ rệt tại các rãnh thắt giữa các túi phình Haustra.",
-          "histology": "Các thớ cơ trơn chạy vòng liên tục, chứa đám rối thần kinh cơ ruột Auerbach nằm giữa lớp cơ vòng và dải cơ dọc.",
-          "physiology": "Co bóp túi phình (Haustral churning) nhào trộn bã thức ăn qua lại để tối ưu hóa tái hấp thu nước; co bóp nhu động khối (Mass movement) 1 - 3 lần/ngày tống phân xuống trực tràng.",
+          "histology": "Lớp trong của tầng cơ, các bó sợi cơ trơn chạy vòng liên tục. Đám rối thần kinh Auerbach nằm giữa lớp cơ vòng và lớp cơ dọc.",
+          "physiology": "Co bóp túi phình (Haustral churning) nhào trộn bã thức ăn qua lại để tối ưu hóa tái hấp thu nước; co bóp khối (Mass movement) đẩy phân từ đại tràng ngang về phía trực tràng theo từng đợt 10 - 30 phút, cách nhau nửa ngày tới một ngày và tăng lên sau bữa ăn.",
           "clinicalNotes": "Bệnh phình đại tràng bẩm sinh Hirschsprung: Vô hạch bẩm sinh đám rối Auerbach ở đoạn trực tràng - sigma làm lớp cơ vòng co thắt liên tục không dãn, gây tắc ruột sơ sinh và giãn phình đại tràng khổng lồ phía trên."
         },
         {
@@ -893,10 +897,10 @@
           "name": "Submucosa (Dưới niêm mạc): Tầng Dưới Niêm Mạc (Tela Submucosa)",
           "latinName": "Tela Submucosa",
           "layerOrder": 2,
-          "thickness": "1.2 - 2.0 mm",
+          "thickness": "1,2 - 2,0 mm",
           "color": "#f3e8ff",
           "description": "Tầng mô liên kết dày chắc nằm giữa lớp niêm mạc (Mucosa) và tầng cơ (Stratum), chứa các đám rối mạch máu lớn và nang bạch huyết đơn độc (Solitary lymphoid nodules).",
-          "histology": "Mô liên kết giàu sợi chun và mạng lưới mạch máu nuôi dưỡng phân nhánh cùng đám rối thần kinh Meissner.",
+          "histology": "Mô liên kết chứa mạch máu và đám rối thần kinh Meissner, cấu tạo giống các đoạn ruột khác. Những nang bạch huyết của lớp đệm thường vượt qua cơ niêm và lan xuống tầng này.",
           "physiology": "Cung cấp dinh dưỡng dồi dào cho niêm mạc và biểu mô tiết chất nhầy, duy trì áp lực keo và lưu lượng máu lớn hấp thu nước.",
           "clinicalNotes": "Bệnh túi thừa đại tràng (Diverticulosis): Niêm mạc và dưới niêm mạc thoát vị chui qua các điểm yếu của tầng cơ (nơi mạch máu cắm xuyên qua), hay gặp ở đại tràng sigma, có thể gây viêm hoặc chảy máu túi thừa."
         },
@@ -905,19 +909,20 @@
           "name": "Mucosa (Trong cùng): Tầng Niêm Mạc & Nếp Bán Nguyệt (Tunica Mucosa & Plicae Semilunares)",
           "latinName": "Tunica Mucosa & Plicae Semilunares Coli",
           "layerOrder": 1,
-          "thickness": "1.0 - 1.6 mm",
+          "thickness": "1,0 - 1,6 mm",
           "color": "#be123c",
           "description": "Lớp lót trong cùng của lòng đại tràng. Không có nhung mao ruột, bề mặt nhẵn bóng tạo các nếp gấp hình bán nguyệt (Plicae semilunares) tương ứng với các rãnh thắt bên ngoài giữa các túi Haustra.",
-          "histology": "Biểu mô trụ đơn chứa dày đặc tế bào đài (Goblet cells) tiết chất nhầy mucin, xen kẽ các tế bào hấp thu nước (Colonocytes). Các hốc Lieberkühn thẳng đứng sâu và dày đặc.",
-          "physiology": "Tái hấp thu 1.5 lít nước và điện giải (Na+, Cl-) mỗi ngày, biến dưỡng chất lỏng thành phân khuôn mềm. Tiết lượng lớn chất nhầy bôi trơn bảo vệ thành ruột chống ma sát khối phân cứng và vi khuẩn phân.",
+          "histology": "Mặt niêm mạc không có nhung mao và không có nếp vòng như ruột non. Biểu mô trụ đơn gồm ba loại tế bào như ruột non, nhưng tế bào hình đài nhiều hơn. Tuyến Lieberkühn dài và thẳng, nhiều tế bào hình đài, ít tế bào ưa bạc và không có tế bào Paneth. Lớp đệm có nhiều tương bào, lympho bào và nang bạch huyết. Cơ niêm gồm hai lớp cơ trơn mỏng.",
+          "physiology": "Hấp thu trên 90% của 1 - 2 lít dịch từ hồi tràng sang mỗi ngày, cùng Na+ và Cl-, biến dưỡng trấp lỏng thành phân nửa rắn. Tiết bicarbonat để trung hòa acid do vi khuẩn tạo ra. Tiết lượng lớn chất nhầy bôi trơn bảo vệ thành ruột chống ma sát khối phân cứng và vi khuẩn phân.",
           "clinicalNotes": "Viêm loét đại trực tràng chảy máu (Ulcerative Colitis) gây viêm loét nông liên tục lan tỏa từ trực tràng lên niêm mạc đại tràng, biểu hiện đi ngoài phân nhầy máu nhiều lần trong ngày."
         }
       ],
-      "location": "Dài khoảng 1.5 mét, hình khung chữ U ngược vây quanh các quai ruột non. Bắt đầu từ hố chậu phải (manh tràng) và kết thúc tại hậu môn.",
-      "structure": "3 đặc điểm nhận dạng đặc trưng ngoài mắt thường (ruột non không có): 1. Ba dải cơ dọc (Taeniae coli - dải mạc treo, dải mạc nối, dải tự do; hội tụ tại gốc ruột thừa); 2. Các bướu phình đại tràng (Haustra); 3. Các túi thừa mạc nối (bọng mỡ phúc mạc). Các đoạn: Manh tràng (kèm ruột thừa), Đại tràng lên (dính vào thành bụng sau), Góc đại tràng phải (góc gan), Đại tràng ngang (di động, có mạc treo đại tràng ngang), Góc đại tràng trái (góc lách - cao hơn góc gan), Đại tràng xuống (dính), Đại tràng sigma (di động hình chữ S), Trực tràng (dài 12-15 cm, mất dải cơ dọc, phình bóng trực tràng) và Ống hậu môn.",
-      "vasculature": "Nửa phải đại tràng (manh tràng, ruột thừa, đại tràng lên, 2/3 phải đại tràng ngang) do ĐM mạc treo tràng trên (SMA) cấp máu. Nửa trái đại tràng (1/3 trái đại tràng ngang, đại tràng xuống, sigma, phần trên trực tràng) do ĐM mạc treo tràng dưới (IMA) cấp máu. Tiếp nối giữa 2 nguồn qua Cung động mạch Riolan và Cung viền Drummond.",
-      "physiology": "Tái hấp thu nước và điện giải (khoảng 1.5 lít nước/ngày được cô đặc thành 150g phân). Hệ vi sinh đường ruột khổng lồ (hơn 100 nghìn tỷ lợi khuẩn) lên men chất xơ tạo axit béo chuỗi ngắn (SCFA), tổng hợp vitamin K, vitamin nhóm B (B12, Biotin). Nhu động khối đẩy phân xuống trực tràng; phản xạ đại tiện do trung tâm tủy cùng S2-S4 điều hòa cùng cơ thắt hậu môn trong (tự chủ) và ngoài (chủ động).",
-      "clinicalNotes": "Viêm ruột thừa cấp: cấp cứu bụng ngoại khoa phổ biến nhất; điểm đau chói McBurney (1/3 ngoài đường nối gai chậu trước trên phải đến rốn). Ung thư đại trực tràng rất phổ biến (đại tràng phải hay gây thiếu máu âm thầm, đại tràng trái hay gây tắc ruột thay đổi thói quen đại tiện). Trĩ nội/ngoại là sự giãn búi tĩnh mạch trực tràng (liên quan vòng nối cửa - chủ). Viêm túi thừa đại tràng hay gặp ở đại tràng sigma."
+      "location": "Dài khoảng 1,5 m, xếp thành hình chữ U ngược vây quanh khối ruột non. Bắt đầu bằng manh tràng ở hố chậu phải và kết thúc tại hậu môn.",
+      "structure": "Đại tràng khác ruột non ở ba dải cơ dọc gọi là dải sán đại tràng, các bướu đại tràng và các túi thừa mạc nối; túi thừa mạc nối không có ở manh tràng, ruột thừa và trực tràng. Manh tràng cao khoảng 6 cm, rộng 7,5 cm; ruột thừa dài trung bình 9 cm, ba dải sán hội tụ ở gốc ruột thừa. Đại tràng lên dài khoảng 15 cm và đại tràng xuống dài khoảng 25 cm, mặt sau của chúng không có phúc mạc nên cố định vào thành bụng sau. Đại tràng ngang dài khoảng 50 cm và đại tràng sigma dài khoảng 40 cm có mạc treo nên di động. Trực tràng dài khoảng 12 cm, bắt đầu ngang mức đốt sống cùng S3, không có bướu và túi thừa mạc nối, phần dưới phình thành bóng trực tràng. Ống hậu môn dài khoảng 4 cm.",
+      "histology": "Ruột già có bốn tầng như các đoạn khác của ống tiêu hóa. Ruột thừa có lòng hẹp và không đều. Thành ruột thừa tương đối dày vì mô bạch huyết rất phát triển, các nang bạch huyết lan từ lớp đệm xuống tầng dưới niêm mạc. Cơ niêm của ruột thừa mỏng và bị ngắt quãng.",
+      "vasculature": "Động mạch mạc treo tràng trên cấp máu cho manh tràng, ruột thừa, đại tràng lên và hai phần ba phải đại tràng ngang. Động mạch mạc treo tràng dưới cấp máu cho một phần ba trái đại tràng ngang, đại tràng xuống, đại tràng sigma và hầu hết trực tràng. Phần dưới trực tràng và ống hậu môn còn nhận các động mạch trực tràng giữa và trực tràng dưới. Các nhánh đại tràng nối nhau thành cung mạch viền chạy dọc bờ đại tràng.",
+      "physiology": "Hấp thu nước, điện giải và giữ phân. Mỗi ngày có 1 - 2 lít dưỡng trấp từ hồi tràng sang; ruột già hấp thu trên 90% lượng dịch, chủ yếu ở nửa đầu, còn lại khoảng 200 - 250 ml phân nửa rắn. Vi khuẩn lên men chất xơ và tạo một số vitamin như vitamin K, B12, thiamin và riboflavin. Co bóp khối đẩy phân vào trực tràng gây cảm giác muốn đại tiện. Phản xạ đại tiện đi qua tủy cùng S2 - S4: cơ thắt trong là cơ trơn tự giãn, cơ thắt ngoài là cơ vân do ta chủ động điều khiển.",
+      "clinicalNotes": "Viêm ruột thừa cấp: cấp cứu bụng ngoại khoa phổ biến nhất; điểm đau chói McBurney (1/3 ngoài đường nối gai chậu trước trên phải đến rốn). Ung thư đại trực tràng rất phổ biến (đại tràng phải hay gây thiếu máu âm thầm, đại tràng trái hay gây tắc ruột thay đổi thói quen đại tiện). Trĩ nội là búi giãn của tĩnh mạch trực tràng trên, được niêm mạc phủ; trĩ ngoại là búi giãn của tĩnh mạch trực tràng dưới, được da phủ. Viêm túi thừa đại tràng hay gặp ở đại tràng sigma."
     },
     {
       "id": "esophagus",
@@ -934,10 +939,10 @@
           "name": "Lớp 1: Áo Ngoài / Ngoại Mạc & Thanh Mạc (Tunica Adventitia & Serosa)",
           "latinName": "Tunica Adventitia (Thoracica) & Tunica Serosa (Abdominalis)",
           "layerOrder": 1,
-          "thickness": "0.4 - 0.7 mm",
+          "thickness": "0,4 - 0,7 mm",
           "color": "#f9a8d4",
-          "description": "Lớp bao ngoài cùng của thực quản. Ở đoạn cổ và đoạn ngực (chiếm 90% chiều dài), thực quản không có thanh mạc mà được bao bọc bởi mô liên kết thưa (Ngoại mạc / Adventitia) gắn kết lỏng lẻo với khí quản, động mạch chủ và trung thất. Chỉ có đoạn bụng ngắn (2-3 cm dưới cơ hoành) mới được phủ bởi lá thanh mạc phúc mạc (Serosa).",
-          "histology": "Mô liên kết sợi giàu sợi chun, sợi collagen, mạch máu, hạch bạch huyết và mạng lưới thần kinh thực quản (Đám rối thực quản của dây thần kinh lang thang CN X).",
+          "description": "Lớp bao ngoài cùng của thực quản. Ở đoạn cổ và đoạn ngực (chiếm 90% chiều dài), thực quản không có thanh mạc mà được bao bọc bởi mô liên kết thưa (Ngoại mạc / Adventitia) gắn kết lỏng lẻo với khí quản, động mạch chủ và trung thất. Chỉ phần bụng dài khoảng 2 cm được phúc mạc phủ, ở mặt trước và bờ trái.",
+          "histology": "Mô liên kết thưa giàu sợi chun và sợi collagen, chứa mạch máu, mạch bạch huyết và các nhánh của đám rối thực quản thuộc dây thần kinh lang thang. Ở phần bụng, mặt ngoài có thêm trung biểu mô của phúc mạc.",
           "physiology": "Cho phép thực quản trượt và giãn nở linh hoạt trong trung thất khi nuốt viên thức ăn lớn hoặc khi lồng ngực hô hấp.",
           "clinicalNotes": "Do đoạn ngực chỉ có lớp ngoại mạc lỏng lẻo (không có thanh mạc che chắn), ung thư thực quản rất dễ xâm lấn sớm ra các tạng trung thất (khí quản, động mạch chủ), và khâu nối thực quản khó liền hơn dạ dày - ruột."
         },
@@ -946,10 +951,10 @@
           "name": "Lớp 2A: Thớ Cơ Dọc Ngoài (Stratum Longitudinale)",
           "latinName": "Stratum Longitudinale Tunicae Muscularis",
           "layerOrder": 2,
-          "thickness": "0.8 - 1.4 mm",
+          "thickness": "0,5 - 2,2 mm tính cả hai lớp cơ",
           "color": "#e11d48",
-          "description": "Lớp cơ dày nằm phía ngoài, các thớ cơ chạy dọc suốt chiều dài ống thực quản từ bờ dưới sụn nhẫn (C6) xuống nối tiếp với lớp cơ dọc của tâm vị dạ dày.",
-          "histology": "Có sự chuyển tiếp mô học đặc biệt theo 3 đoạn: 1/3 trên hoàn toàn là Cơ vân (Striated muscle - nuốt có ý thức); 1/3 giữa là sự pha trộn cơ vân và cơ trơn; 1/3 dưới hoàn toàn là Cơ trơn (Smooth muscle - nhu động tự chủ).",
+          "description": "Lớp cơ dày nằm phía ngoài, các thớ cơ chạy dọc suốt chiều dài ống thực quản từ bờ dưới sụn nhẫn (C6) xuống nối tiếp với lớp cơ dọc của tâm vị dạ dày. Một phần tư trên là cơ vân, xuống dưới cơ trơn dần thay thế; trên mô hình, đoạn cơ vân được tô đỏ sẫm hơn.",
+          "histology": "Loại cơ thay đổi theo chiều dài thực quản. Ở 1/4 trên là cơ vân, cùng loại với cơ của họng. Ở 3/4 dưới, sợi cơ trơn dần thay thế sợi cơ vân. Đám rối thần kinh Auerbach nằm giữa lớp cơ dọc và lớp cơ vòng.",
           "physiology": "Co rút làm ngắn chiều dài đoạn thực quản ngay phía trước viên thức ăn (bolus), phối hợp nhịp nhàng với lớp cơ vòng tạo sóng nhu động nguyên phát.",
           "clinicalNotes": "Bệnh xơ cứng bì toàn thể (Scleroderma) gây xơ hóa teo lớp cơ trơn ở 2/3 dưới thực quản, làm mất sóng nhu động và suy yếu cơ thắt dưới gây trào ngược nặng."
         },
@@ -958,11 +963,11 @@
           "name": "Lớp 2B: Thớ Cơ Vòng Trong (Stratum Circulare & Sphincters)",
           "latinName": "Stratum Circulare Tunicae Muscularis",
           "layerOrder": 3,
-          "thickness": "1.0 - 1.8 mm",
+          "thickness": "0,5 - 2,2 mm tính cả hai lớp cơ",
           "color": "#9f1239",
-          "description": "Lớp cơ nằm bên trong chạy vòng khép kín quanh lòng thực quản. Ở hai đầu thực quản, lớp cơ vòng dày lên tạo thành Cơ thắt thực quản trên (UES - cơ nhẫn hầu) và Cơ thắt thực quản dưới (LES - tại lỗ cơ hoành / tâm vị).",
-          "histology": "Các vòng sợi cơ đồng tâm; nằm kẹp giữa lớp cơ dọc ngoài và lớp cơ vòng trong là Đám rối thần kinh cơ Auerbach điều hòa phản xạ giãn cơ tiếp nhận thức ăn.",
-          "physiology": "Co thắt tuần tự từ trên xuống dưới đẩy viên thức ăn xuống dạ dày trong 5 - 9 giây. Cơ thắt thực quản dưới (LES) luôn duy trì áp lực nghỉ 15 - 30 mmHg như van một chiều ngăn dịch vị axit trào ngược.",
+          "description": "Lớp cơ nằm bên trong chạy vòng khép kín quanh lòng thực quản. Ở hai đầu thực quản, lớp cơ vòng dày lên tạo thành Cơ thắt thực quản trên (UES - cơ nhẫn hầu) và Cơ thắt thực quản dưới (LES - tại lỗ cơ hoành / tâm vị). Một phần tư trên là cơ vân, xuống dưới cơ trơn dần thay thế; trên mô hình, đoạn cơ vân được tô đỏ sẫm hơn.",
+          "histology": "Các sợi cơ xếp theo hướng vòng, cũng chuyển dần từ cơ vân ở 1/4 trên sang cơ trơn ở phần dưới. Đám rối Auerbach nằm giữa lớp này và lớp cơ dọc, điều hòa nhu động.",
+          "physiology": "Co thắt tuần tự từ trên xuống dưới đẩy viên thức ăn xuống dạ dày trong 8 - 10 giây. Cơ thắt thực quản dưới (LES) luôn duy trì áp lực nghỉ 15 - 30 mmHg như van một chiều ngăn dịch vị axit trào ngược.",
           "clinicalNotes": "Co thắt tâm vị (Achalasia): Thoái hóa tế bào hạch đám rối Auerbach làm cơ thắt thực quản dưới (LES) không giãn ra được khi nuốt, gây ứ đọng thức ăn và giãn to thực quản phía trên (hình mỏ chim trên X-quang)."
         },
         {
@@ -970,10 +975,10 @@
           "name": "Lớp 3: Tầng Dưới Niêm Mạc & Đám Rối Tĩnh Mạch (Tela Submucosa)",
           "latinName": "Tela Submucosa & Glandulae Oesophageae",
           "layerOrder": 4,
-          "thickness": "0.8 - 1.5 mm",
+          "thickness": "0,8 - 1,5 mm",
           "color": "#fde68a",
           "description": "Tầng mô liên kết giàu sợi chun và collagen bền chắc nhất của thành thực quản, chứa các Tuyến thực quản chính thức (tiết nhầy) và mạng lưới tĩnh mạch dưới niêm mạc dày đặc (đặc biệt ở 1/3 dưới).",
-          "histology": "Mô liên kết chứa các tuyến ống - túi phân nhánh tiết chất nhầy bôi trơn, đám rối thần kinh Meissner và vòng nối tĩnh mạch giữa hệ tĩnh mạch cửa (qua TM vị trái) và hệ tĩnh mạch chủ (qua TM đơn).",
+          "histology": "Mô liên kết thưa chứa tuyến thực quản chính thức, là tuyến ngoại tiết kiểu chùm nho gồm các tế bào nhầy. Các ống ngắn họp thành một ống chính, xuyên qua cơ niêm rồi mở lên mặt niêm mạc. Trong tầng này còn có đám rối thần kinh Meissner và các tĩnh mạch nối hệ cửa với hệ chủ.",
           "physiology": "Cùng với lớp niêm mạc tạo thành các nếp gấp dọc lớn khi thực quản rỗng; khi nuốt, tầng dưới niêm mạc đàn hồi giãn phẳng giúp lòng thực quản mở rộng tới 2 - 3 cm.",
           "clinicalNotes": "Trong bệnh xơ gan tăng áp lực tĩnh mạch cửa, máu từ tĩnh mạch cửa dồn ngược lên đám rối tĩnh mạch dưới niêm mạc 1/3 dưới thực quản gây Giãn tĩnh mạch thực quản (Esophageal varices) — khi vỡ gây xuất huyết tiêu hóa trên tối cấp."
         },
@@ -982,19 +987,19 @@
           "name": "Lớp 4: Tầng Niêm Mạc Biểu Mô Lát Tầng (Tunica Mucosa)",
           "latinName": "Tunica Mucosa & Epithelium Stratificatum Squamosum",
           "layerOrder": 5,
-          "thickness": "0.5 - 0.8 mm",
+          "thickness": "0,5 - 0,8 mm",
           "color": "#fb7185",
           "description": "Lớp lót trong cùng màu hồng nhạt trơn láng, xếp thành các nếp gấp dọc sâu dọc theo chiều dài lòng thực quản. Tại chỗ nối thực quản - dạ dày có đường ranh giới hình chữ Z (Đường Z / Ora serrata) chuyển đột ngột sang biểu mô trụ đơn đỏ sẫm của dạ dày.",
-          "histology": "Biểu mô lát tầng không sừng hóa (25 - 30 hàng tế bào vảy chịu ma sát cao), lớp đệm và lớp cơ niêm (Muscularis mucosae) rất dày chạy dọc.",
+          "histology": "Gồm ba lớp. Biểu mô lát tầng không sừng hóa; tế bào trên mặt có hạt sừng nhưng không sừng hóa thật sự. Lớp đệm là mô liên kết thưa có các nhú lồi vào biểu mô, chứa tuyến thực quản - vị tiết nhầy và những nang bạch huyết nhỏ quanh ống tuyến. Cơ niêm của thực quản rất dày.",
           "physiology": "Bảo vệ thành thực quản khỏi tổn thương cơ học và nhiệt độ do thức ăn thô cứng đi qua với tốc độ cao.",
           "clinicalNotes": "Trào ngược dạ dày - thực quản (GERD) mạn tính làm axit dịch vị ăn mòn biểu mô lát tầng ở đoạn dưới, buộc niêm mạc phải chuyển sản thành biểu mô trụ kiểu ruột (Thực quản Barrett) — yếu tố nguy cơ chính dẫn tới Ung thư biểu mô tuyến thực quản."
         }
       ],
-      "location": "Ống cơ dài khoảng 25 cm nối tiếp hầu (tương ứng bờ dưới sụn nhẫn C6) chạy qua trung thất sau và chui qua cơ hoành (ngang T10) đổ vào tâm vị dạ dày (T11).",
-      "structure": "Chia làm 3 đoạn: Đoạn cổ (dài 5 cm, sau khí quản), Đoạn ngực (dài 16-18 cm, trong trung thất sau), Đoạn bụng (ngắn 2-3 cm, dưới cơ hoành). Có 3 chỗ hẹp sinh lý quan trọng: 1. Chỗ bắt đầu nối với hầu (cách cung răng 15 cm); 2. Chỗ bắt chéo cung ĐM chủ và phế quản gốc trái (cách cung răng 25 cm); 3. Chỗ chui qua lỗ cơ hoành (cách cung răng 40 cm). Thành gồm lớp cơ (1/3 trên cơ vân, 1/3 giữa hỗn hợp, 1/3 dưới cơ trơn) và lớp niêm mạc lót biểu mô lát tầng không sừng hóa.",
+      "location": "Ống cơ dài khoảng 25 cm, bắt đầu ở bờ dưới sụn nhẫn ngang mức C6, đi trước cột sống qua trung thất trên và trung thất sau. Thực quản qua cơ hoành ở ngang mức T10 và tận cùng ở lỗ tâm vị ngang mức T11.",
+      "structure": "Thực quản có ba phần: phần cổ nằm sau khí quản, phần ngực nằm trong trung thất, phần bụng dài khoảng 2 cm và được phúc mạc phủ ở mặt trước và bờ trái. Khi căng, thực quản có bốn chỗ hẹp, tính từ răng cửa: đầu trên ở 15 cm, chỗ bắt chéo cung động mạch chủ ở 22,5 cm, chỗ bắt chéo phế quản chính trái ở 27,5 cm và chỗ qua cơ hoành ở 40 cm. Từ trong ra ngoài, thành thực quản gồm niêm mạc lợp thượng mô lát tầng có các nếp dọc, lớp dưới niêm mạc, lớp cơ và lớp áo ngoài bằng mô liên kết. Lớp cơ là cơ vân ở 1/4 trên; xuống 3/4 dưới, cơ trơn dần thay thế cơ vân.",
       "vasculature": "Đoạn cổ nhận máu từ ĐM giáp dưới; Đoạn ngực nhận từ các nhánh phế quản và nhánh thực quản của ĐM chủ ngực; Đoạn bụng nhận từ ĐM vị trái và ĐM hoành dưới. Tĩnh mạch thực quản đổ về cả TM đơn (hệ chủ) và TM vị trái (hệ cửa) tạo nên vòng nối cửa - chủ ngực bụng.",
-      "physiology": "Dẫn truyền thức ăn và đồ uống từ hầu xuống dạ dày nhờ trọng lực và các sóng nhu động thực quản (sóng nguyên phát và thứ phát) nhịp nhàng trong 5 - 9 giây. Cơ thắt thực quản dưới (LES) duy trì trương lực đóng kín ngăn axit dạ dày trào ngược lên thực quản.",
-      "clinicalNotes": "Chỗ hẹp sinh lý thực quản là nơi dị vật đường ăn (xương cá, đồng xu) hay bị mắc kẹt và là vị trí hay gặp của ung thư thực quản. Bệnh trào ngược dạ dày thực quản (GERD) lâu ngày gây viêm loét và chuyển sản biểu mô Barrett thực quản (tiền ung thư). Tăng áp lực tĩnh mạch cửa trong xơ gan gây giãn vỡ các búi tĩnh mạch thực quản đoạn dưới dẫn đến nôn ra máu ồ ạt đe dọa tính mạng."
+      "physiology": "Dẫn truyền thức ăn và đồ uống từ hầu xuống dạ dày nhờ trọng lực và các sóng nhu động thực quản (sóng nguyên phát và thứ phát) nhịp nhàng trong 8 - 10 giây, nhanh hơn khi ăn ở tư thế đứng, chỉ khoảng 5 - 8 giây. Cơ thắt thực quản dưới (LES) duy trì trương lực đóng kín ngăn axit dạ dày trào ngược lên thực quản.",
+      "clinicalNotes": "Các chỗ hẹp của thực quản là nơi dị vật đường ăn (xương cá, đồng xu) hay bị mắc kẹt và là vị trí hay gặp của ung thư thực quản. Bệnh trào ngược dạ dày thực quản (GERD) lâu ngày gây viêm loét và chuyển sản biểu mô Barrett thực quản (tiền ung thư). Tăng áp lực tĩnh mạch cửa trong xơ gan gây giãn vỡ các búi tĩnh mạch thực quản đoạn dưới dẫn đến nôn ra máu ồ ạt đe dọa tính mạng."
     },
     {
       "id": "peritoneum_omentum",
@@ -1034,11 +1039,12 @@
           ]
         }
       ],
-      "location": "Màng thanh mạc lớn nhất cơ thể lót mặt trong ổ bụng và bọc ngoài hầu hết các tạng tiêu hóa. Mạc nối lớn phủ như tấm rèm từ bờ cong lớn dạ dày xuống tận xương mu rồi quặt ngược lên bám vào đại tràng ngang.",
-      "structure": "Gồm 2 lá liên tiếp nhau: Lá thành (lót thành bụng, có cảm giác đau soma nhạy cảm bởi thần kinh hoành và TK gian sườn) và Lá tạng (bọc ngoài bề mặt các tạng tiêu hóa). Khoang giữa 2 lá là Ổ phúc mạc (khoang ảo chứa một lớp dịch thanh mạc mỏng 50ml giúp các tạng trượt lên nhau không dính). Ổ phúc mạc chia thành Đại phúc mạc và Tiểu phúc mạc (Hậu cung mạc nối / Omental bursa nằm sau dạ dày).",
-      "vasculature": "Được cấp máu bởi các nhánh động mạch vị mạc nối và động mạch thành bụng; mạng lưới mạch máu và bạch huyết cực kỳ phong phú có khả năng tái hấp thu dịch ổ bụng rất nhanh.",
-      "physiology": "Bảo vệ và chống nhiễm trùng: Mạc nối lớn được mệnh danh là 'Người cảnh sát của ổ bụng' (The Policeman of the Abdomen) vì giàu tế bào mỡ, mạch máu và đại thực bào; có khả năng tự động di chuyển đến bọc kín và cô lập các ổ viêm nhiễm (như ổ viêm ruột thừa, thủng dạ dày) để ngăn viêm phúc mạc toàn thể.",
-      "clinicalNotes": "Viêm phúc mạc toàn thể là tối cấp cứu ngoại khoa bụng (dấu hiệu bụng cứng như gỗ, co cứng thành bụng và cảm ứng phúc mạc - Blumberg dương tính). Dính ruột sau phẫu thuật là biến chứng do phúc mạc phản ứng xơ hóa. Túi cùng Douglas (túi cùng trực tràng - tử cung ở nữ / trực tràng - bàng quang ở nam) là điểm thấp nhất của ổ phúc mạc, nơi đọng dịch/mủ đầu tiên; thăm khám trực tràng/âm đạo thấy túi cùng Douglas phồng và đau nhói ('tiếng kêu Douglas')."
+      "location": "Màng thanh mạc lót mặt trong thành bụng và bọc ngoài phần lớn các tạng tiêu hóa. Mạc nối lớn treo từ bờ cong lớn dạ dày, phủ trước các quai ruột non với độ dài thay đổi tùy người và hiếm khi phủ kín toàn bộ ruột non.",
+      "structure": "Phúc mạc gồm lá thành lót thành bụng và lá tạng bọc các tạng, hai lá liên tiếp nhau. Khoang giữa hai lá là ổ phúc mạc, bình thường chỉ chứa một lớp dịch mỏng; ổ này kín ở nam, còn ở nữ thông với bên ngoài qua vòi tử cung. Ổ phúc mạc gồm túi lớn và túi mạc nối nằm sau dạ dày, hai túi thông nhau qua lỗ mạc nối. Mạc nối lớn gồm bốn lá phúc mạc, dính vào đại tràng ngang và mạc treo của nó. Mạc nối nhỏ đi từ gan tới bờ cong nhỏ dạ dày và phần trên tá tràng.",
+      "histology": "Mặt phúc mạc lợp biểu mô lát đơn, tức một hàng tế bào dẹt. Biểu mô này có nguồn gốc từ trung mô nên gọi là trung biểu mô. Bên dưới là lớp mô liên kết.",
+      "vasculature": "Mạc nối lớn được cấp máu bởi các nhánh của động mạch vị mạc nối phải và trái. Lá thành nhận mạch và thần kinh của thành bụng, lá tạng theo mạch và thần kinh của tạng mà nó phủ.",
+      "physiology": "Phúc mạc tiết và hấp thu dịch, giúp các tạng trượt lên nhau. Mạc nối lớn được mệnh danh là 'Người cảnh sát của ổ bụng' (The Policeman of the Abdomen) vì giàu tế bào mỡ, mạch máu và đại thực bào; có khả năng tự động di chuyển đến bọc kín và cô lập các ổ viêm nhiễm (như ổ viêm ruột thừa, thủng dạ dày) để ngăn viêm phúc mạc toàn thể.",
+      "clinicalNotes": "Viêm phúc mạc toàn thể là tối cấp cứu ngoại khoa bụng (dấu hiệu bụng cứng như gỗ, co cứng thành bụng và cảm ứng phúc mạc - Blumberg dương tính). Dính ruột sau phẫu thuật là biến chứng do phúc mạc phản ứng xơ hóa. Túi cùng trực tràng - tử cung ở nữ, còn gọi là túi cùng Douglas, và túi cùng trực tràng - bàng quang ở nam là nơi thấp của ổ phúc mạc, đọng dịch/mủ đầu tiên; thăm khám trực tràng hoặc âm đạo thấy túi cùng phồng và đau nhói ('tiếng kêu Douglas')."
     },
     {
       "id": "oral_cavity",
@@ -1072,14 +1078,15 @@
         }
       ],
       "location": "Nằm ở tầng dưới và giữa khối xương sọ mặt và vùng cổ trước, là cửa ngõ đầu vào của toàn bộ ống tiêu hóa.",
-      "structure": "Bao gồm 4 cấu trúc giải phẫu chức năng chính: 1. Bộ máy cắn xé cơ học: 32 răng vĩnh viễn bám trong các cung huyệt răng xương hàm trên và xương hàm dưới (khớp thái dương hàm TMJ); 2. Lưỡi & Sàn miệng: Khối cơ vân linh hoạt phủ niêm mạc nhú vị giác; 3. Vòm khẩu cái & Hầu (Họng): Ngã tư tiêu hóa - hô hấp gồm 3 tầng (Tỵ hầu, Khẩu hầu và Hạ hầu); 4. Hệ tuyến nước bọt chính: 3 cặp tuyến đối xứng (Mang tai, Dưới hàm, Dưới lưỡi) tiết 1.0 - 1.5 lít nước bọt mỗi ngày.",
-      "vasculature": "Cấp máu bởi các nhánh của Động mạch cảnh ngoài (ĐM mặt, ĐM lưỡi, ĐM hàm, ĐM hầu lên). Hồi lưu tĩnh mạch đổ về đám rối tĩnh mạch hầu và tĩnh mạch cảnh trong.",
-      "physiology": "Tiếp nhận, cắn xé và nghiền nát thức ăn dạng cơ học, nhào trộn với nước bọt chứa men Amylase (Ptyalin) tiêu hóa tinh bột, cảm nhận 5 vị giác cơ bản và khởi phát phản xạ Nuốt (thì miệng và thì hầu) đẩy viên thức ăn an toàn vào thực quản mà không lọt vào đường thở nhờ nắp thanh quản (Epiglottis).",
-      "clinicalNotes": "Mặt cắt đứng dọc giữa (Midsagittal Cut) giúp quan sát trọn vẹn giải phẫu định khu bên trong khoang miệng: ngà răng, tủy răng, cơ lưỡi, vòm hầu và nắp thanh quản. Các bệnh lý thường gặp: Sâu răng, viêm tủy, viêm nha chu, viêm amidan hốc mủ, phì đại VA gây ngủ ngáy, hóc dị vật xoang lê, sỏi ống tuyến nước bọt Wharton và ung thư vòm họng."
+      "structure": "Bao gồm 4 nhóm cấu trúc chính: 1. Bộ máy cắn xé cơ học: 32 răng vĩnh viễn bám trong các cung huyệt răng xương hàm trên và xương hàm dưới (khớp thái dương hàm TMJ); 2. Lưỡi & Sàn miệng: Khối cơ vân linh hoạt phủ niêm mạc nhú vị giác; 3. Vòm khẩu cái & Hầu (Họng): Ngã tư tiêu hóa - hô hấp gồm 3 tầng (Tỵ hầu, Khẩu hầu và Thanh hầu); 4. Hệ tuyến nước bọt chính: 3 cặp tuyến đối xứng (Mang tai, Dưới hàm, Dưới lưỡi) tiết 1,0 - 1,5 lít nước bọt mỗi ngày.",
+      "histology": "Niêm mạc miệng lợp biểu mô lát tầng không sừng hóa. Ngoài ba đôi tuyến nước bọt lớn còn có nhiều tuyến nước bọt nhỏ nằm trong thành miệng. Lợi là phần niêm mạc bám chặt quanh răng ở đỉnh xương ổ răng.",
+      "vasculature": "Cấp máu bởi các nhánh của động mạch cảnh ngoài gồm động mạch mặt, động mạch lưỡi, động mạch hàm trên và động mạch hầu lên. Máu tĩnh mạch đổ về tĩnh mạch cảnh trong.",
+      "physiology": "Tiếp nhận, cắn xé và nghiền nát thức ăn dạng cơ học, nhào trộn với nước bọt chứa men Amylase (Ptyalin) tiêu hóa tinh bột, cảm nhận 5 vị giác cơ bản và khởi phát phản xạ Nuốt (thì miệng và thì hầu) đẩy viên thức ăn an toàn vào thực quản mà không lọt vào đường thở nhờ nắp thanh môn, còn gọi là thượng thiệt.",
+      "clinicalNotes": "Mặt cắt đứng dọc giữa (Midsagittal Cut) giúp quan sát trọn vẹn giải phẫu định khu bên trong khoang miệng: ngà răng, tủy răng, cơ lưỡi, vòm hầu và nắp thanh môn. Các bệnh lý thường gặp: Sâu răng, viêm tủy, viêm nha chu, viêm amidan hốc mủ, phì đại VA gây ngủ ngáy, hóc dị vật xoang lê, sỏi ống tuyến nước bọt Wharton và ung thư vòm họng."
     },
     {
       "id": "pharynx",
-      "vietnameseName": "Hầu (Họng 3 Tầng)",
+      "vietnameseName": "Hầu (Họng)",
       "latinName": "Pharynx",
       "englishName": "Pharynx (Throat)",
       "system": "upper_gi",
@@ -1089,7 +1096,7 @@
       "subComponents": [
         {
           "id": "laryngopharynx",
-          "name": "Hạ Hầu / Hầu Thanh Quản (Laryngopharynx)",
+          "name": "Thanh hầu (Laryngopharynx)",
           "explodeVector": [
             0,
             -0.2,
@@ -1098,7 +1105,7 @@
         },
         {
           "id": "oropharynx",
-          "name": "Khẩu Hầu / Hầu Miệng (Oropharynx)",
+          "name": "Khẩu hầu (Oropharynx)",
           "explodeVector": [
             0,
             0.2,
@@ -1107,7 +1114,7 @@
         },
         {
           "id": "nasopharynx",
-          "name": "Tỵ Hầu / Hầu Mũi (Nasopharynx)",
+          "name": "Tỵ hầu (Nasopharynx)",
           "explodeVector": [
             0,
             0.5,
@@ -1115,10 +1122,11 @@
           ]
         }
       ],
-      "location": "Ống cơ - màng hình phễu dài 12 - 14 cm, nằm trước cột sống cổ từ nền sọ xuống đến bờ dưới sụn nhẫn (ngang đốt sống C6), nơi tiếp nối liên tục với thực quản.",
-      "structure": "Gồm 3 tầng giải phẫu từ trên xuống dưới: 1. Hầu mũi (Tỵ hầu / Nasopharynx): Nằm sau ổ mũi, trên khẩu cái mềm, có lỗ vòi tai Eustache và hạnh nhân hầu (Amiđan Luschka / VA); 2. Hầu miệng (Khẩu hầu / Oropharynx): Ngã tư tiêu hóa - hô hấp sau khoang miệng và gốc lưỡi, chứa hạnh nhân khẩu cái (Amiđan); 3. Hầu thanh quản (Hạ hầu / Laryngopharynx): Nối tiếp thực quản, nằm sau thanh quản, có 2 xoang lê (Fossa piriformis) dẫn thức ăn trượt xuống thực quản. Thành hầu gồm 3 cơ khít hầu (trên, giữa, dưới) dạng quạt lồng nhau và niêm mạc lót.",
-      "vasculature": "Cấp máu bởi ĐM hầu lên (nhánh của ĐM cảnh ngoài), ĐM giáp trên và ĐM mặt. Tĩnh mạch hầu đổ về đám rối tĩnh mạch hầu rồi vào tĩnh mạch cảnh trong.",
-      "physiology": "Đảm nhận giai đoạn 2 của phản xạ Nuốt (Giai đoạn hầu - không chủ ý, kéo dài < 1 giây): Khẩu cái mềm nâng lên đóng kín tỵ hầu, nắp thanh môn (Epiglottis) hạ xuống đậy kín đường thở, các cơ khít hầu co thắt theo làn sóng nhu động từ trên xuống dưới để đẩy viên thức ăn (bolus) rơi thẳng vào thực quản.",
+      "location": "Ống cơ và màng hình phễu dài 12 - 14 cm, nằm trước cột sống cổ, đi từ nền sọ tới bờ dưới sụn nhẫn ngang mức C6. Tại đây hầu nối tiếp với thực quản.",
+      "structure": "Hầu gồm ba phần. Tỵ hầu nằm sau ổ mũi, trên khẩu cái mềm, có lỗ hầu của vòi tai và hạnh nhân hầu, thường gọi là VA. Khẩu hầu nằm sau ổ miệng, trước các đốt sống C2 - C3, có hạnh nhân khẩu cái, thường gọi là amiđan. Thanh hầu nằm sau thanh quản, trước các đốt sống C3 - C5 rồi nối tiếp thực quản ở C6, hai bên lối vào thanh quản có ngách hình lê, còn gọi là xoang lê. Thành hầu có hai lớp cơ: lớp ngoài là ba cơ khít hầu trên, giữa, dưới; lớp trong là cơ vòi hầu và cơ trâm hầu.",
+      "histology": "Thành họng có bốn tầng: niêm mạc, dưới niêm mạc, cơ và vỏ ngoài. Phần trên cùng, gần lỗ mũi sau, lợp biểu mô trụ giả tầng có lông chuyển giống đường hô hấp; các phần còn lại lợp biểu mô lát tầng không sừng hóa. Tầng cơ là cơ vân, lớp trong dọc, lớp ngoài vòng hoặc chéo. Mô bạch huyết trong niêm mạc hợp thành vòng Waldeyer, gồm hạnh nhân lưỡi, khẩu cái, vòi và họng.",
+      "vasculature": "Cấp máu bởi các nhánh của động mạch cảnh ngoài, chủ yếu là động mạch hầu lên, cùng các nhánh của động mạch mặt và động mạch hàm trên. Tĩnh mạch tạo thành đám rối hầu rồi đổ về tĩnh mạch cảnh trong. Thần kinh đến từ đám rối hầu do dây thiệt hầu IX và dây lang thang X tạo nên.",
+      "physiology": "Đảm nhận giai đoạn 2 của phản xạ Nuốt (Giai đoạn hầu - không chủ ý, kéo dài 1 - 2 giây): Khẩu cái mềm nâng lên đóng kín tỵ hầu, nắp thanh môn, còn gọi là thượng thiệt, hạ xuống đậy kín đường thở, các cơ khít hầu co thắt theo làn sóng nhu động từ trên xuống dưới để đẩy viên thức ăn (bolus) rơi thẳng vào thực quản.",
       "clinicalNotes": "Viêm VA ở trẻ em gây nghẹt mũi mạn tính, thở miệng và bộ mặt VA; phì đại amiđan gây ngủ ngáy và hội chứng ngưng thở khi ngủ (OSAS). Hóc dị vật đường ăn (xương cá) hay cắm vào hố amiđan hoặc xoang lê. Ung thư vòm họng (Nasopharyngeal Carcinoma - NPC) liên quan mật thiết với virus EBV."
     },
     {
@@ -1133,7 +1141,7 @@
       "subComponents": [
         {
           "id": "tongue_body",
-          "name": "Thân & Đỉnh Lưỡi (Corpus & Apex Linguae)",
+          "name": "Đỉnh & Phần trước rãnh của lưỡi",
           "explodeVector": [
             0,
             0,
@@ -1142,7 +1150,7 @@
         },
         {
           "id": "tongue_root",
-          "name": "Gốc & Đáy Lưỡi (Radix Linguae)",
+          "name": "Phần sau rãnh & Rễ lưỡi",
           "explodeVector": [
             0,
             -0.2,
@@ -1159,9 +1167,10 @@
           ]
         }
       ],
-      "location": "Nằm trong khoang miệng chính thức và sàn miệng, tựa trên xương móng và xương hàm dưới.",
-      "structure": "Cơ quan cơ - niêm mạc hình nón dẹt gồm Đỉnh, Thân và Gốc lưỡi. Rãnh tận cùng hình chữ V (Sulcus terminalis) chia mặt lưng lưỡi thành 2/3 trước (phần miệng) và 1/3 sau (phần hầu). Mặt lưng 2/3 trước phủ đầy các gai lưỡi (gai chỉ, gai nấm, gai đài) chứa các chồi vị giác. Cơ lưỡi gồm nhóm cơ nội tại (thay đổi hình dạng lưỡi) và ngoại lai (vận động vị trí: Cơ cằm lưỡi, móng lưỡi, trâm lưỡi, khẩu cái lưỡi).",
-      "vasculature": "Cấp máu bởi Động mạch lưỡi (nhánh của ĐM cảnh ngoài). Vận động bởi dây thần kinh hạ thiệt (CN XII); cảm giác vị giác 2/3 trước bởi thừng nhĩ (CN VII qua dây V3), 1/3 sau bởi dây thiệt hầu (CN IX).",
+      "location": "Nằm trong ổ miệng, dính vào sàn miệng, xương hàm dưới và xương móng.",
+      "structure": "Lưỡi gồm đỉnh, lưng, mặt dưới, hai bờ và rễ lưỡi. Trên lưng lưỡi, rãnh tận hình chữ V ngăn 2/3 trước thuộc ổ miệng với 1/3 sau thuộc hầu. Niêm mạc 2/3 trước có các nhú lưỡi: nhú dạng chỉ, nhú dạng nấm, nhú dạng lá ở bờ lưỡi và hàng nhú dạng đài nằm ngay trước rãnh tận; nhiều nhú có nụ vị giác giúp nhận biết vị. Niêm mạc 1/3 sau chứa hạnh nhân lưỡi. Cơ nội tại làm thay đổi hình dạng lưỡi, cơ ngoại lai gồm cơ cằm lưỡi, cơ móng lưỡi, cơ trâm lưỡi và cơ khẩu cái lưỡi làm lưỡi di chuyển.",
+      "histology": "Lưỡi là khối cơ vân phủ biểu mô lát tầng không sừng hóa. Nhú hình sợi nhiều nhất, cao 0,3 - 3 mm. Nhú hình nấm có khoảng 150 - 200 cái, nằm xen giữa các nhú hình sợi. Nhú hình đài có 9 - 11 cái, xếp thành chữ V, quanh mỗi nhú có rãnh vòng với các tuyến nước bọt nhỏ đổ vào đáy. Nụ vị giác nằm trong biểu mô của nhú hình nấm và ở mặt bên của nhú hình đài, gồm tế bào vị giác và tế bào chống đỡ. Hạnh nhân lưỡi ở đáy lưỡi có các khe, dưới biểu mô là nhiều nang bạch huyết.",
+      "vasculature": "Cấp máu bởi động mạch lưỡi, nhánh của động mạch cảnh ngoài; tĩnh mạch lưỡi đổ về tĩnh mạch cảnh trong. Dây hạ thiệt XII vận động các cơ lưỡi, trừ cơ khẩu cái lưỡi. Ở phần trước rãnh tận, dây lưỡi nhận cảm giác chung và thừng nhĩ nhận vị giác, trừ các nhú dạng đài. Dây thiệt hầu IX nhận cả cảm giác chung và vị giác ở phần sau rãnh cùng vị giác của các nhú dạng đài.",
       "physiology": "Nhào trộn thức ăn với nước bọt, tạo thành viên thức ăn (bolus), khởi động thì 1 của phản xạ Nuốt (thì chủ ý: đẩy thức ăn ra sau họng), cảm nhận 5 vị giác cơ bản (ngọt, chua, mặn, đắng, umami) và tham gia phát âm tạo tiếng nói.",
       "clinicalNotes": "Liệt dây thần kinh XII làm lưỡi teo bên liệt và khi thè lưỡi sẽ lệch về bên liệt. Viêm loét áp-tơ (nhiệt miệng) gây đau đớn dữ dội khi ăn. Ung thư lưỡi (chiếm 30-40% ung thư khoang miệng) thường gặp ở bờ tự do của lưỡi do kích thích mạn tính từ răng sắc nhọn hoặc thuốc lá."
     },
@@ -1213,7 +1222,8 @@
         }
       ],
       "location": "Nằm ở tầng dưới và giữa khối xương sọ mặt, hình thành bộ máy cắn xé nghiền nát thức ăn của khoang miệng.",
-      "structure": "Bộ răng người trưởng thành gồm 32 chiếc phân bố đối xứng trên 2 cung hàm (mỗi phần tư hàm gồm: 2 răng cửa, 1 răng nanh, 2 răng tiền cối, 3 răng cối). Mỗi răng gồm Thân răng (Crown), Cổ răng (Neck) và Chân răng (Root). Men răng (Enamel) là mô cứng nhất cơ thể bao bọc ngoài thân răng, bên dưới là ngà răng (Dentin) và tủy răng (Pulp) chứa mạch máu thần kinh. Xương hàm dưới là xương duy nhất cử động được của khối sọ nhờ khớp thái dương hàm (TMJ).",
+      "structure": "Người trưởng thành có 32 răng, mỗi nửa hàm gồm 2 răng cửa, 1 răng nanh, 2 răng tiền cối và 3 răng cối. Răng cối thứ ba, còn gọi là răng khôn, thường mọc sau 17 tuổi. Mỗi răng có thân răng, cổ răng và chân răng cắm trong huyệt răng. Phần chính của răng là ngà răng, bao quanh ổ tủy chứa mạch và thần kinh; men răng dày khoảng 1,5 mm phủ thân răng, còn xi măng bọc chân răng. Xương hàm dưới khớp với xương thái dương ở khớp thái dương hàm và là xương di động của khối xương mặt.",
+      "histology": "Ngà răng rắn hơn xương, gồm khoảng 80% chất vô cơ và 20% chất hữu cơ, có các ống nhỏ gọi là tiểu quản ngà. Men răng là chất cứng nhất, 97% vô cơ, không chứa tế bào khi đã hình thành xong. Xương răng, còn gọi là xi măng, bọc ngà ở chân răng; cấu tạo giống xương nhưng không có hệ thống Havers và mạch máu. Tủy răng là mô liên kết mềm có mạch và thần kinh; lớp tạo ngà bào ở ngoại vi tủy sinh ra ngà. Dây chằng quanh răng gồm các bó sợi collagen nối xương răng với thành ổ răng.",
       "vasculature": "Cấp máu bởi ĐM huyệt răng dưới (từ ĐM hàm) cho hàm dưới và ĐM huyệt răng trên (từ ĐM hàm) cho hàm trên. Dẫn truyền cảm giác bởi nhánh hàm trên (V2) và nhánh hàm dưới (V3) của dây thần kinh sinh ba.",
       "physiology": "Cắn xé (răng cửa và răng nanh) và nghiền mịn (răng tiền cối và răng cối) thức ăn dạng cơ học, tăng diện tích tiếp xúc với các enzym amylase nước bọt trước khi nuốt.",
       "clinicalNotes": "Sâu răng (Dental caries) do vi khuẩn chuyển hóa đường sinh axit phá hủy men răng và ngà răng, ăn vào tủy gây viêm tủy răng cấp tính (đau buốt giật theo nhịp mạch). Răng khôn (Răng cối lớn thứ ba số 8) hay mọc ngầm, mọc lệch gây viêm lợi trùm và xô lệch cung hàm."
@@ -1256,10 +1266,11 @@
           ]
         }
       ],
-      "location": "Gồm 3 cặp tuyến đối xứng nằm quanh góc hàm và sàn miệng: Tuyến mang tai (trước dưới loa tai), Tuyến dưới hàm (trong hố dưới hàm), Tuyến dưới lưỡi (dưới niêm mạc sàn miệng cạnh gốc lưỡi).",
-      "structure": "Tuyến nang - ống ngoại tiết phức hợp: 1. Tuyến mang tai: Lớn nhất (20 - 30g), tiết dịch thanh dịch loãng (serous), có dây thần kinh VII đi xuyên qua mô tuyến chia thành 5 nhánh mặt, ống Stenon đổ vào niêm mạc má đối diện răng cối lớn trên số 2; 2. Tuyến dưới hàm: Tiết dịch hỗn hợp (thanh dịch + nhầy), ống Wharton dài 5 cm đổ vào cục dưới lưỡi; 3. Tuyến dưới lưỡi: Nhỏ nhất, tiết chủ yếu chất nhầy qua các ống nhỏ Rivinus.",
+      "location": "Gồm ba cặp tuyến nằm quanh góc hàm và sàn miệng. Tuyến mang tai nằm dưới ống tai ngoài, giữa ngành xương hàm dưới và cơ ức đòn chũm; tuyến dưới hàm nằm ở tam giác dưới hàm; tuyến dưới lưỡi nằm trong hố dưới lưỡi của xương hàm dưới, ngay dưới niêm mạc sàn miệng.",
+      "structure": "Tuyến mang tai lớn nhất, nặng khoảng 25 g, tiết thanh dịch, có dây thần kinh mặt VII đi xuyên qua; ống tuyến dài khoảng 5 cm, còn gọi là ống Stenon, mở vào má đối diện răng cối thứ hai hàm trên. Tuyến dưới hàm tiết chủ yếu thanh dịch; ống tuyến dài khoảng 5 cm, còn gọi là ống Wharton, mở ở cục dưới lưỡi cạnh hãm lưỡi. Tuyến dưới lưỡi nhỏ nhất, tiết chủ yếu chất nhầy, đổ ra sàn miệng qua 8 - 20 ống nhỏ và một ống lớn.",
+      "histology": "Tuyến gồm nhiều nang, bao quanh nang có tế bào cơ - biểu mô co lại để đẩy nước bọt ra. Có ba loại nang: nang nước, nang nhầy và nang pha; ở nang pha, tế bào tiết nước xếp thành hình liềm gọi là liềm Gianuzzi. Tuyến mang tai chỉ có nang nước. Tuyến dưới hàm chủ yếu là tế bào tiết nước, khoảng 80% thể tích, và có một số nang pha. Tuyến dưới lưỡi có nhiều tế bào tiết nhầy hơn tế bào tiết nước. Nước bọt đi qua ống trung gian, ống có vạch rồi tới ống lớn.",
       "vasculature": "Cấp máu bởi các nhánh của ĐM cảnh ngoài (ĐM thái dương nông, ĐM mặt, ĐM lưỡi). Phân bố đối giao cảm tiết dịch: Dây IX (qua hạch tai) cho tuyến mang tai; Dây VII (qua thừng nhĩ và hạch dưới hàm) cho tuyến dưới hàm và dưới lưỡi.",
-      "physiology": "Sản xuất 1.0 - 1.5 lít nước bọt/ngày chứa: Nước (99.5%), chất nhầy bôi trơn Mucin, men tiêu hóa tinh bột Alpha-Amylase (Ptyalin), kháng thể sIgA, Lysozyme diệt khuẩn và ion Bicarbonat đệm trung hòa axit bảo vệ men răng.",
+      "physiology": "Sản xuất 0,8 - 1,5 lít nước bọt/ngày, pH 6 - 7,4, trong đó tuyến dưới hàm tiết khoảng 70%. Nước bọt chứa: Nước (99,5%), chất nhầy bôi trơn Mucin, men tiêu hóa tinh bột Alpha-Amylase (Ptyalin), kháng thể sIgA, Lysozyme diệt khuẩn và ion Bicarbonat đệm trung hòa axit bảo vệ men răng.",
       "clinicalNotes": "Bệnh Quai bị (Mumps) do virus Paramyxovirus gây viêm tuyến mang tai cấp tính sưng to 2 bên. Sỏi tuyến nước bọt (Sialolithiasis) gặp nhiều nhất ở ống Wharton tuyến dưới hàm (80%) gây tắc tuyến và đau tăng đột ngột khi nhìn hoặc ngửi thấy thức ăn (cơn đau sỏi nước bọt)."
     },
     {
@@ -1301,7 +1312,7 @@
         },
         {
           "id": "portal_seg_I",
-          "name": "Nhánh Cửa Hạ Phân Thùy I (Caudate / Spigel)",
+          "name": "Nhánh cửa phân thùy I (Thùy đuôi)",
           "explodeVector": [
             0.5,
             4.5,
@@ -1310,7 +1321,7 @@
         },
         {
           "id": "portal_seg_II",
-          "name": "Nhánh Cửa Hạ Phân Thùy II (Left Postero-lateral)",
+          "name": "Nhánh cửa phân thùy II (Bên-trái sau)",
           "explodeVector": [
             6.5,
             3.8,
@@ -1319,7 +1330,7 @@
         },
         {
           "id": "portal_seg_III",
-          "name": "Nhánh Cửa Hạ Phân Thùy III (Left Antero-lateral)",
+          "name": "Nhánh cửa phân thùy III (Bên-trái trước)",
           "explodeVector": [
             6.8,
             -3.2,
@@ -1328,7 +1339,7 @@
         },
         {
           "id": "portal_seg_IV",
-          "name": "Nhánh Cửa Hạ Phân Thùy IV (Left Medial / Thùy Vuông)",
+          "name": "Nhánh cửa phân thùy IV (Giữa-trái)",
           "explodeVector": [
             1.5,
             -2.8,
@@ -1337,7 +1348,7 @@
         },
         {
           "id": "portal_seg_V",
-          "name": "Nhánh Cửa Hạ Phân Thùy V (Right Antero-medial)",
+          "name": "Nhánh cửa phân thùy V (Giữa-phải trước)",
           "explodeVector": [
             -3.2,
             -4.2,
@@ -1346,7 +1357,7 @@
         },
         {
           "id": "portal_seg_VI",
-          "name": "Nhánh Cửa Hạ Phân Thùy VI (Right Postero-lateral)",
+          "name": "Nhánh cửa phân thùy VI (Bên-phải trước)",
           "explodeVector": [
             -8.2,
             -3.8,
@@ -1355,7 +1366,7 @@
         },
         {
           "id": "portal_seg_VII",
-          "name": "Nhánh Cửa Hạ Phân Thùy VII (Right Postero-lateral)",
+          "name": "Nhánh cửa phân thùy VII (Bên-phải sau)",
           "explodeVector": [
             -8.0,
             4.2,
@@ -1364,7 +1375,7 @@
         },
         {
           "id": "portal_seg_VIII",
-          "name": "Nhánh Cửa Hạ Phân Thùy VIII (Right Antero-medial)",
+          "name": "Nhánh cửa phân thùy VIII (Giữa-phải sau)",
           "explodeVector": [
             -3.0,
             4.8,
@@ -1408,11 +1419,12 @@
           ]
         }
       ],
-      "location": "Chạy trong cuống gan (phía sau động mạch gan riêng và ống mật chủ) bắt đầu từ sau cổ tụy (ngang đốt sống L1 - L2) đi lên rốn gan (Porta hepatis).",
-      "structure": "Tĩnh mạch chức phận đặc biệt của gan (dài 6 - 8 cm, đường kính 10 - 12 mm, không có van tĩnh mạch). Được hình thành sau cổ tụy (ngang đốt sống L1 - L2) bởi sự hợp lưu của TM mạc treo tràng trên (SMV - thu máu toàn bộ ruột non và nửa phải đại tràng) và TM lách (thu máu từ lách, tụy, dạ dày và nhận thêm TM mạc treo tràng dưới IMV từ nửa trái đại tràng). Tại cửa gan, thân TM cửa chia thành 2 nhánh chính: Nhánh phải chia thành nhánh trước (cấp máu hạ phân thùy V, VIII) và nhánh sau (cấp máu hạ phân thùy VI, VII); Nhánh trái chia đoạn ngang cấp máu thùy đuôi I và đoạn rốn cấp máu thùy vuông IV cùng hạ phân thùy II, III.",
-      "vasculature": "Máu trong hệ TM cửa chiếm 75% lưu lượng máu đến gan (khoảng 1000 - 1200 ml/phút), rất giàu chất dinh dưỡng hấp thu từ đường tiêu hóa nhưng nghèo oxy hơn động mạch gan.",
-      "physiology": "Vận chuyển toàn bộ sản phẩm tiêu hóa (glucose, acid amin, acid béo chuỗi ngắn, vitamin, khoáng chất) và độc chất hấp thu từ ống tiêu hóa về gan để xử lý, tổng hợp glycogen, giải độc và dự trữ trước khi đưa vào tuần hoàn chung toàn thân. Lưu lượng đạt 1000 - 1200 ml/phút (chiếm 75% lưu lượng máu đến gan).",
-      "clinicalNotes": "Tăng áp lực tĩnh mạch cửa (Portal Hypertension - áp lực > 12 mmHg) trong xơ gan làm máu ứ đọng và trào ngược vào 4 vòng nối cửa - chủ: 1. Vòng nối thực quản (giãn vỡ TM thực quản gây nôn ra máu sét đánh); 2. Vòng nối trực tràng (trĩ nội); 3. Vòng nối quanh rốn (tuần hoàn bàng hệ kiểu đầu sứa - Caput Medusae); 4. Cổ trướng (báng bụng dịch thấm tự do)."
+      "location": "Bắt đầu ở sau cổ tụy ngang mức L1 - L2, chạy chếch lên trên sang phải sau phần trên tá tràng, rồi đi giữa hai lá mạc nối nhỏ tới cửa gan. Trong cuống gan, tĩnh mạch cửa nằm sau ống mật chủ và động mạch gan riêng.",
+      "structure": "Tĩnh mạch cửa do tĩnh mạch mạc treo tràng trên và tĩnh mạch lách hợp thành; tĩnh mạch mạc treo tràng dưới thường đổ vào tĩnh mạch lách. Trên đường đi, nó nhận thêm tĩnh mạch vị trái, vị phải, trước môn vị, túi mật và các tĩnh mạch cạnh rốn. Tại cửa gan, thân tĩnh mạch cửa chia hai nhánh. Nhánh phải chia thành nhánh trước vào phân thùy V, VIII và nhánh sau vào phân thùy VI, VII. Nhánh trái có phần ngang cho nhánh vào thùy đuôi và phần rốn cho nhánh vào phân thùy II, III, IV. Tĩnh mạch cửa nằm giữa hai mạng mao mạch, một ở ống tiêu hóa và một ở gan, nên còn gọi là tĩnh mạch gánh.",
+      "histology": "Trong khoảng cửa ở góc các tiểu thùy gan, nhánh tĩnh mạch cửa có lòng rộng và không đều, thành mỏng, lót một lớp nội mô, bên ngoài là áo xơ chun mỏng. Từ đây máu vào mao mạch nan hoa giữa các bè tế bào gan rồi về tĩnh mạch trung tâm.",
+      "vasculature": "Dẫn máu từ phần bụng của ống tiêu hóa, trừ phần dưới ống hậu môn, cùng máu của lách, tụy và túi mật. Máu này giàu chất dinh dưỡng nhưng nghèo oxy hơn máu động mạch gan và chiếm khoảng 70% lưu lượng máu đến gan.",
+      "physiology": "Vận chuyển phần lớn chất hấp thu từ ống tiêu hóa (glucose, acid amin, acid béo chuỗi ngắn, vitamin tan trong nước, khoáng chất; còn phần lớn mỡ đi theo đường bạch huyết) và độc chất về gan để xử lý, tổng hợp glycogen, giải độc và dự trữ trước khi đưa vào tuần hoàn chung toàn thân. Lưu lượng đạt 1000 - 1200 ml/phút (chiếm khoảng 70% lưu lượng máu đến gan).",
+      "clinicalNotes": "Tăng áp lực tĩnh mạch cửa (Portal Hypertension - áp lực > 12 mmHg) trong xơ gan làm máu ứ đọng và trào ngược vào ba vòng nối cửa - chủ: 1. Vòng nối thực quản (giãn vỡ TM thực quản gây nôn ra máu sét đánh); 2. Vòng nối trực tràng (trĩ nội); 3. Vòng nối quanh rốn (tuần hoàn bàng hệ kiểu đầu sứa - Caput Medusae). Tăng áp lực tĩnh mạch cửa cũng gây cổ trướng."
     },
     {
       "id": "hepatic_artery",
@@ -1470,15 +1482,16 @@
           ]
         }
       ],
-      "location": "Xuất phát từ mặt trước động mạch chủ bụng ngang mức bờ dưới đốt sống T12 - L1, ngay dưới cơ hoành.",
-      "structure": "Thân tạng là một thân mạch ngắn (dài 1.25 cm, đường kính 7 - 8 mm) tách ngay thành chạc 3 kinh điển: 1. ĐM vị trái (chạy lên tâm vị dạ dày); 2. ĐM lách (chạy uốn lượn bờ trên tụy); 3. ĐM gan chung (chạy sang phải). ĐM gan chung sau khi cho ĐM vị tá tràng thì đổi tên thành ĐM gan riêng chạy trong cuống gan (bên trái ống mật chủ, phía trước TM cửa) rồi chia 2 nhánh gan phải và gan trái đi vào nhu mô gan.",
+      "location": "Động mạch thân tạng tách từ mặt trước động mạch chủ bụng ngay dưới cơ hoành, ngang mức đốt sống T12. Từ đó các nhánh tỏa tới dạ dày, gan, tụy và lách.",
+      "structure": "Thân tạng là một thân ngắn dài khoảng 1,25 cm, chia ngay thành ba nhánh: động mạch vị trái nhỏ nhất, động mạch lách lớn nhất chạy ngoằn ngoèo dọc bờ trên tụy, và động mạch gan chung chạy sang phải. Động mạch gan chung tách động mạch vị tá tràng và động mạch vị phải rồi thành động mạch gan riêng. Động mạch gan riêng đi trong mạc nối nhỏ, trước tĩnh mạch cửa và bên trái ống mật chủ, tới gần cửa gan thì chia nhánh phải và nhánh trái; nhánh phải thường cho động mạch túi mật.",
+      "histology": "Trong khoảng cửa, nhánh động mạch gan có tiết diện tròn đều, thành dày và lòng hẹp hình sao, thấy rõ màng ngăn chun trong và lớp cơ. Nhờ vậy dễ phân biệt với nhánh tĩnh mạch cửa bên cạnh, vốn có lòng rộng và thành mỏng. Máu của hai mạch trộn với nhau trong mao mạch nan hoa.",
       "vasculature": "Cung cấp 25% lưu lượng máu đến gan (khoảng 300 - 400 ml/phút) nhưng cung cấp tới 50% lượng oxy nuôi dưỡng cho các tế bào nhu mô gan và toàn bộ đường mật trong gan.",
       "physiology": "Cung cấp dòng máu động mạch giàu oxy áp lực cao nuôi dưỡng tế bào gan và các cấu trúc đường mật (ĐM gan là nguồn cấp máu duy nhất cho mạng lưới mao mạch quanh ống mật - Peribiliary Plexus).",
       "clinicalNotes": "Tắc hoặc hoại tử động mạch gan sau ghép gan dẫn đến biến chứng thiếu máu thủng/hẹp đường mật tối cấp. Nút mạch hóa chất động mạch gan (TACE) là phương pháp điều trị chọn lọc cho Ung thư biểu mô tế bào gan (HCC) bằng cách bơm hóa chất và làm tắc nhánh động mạch gan nuôi khối u."
     },
     {
       "id": "hepatic_veins",
-      "vietnameseName": "Các Tĩnh Mạch Trên Gan & TMC Dưới",
+      "vietnameseName": "Các Tĩnh Mạch Gan & TMC Dưới",
       "latinName": "Venae Hepaticae & Vena Cava Inferior",
       "englishName": "Hepatic Veins & Inferior Vena Cava",
       "system": "vascular",
@@ -1488,7 +1501,7 @@
       "subComponents": [
         {
           "id": "rhv",
-          "name": "Tĩnh Mạch Gan Phải (Right Hepatic Vein - Khe liên phân thùy phải)",
+          "name": "Tĩnh mạch gan phải",
           "explodeVector": [
             -4.0,
             2.5,
@@ -1497,7 +1510,7 @@
         },
         {
           "id": "mhv",
-          "name": "Tĩnh Mạch Gan Giữa (Middle Hepatic Vein - Khe chính Cantlie)",
+          "name": "Tĩnh mạch gan trung gian (Tĩnh mạch gan giữa)",
           "explodeVector": [
             -1.0,
             2.0,
@@ -1506,7 +1519,7 @@
         },
         {
           "id": "lhv",
-          "name": "Tĩnh Mạch Gan Trái (Left Hepatic Vein - Khe liên phân thùy trái)",
+          "name": "Tĩnh mạch gan trái",
           "explodeVector": [
             2.0,
             2.5,
@@ -1523,11 +1536,12 @@
           ]
         }
       ],
-      "location": "Nằm ở mặt hoành và bờ sau trên của gan, ngay dưới cơ hoành nơi TMC dưới chui qua lỗ tĩnh mạch chủ của cơ hoành (ngang mức T8) để đổ vào tâm nhĩ phải.",
-      "structure": "Gồm 3 thân tĩnh mạch lớn (Phải, Giữa, Trái) chạy trong 3 khe liên phân thùy của nhu mô gan để dẫn lưu toàn bộ máu khử oxy sau khi qua hệ mao mạch xoang gan đổ trực tiếp vào Tĩnh mạch chủ dưới (IVC) ngay trước khi IVC chui qua lỗ cơ hoành lên tâm nhĩ phải. TM gan phải chạy trong khe liên phân thùy phải (giữa phân thùy sau VI/VII và phân thùy trước V/VIII); TM gan giữa chạy trong khe chính Cantlie (giữa gan phải V/VIII và gan trái IV); TM gan trái chạy trong khe liên phân thùy trái (giữa phân thùy giữa IV và phân thùy bên II/III).",
-      "vasculature": "Thu gom toàn bộ dòng máu tĩnh mạch từ các xoang gan (sau khi máu từ TM cửa và ĐM gan hòa trộn qua lưới mao mạch nan hoa) để đưa về tim phải với lưu lượng lên tới 1.5 lít/phút.",
+      "location": "Các tĩnh mạch gan nằm trong nhu mô gan và đổ vào tĩnh mạch chủ dưới ở mặt sau gan, ngay dưới cơ hoành. Tĩnh mạch chủ dưới chui qua lỗ tĩnh mạch chủ của cơ hoành ở ngang mức T8 rồi đổ vào tâm nhĩ phải.",
+      "structure": "Các tĩnh mạch trung tâm tiểu thùy hợp dần thành ba tĩnh mạch lớn là tĩnh mạch gan phải, tĩnh mạch gan trung gian và tĩnh mạch gan trái. Tĩnh mạch gan phải nằm giữa tiểu phần bên-phải gồm phân thùy VI, VII và tiểu phần giữa-phải gồm phân thùy V, VIII. Tĩnh mạch gan trung gian, còn gọi là tĩnh mạch gan giữa, nằm trong khe cửa chính giữa phần gan phải và phần gan trái. Tĩnh mạch gan trái nằm giữa phân thùy IV và tiểu phần bên-trái gồm phân thùy II, III.",
+      "histology": "Đường dẫn máu khỏi gan bắt đầu từ tĩnh mạch trung tâm của tiểu thùy, đường kính tăng dần từ 50 tới 500 µm. Đoạn đầu của tĩnh mạch này chỉ lót một lớp nội mô. Ra khỏi tiểu thùy, nó đổ vào các tĩnh mạch gan.",
+      "vasculature": "Thu gom toàn bộ dòng máu tĩnh mạch từ các xoang gan (sau khi máu từ TM cửa và ĐM gan hòa trộn qua lưới mao mạch nan hoa) để đưa về tim phải với lưu lượng lên tới 1,5 lít/phút.",
       "physiology": "Dẫn lưu dòng máu ra khỏi gan về tuần hoàn đại tuần hoàn, duy trì áp lực xoang gan ở mức thấp (khoảng 2 - 5 mmHg) để bảo đảm sự trao đổi chất nhịp nhàng giữa tế bào gan và dòng máu.",
-      "clinicalNotes": "Hội chứng Budd-Chiari (tắc các tĩnh mạch trên gan do huyết khối hoặc màng ngăn) gây ứ trệ tuần hoàn máu nặng nề tại gan, gan to đau cấp tính, cổ trướng kháng trị và suy gan cấp. Trong phẫu thuật cắt gan (Hepatectomy), phẫu thuật viên dựa vào đường đi của 3 TM trên gan để phân chia các mặt phẳng cắt vô mạch (Avascular cleavage planes)."
+      "clinicalNotes": "Hội chứng Budd-Chiari (tắc các tĩnh mạch gan do huyết khối hoặc màng ngăn) gây ứ trệ tuần hoàn máu nặng nề tại gan, gan to đau cấp tính, cổ trướng kháng trị và suy gan cấp. Trong phẫu thuật cắt gan (Hepatectomy), phẫu thuật viên dựa vào đường đi của ba tĩnh mạch gan để phân chia các mặt phẳng cắt vô mạch (Avascular cleavage planes)."
     }
   ]
 }

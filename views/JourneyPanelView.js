@@ -1,4 +1,4 @@
-import { FOOD_NUTRIENTS, JOURNEY_FLUIDS, JOURNEY_PARTS, JOURNEY_STAGES, JOURNEY_STEPS } from '../data/foodJourney.js?v=20261224_v44';
+import { FOOD_NUTRIENTS, JOURNEY_FLUIDS, JOURNEY_PARTS, JOURNEY_STAGES, JOURNEY_STEPS } from '../data/foodJourney.js?v=20261225_v51';
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 

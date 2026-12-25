@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { FOOD_NUTRIENTS, JOURNEY_FLUIDS, JOURNEY_PARTS, JOURNEY_STAGES, JOURNEY_STEPS } from '../../data/foodJourney.js?v=20261224_v44';
-import { JOURNEY_PART_LABELS, JOURNEY_PART_NAMES, JOURNEY_STREAM_LABELS, JOURNEY_WASTE_LABELS } from '../../data/journeyLabels.js?v=20261224_v44';
+import { FOOD_NUTRIENTS, JOURNEY_FLUIDS, JOURNEY_PARTS, JOURNEY_STAGES, JOURNEY_STEPS } from '../../data/foodJourney.js?v=20261225_v51';
+import { JOURNEY_PART_LABELS, JOURNEY_PART_NAMES, JOURNEY_STREAM_LABELS, JOURNEY_WASTE_LABELS } from '../../data/journeyLabels.js?v=20261225_v51';
 
 /**
  * JourneyCallout.js

@@ -207,6 +207,10 @@ body:not([data-active-mode="dissection"]) .stage-pills { margin: 0; }
 .wall-clinical-sub { margin-top: 10px; padding: 10px 13px; border-radius: 8px; background: var(--blush); }
 .wall-layer-card:not(.is-active):hover .wall-clinical-sub, .landmark-card:not(.is-active):hover .wall-clinical-sub { background: var(--white); }
 .wall-clinical-sub strong { font-weight: 700; color: var(--red-deep); }
+.histology-details { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+.histology-details summary { padding: 4px 0; cursor: pointer; }
+.histology-details summary:hover { color: var(--red); }
+.histology-details p { margin-top: 4px; }
 .sub-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tag-chip { padding: 4px 12px; border-radius: 99px; background: var(--blush); font-size: 13px; font-weight: 500; }
 
@@ -357,3 +361,11 @@ body:not([data-active-mode="dissection"]) .stage-pills { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 2s !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Tên các mảnh khi bóc tách (ExplodeLabels.js) */
+.explode-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.explode-label { position: absolute; top: 0; left: 0; padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 500; line-height: 1.5; white-space: nowrap; background: rgba(255, 255, 255, .9); color: var(--ink); opacity: 0; visibility: hidden; transition: opacity .18s; }
+.explode-label.shown { opacity: 1; visibility: visible; }
+button.explode-label.shown { pointer-events: auto; }
+button.explode-label:hover { background: var(--blush); color: var(--red); }
+.explode-label.active { background: var(--red); color: var(--white); }

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { FoodPath } from './FoodPath.js?v=20261224_v44';
-import { SwallowRig } from './SwallowRig.js?v=20261224_v44';
-import { cutVertexAttribute } from './CutawayGeometry.js?v=20261224_v44';
-import { FOOD_NUTRIENTS, JOURNEY_FLUIDS, JOURNEY_STAGES } from '../../data/foodJourney.js?v=20261224_v44';
+import { FoodPath } from './FoodPath.js?v=20261225_v51';
+import { SwallowRig } from './SwallowRig.js?v=20261225_v51';
+import { cutVertexAttribute } from './CutawayGeometry.js?v=20261225_v51';
+import { FOOD_NUTRIENTS, JOURNEY_FLUIDS, JOURNEY_STAGES } from '../../data/foodJourney.js?v=20261225_v51';
 
 /**
  * FoodJourneyView.js

@@ -161,13 +161,13 @@ export const JOURNEY_PART_LABELS = {
     colon: ['Manh tràng nhận bã', 'Manh tràng là đoạn đầu của đại tràng.']
   },
   absorb_water: {
-    colon: ['Co bóp và hút nước', 'Các bướu đại tràng co khoảng 30 phút một lần, bã đặc dần lại.']
+    colon: ['Co bóp và hút nước', 'Các bướu đại tràng thắt rồi giãn để trộn bã, bã đặc dần lại.']
   },
   ferment: {
-    colon: ['Nơi vi khuẩn lên men chất xơ', 'Quá trình này sinh khí và tạo vitamin K, biotin.']
+    colon: ['Nơi vi khuẩn lên men chất xơ', 'Quá trình này sinh khí và tạo vitamin K, vitamin nhóm B.']
   },
   mass_movement: {
-    colon: ['Co mạnh đẩy cả khối phân', 'Sóng lớn này xảy ra 3-4 lần mỗi ngày, thường quanh bữa ăn.'],
+    colon: ['Co mạnh đẩy cả khối phân', 'Sóng lớn này đến theo đợt, mạnh hơn sau bữa ăn.'],
     rectum: ['Sắp nhận phân', 'Bình thường trực tràng gần như rỗng.']
   },
   reflex: {

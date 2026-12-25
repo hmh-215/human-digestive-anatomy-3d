@@ -29,7 +29,7 @@
       "organId": "duodenum",
       "targetSubId": "duodenum_papilla",
       "coordinates": [-0.05, -0.55, 0.25],
-      "description": "Nằm ở thành trong đoạn D2 tá tràng, nơi hợp lưu của Ống mật chủ và Ống tụy chính (Wirsung) đổ vào tá tràng, bao quanh bởi Cơ vòng Oddi.",
+      "description": "Nằm ở thành sau trong phần xuống D2 tá tràng, nơi hợp lưu của Ống mật chủ và Ống tụy chính (Wirsung) đổ vào tá tràng, bao quanh bởi Cơ vòng Oddi.",
       "clinicalSignificance": "Đích đến của kỹ thuật Nội soi mật tụy ngược dòng (ERCP). Sỏi túi mật rơi xuống kẹt tại cơ vòng Oddi làm tắc đồng thời cả dòng mật và dịch tụy, gây ứ đọng enzym tiêu hóa làm bùng phát Viêm tụy cấp hoại tử và Nhiễm trùng đường mật tối cấp.",
       "cameraFocus": [-0.05, -0.55, 2.5]
     },
@@ -57,13 +57,13 @@
     },
     {
       "id": "couinaud_segments",
-      "name": "8 Hạ Phân Thùy Gan Theo Couinaud",
+      "name": "8 Phân Thùy Gan Theo Couinaud",
       "category": "Phẫu thuật Cắt Gan Ung thư",
       "organId": "liver",
       "targetSubId": "liver_seg_8",
       "coordinates": [-0.65, 0.75, 0.60],
-      "description": "Phân chia gan thành 8 hạ phân thùy độc lập (I đến VIII) dựa trên sự phân nhánh trong lòng gan của bộ ba cuống Glisson (ĐM gan, TM cửa, Đường mật) và ba tĩnh mạch trên gan.",
-      "clinicalSignificance": "Mỗi phân thùy có cuống mạch dinh dưỡng và đường dẫn mật riêng biệt, hoạt động như một lá gan thu nhỏ. Nhờ đó phẫu thuật viên có thể cắt bỏ chính xác 1 hoặc 2 hạ phân thùy chứa khối u ung thư (HCC) mà bảo tồn tối đa nhu mô gan lành còn lại.",
+      "description": "Phân chia gan thành 8 phân thùy độc lập (I đến VIII) dựa trên sự phân nhánh trong lòng gan của bộ ba cuống Glisson (ĐM gan, TM cửa, Đường mật) và ba tĩnh mạch gan.",
+      "clinicalSignificance": "Mỗi phân thùy có cuống mạch dinh dưỡng và đường dẫn mật riêng biệt, hoạt động như một lá gan thu nhỏ. Nhờ đó phẫu thuật viên có thể cắt bỏ chính xác 1 hoặc 2 phân thùy chứa khối u ung thư (HCC) mà bảo tồn tối đa nhu mô gan lành còn lại.",
       "cameraFocus": [-0.65, 0.75, 3.5]
     },
     {

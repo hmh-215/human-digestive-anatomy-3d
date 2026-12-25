@@ -2,7 +2,7 @@ import { Observable } from './Observable.js';
 import { SceneViewModel } from './SceneViewModel.js';
 import { DissectionViewModel } from './DissectionViewModel.js';
 import { LandmarksViewModel } from './LandmarksViewModel.js';
-import { JourneyViewModel } from './JourneyViewModel.js?v=20261224_v44';
+import { JourneyViewModel } from './JourneyViewModel.js?v=20261225_v51';
 
 /**
  * AppViewModel
@@ -38,8 +38,8 @@ export class AppViewModel extends Observable {
 
     try {
       const [organsRes, landmarksRes, layersRes] = await Promise.all([
-        fetch('./data/organs.json').then(r => r.json()),
-        fetch('./data/clinical_landmarks.json').then(r => r.json()),
+        fetch('./data/organs.json?v=20261225_v51').then(r => r.json()),
+        fetch('./data/clinical_landmarks.json?v=20261225_v51').then(r => r.json()),
         fetch('./data/layers_config.json').then(r => r.json())
       ]);
 

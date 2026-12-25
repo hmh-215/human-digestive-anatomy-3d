@@ -50,7 +50,7 @@ graph TD
     VM -->|Data Binding| Scene["views/SceneView.js\n(Three.js Coordinator)"]
     VM -->|DOM Events| UI["views/UIView.js\n(Tailwind UI & Body Map)"]
     Scene --> Mod1["views/modules/StomachLayersBuilder.js\n(Vertex Inset & Landmark Splines)"]
-    Scene --> Mod2["views/modules/ExplosionManager.js\n(Z-axis Zero-Overlap Kinematics)"]
+    Scene --> Mod2["views/modules/ExplosionManager.js\n(Explode Layout & Camera Framing)"]
     Scene --> Mod3["views/modules/ProceduralTextures.js\n(Canvas PBR Textures & Bump Maps)"]
     Scene --> Mod4["views/modules/HoverCalloutView.js\n(2D SVG Callout & Anti-collision)"]
 ```
@@ -60,7 +60,10 @@ graph TD
 - `SceneView.js`: Đóng vai trò Coordinator điều phối scene 3D, raycasting và render loop; **không nhồi nhét logic toán học dựng hình vào file này**.
 - `views/modules/*`: Chứa các phân hệ kỹ thuật độc lập:
   - `StomachLayersBuilder.js`: Co rút pháp tuyến đỉnh tạo $N$ lớp đồng tâm, nội suy đường cắt mượt theo landmark.
-  - `ExplosionManager.js`: Bóc tách chiều sâu $Z$ chống chồng đè, điều khiển mặt phẳng clipping planes.
+  - `ExplosionManager.js`: Điều khiển thanh bóc tách và tính khung nhìn cho camera ở mọi mức tách. Lớp thành tạng rỗng tách đều dọc theo một trục, luôn giữ thứ tự trong ngoài và không vẽ đường trục; các mảnh khác xếp ra mặt phẳng trước mắt đúng tỉ lệ thật. Ở toàn hệ thống, các cơ quan rời nhau nguyên khối trước rồi mới tách từng cơ quan, mỗi cơ quan nằm trọn một hàng. Trục, mảnh, tên nhãn và chỗ đứng khai báo ở `data/explodeLayouts.js`.
+  - `ExplodeLayout.js`: Toán xếp hình 2D cho bảng bóc tách, không mảnh nào đè mảnh nào và vừa khung.
+  - `ExplodeLabels.js`: Tên từng mảnh nằm dưới mảnh, bấm được.
+  - `DissectionCamera.js`: Đưa camera tới khung nhìn, đi theo khi kéo thanh bóc tách.
   - `CutawayGeometry.js`: Dựng mặt cắt dọc 50% bằng hình học thật (cắt tam giác, thêm bề mặt cắt đặc cho từng lớp), bám theo trục lòng ống với ruột non, đại tràng, ống mật.
   - `OrganRegions.js`: Nguồn duy nhất quyết định ranh giới phân vùng (heatmap). Shader tô màu, nhãn khi rê chuột và chấm ghim đều đọc từ đây; muốn dời một ranh giới thì sửa số ở file này, muốn sửa chữ hoặc màu thì sửa `data/heatmapCatalog.js`.
   - `LumenAxis.js`: Dò đường tâm của một ống tiêu hóa từ lưới, dùng chung cho phân vùng và hành trình thức ăn.

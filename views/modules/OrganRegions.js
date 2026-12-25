@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { HEATMAP_CATALOG } from '../../data/heatmapCatalog.js?v=20261224_v44';
-import { transferFieldFromNearest, cutVertexAttribute } from './CutawayGeometry.js?v=20261224_v44';
-import { labelComponents, nearestVertex, traceLumen } from './LumenAxis.js?v=20261224_v44';
+import { HEATMAP_CATALOG } from '../../data/heatmapCatalog.js?v=20261225_v51';
+import { transferFieldFromNearest, cutVertexAttribute } from './CutawayGeometry.js?v=20261225_v51';
+import { labelComponents, nearestVertex, traceLumen } from './LumenAxis.js?v=20261225_v51';
 
 /**
  * OrganRegions.js

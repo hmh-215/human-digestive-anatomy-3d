@@ -54,7 +54,7 @@ export const HEATMAP_CATALOG = {
       key: 'corpus',
       badge: 'Tiết Acid & Pepsin',
       title: 'Thân Vị (Corpus Gastricum)',
-      subtitle: 'Từ đáy vị tới mặt phẳng qua khuyết góc bờ cong nhỏ; chứa tuyến vị với tế bào thành (tiết HCl và yếu tố nội sinh hấp thu B12) và tế bào chính (tiết pepsinogen tiêu đạm).'
+      subtitle: 'Từ đáy vị tới mặt phẳng qua khuyết góc bờ cong nhỏ; chứa tuyến vị với tế bào viền (tiết HCl và yếu tố nội giúp hấp thu B12) và tế bào chính (tiết pepsinogen tiêu đạm).'
     },
     {
       key: 'antrum',
@@ -73,7 +73,7 @@ export const HEATMAP_CATALOG = {
   pancreas: buildSectionList('pancreas', 'Phân vùng tuyến tụy', [
     {
       key: 'head',
-      badge: 'Ngoại Tiết 98%',
+      badge: 'Ngoại Tiết 99%',
       title: 'Đầu Tụy & Mỏm Móc (Caput & Processus Uncinatus)',
       subtitle: 'Nằm trong vòng cung tá tràng, mỏm móc nhô sang trái ở sau các mạch mạc treo tràng trên; nang tuyến ngoại tiết sản xuất enzym tiêu hóa (Amylase, Lipase, Trypsin) và kiềm NaHCO3.'
     },
@@ -180,7 +180,7 @@ export const HEATMAP_CATALOG = {
       key: 'thoracic',
       badge: 'Chỗ Hẹp T4-T5',
       title: 'Đoạn Ngực Thực Quản (Pars Thoracica Oesophagi)',
-      subtitle: 'Đi qua trung thất trên rồi trung thất sau, áp sát mặt sau tâm nhĩ trái và phế quản chính trái (hai chỗ hẹp ~22.5cm và 27.5cm từ cung răng).'
+      subtitle: 'Đi qua trung thất trên rồi trung thất sau, áp sát mặt sau tâm nhĩ trái và phế quản chính trái (hai chỗ hẹp ~22,5cm và 27,5cm từ cung răng).'
     },
     {
       key: 'abdominal',
@@ -201,7 +201,7 @@ export const HEATMAP_CATALOG = {
       key: 'corpus',
       badge: 'Cô Đặc Dịch Mật',
       title: 'Thân Túi Mật (Corpus Vesicae Biliaris)',
-      subtitle: 'Áp sát vào hố túi mật ở mặt tạng gan; niêm mạc tổ ong cô đặc dịch mật 5-10 lần nhờ tái hấp thu nước và điện giải.'
+      subtitle: 'Áp sát vào hố túi mật ở mặt tạng gan; niêm mạc tổ ong cô đặc dịch mật khoảng 5 lần nhờ tái hấp thu nước và điện giải.'
     },
     {
       key: 'neck',
@@ -213,13 +213,13 @@ export const HEATMAP_CATALOG = {
       key: 'cystic_duct',
       badge: 'Tam Giác Calot',
       title: 'Ống Túi Mật (Ductus Cysticus)',
-      subtitle: 'Dài 3-4cm, nối cổ túi mật với ống gan chung, lòng có van xoắn Heister; cùng ống gan chung và bờ dưới gan tạo tam giác Calot, mốc tìm động mạch túi mật khi mổ cắt túi mật.'
+      subtitle: 'Dài 3-4cm, nối cổ túi mật với ống gan chung, niêm mạc có 5-12 nếp xoắn; cùng ống gan chung và bờ dưới gan tạo tam giác Calot, mốc tìm động mạch túi mật khi mổ cắt túi mật.'
     },
     {
       key: 'bile_duct',
       badge: 'Đổ Vào Nhú Tá Lớn',
       title: 'Ống Mật Chủ (Ductus Choledochus)',
-      subtitle: 'Dài khoảng 7.5cm, do ống gan chung và ống túi mật hợp thành; đi sau phần trên tá tràng và đầu tụy, cùng ống tụy đổ vào nhú tá lớn.'
+      subtitle: 'Dài khoảng 7,5cm, do ống gan chung và ống túi mật hợp thành; đi sau phần trên tá tràng và đầu tụy, cùng ống tụy đổ vào nhú tá lớn.'
     }
   ]),
 
@@ -234,58 +234,58 @@ export const HEATMAP_CATALOG = {
       key: 'ileum',
       badge: '3/5 Dưới Ruột Non',
       title: 'Hồi Tràng (Ileum)',
-      subtitle: 'Chiếm 3/5 dưới ruột non ở ô bụng dưới phải đổ vào manh tràng tại van Bauhin; chứa mảng Peyer miễn dịch và tái hấp thu muối mật, vitamin B12.'
+      subtitle: 'Chiếm 3/5 dưới ruột non ở ô bụng dưới phải đổ vào manh tràng tại nhú hồi tràng, còn gọi là van Bauhin; chứa mảng Peyer miễn dịch và tái hấp thu muối mật, vitamin B12.'
     }
   ]),
 
   liver: buildSectionList('liver', 'Phân thùy gan Couinaud', [
     {
       key: 'seg_1',
-      badge: 'Hạ Phân Thùy I',
-      title: 'Hạ Phân Thùy I — Thùy Đuôi, Phân Thùy Sau (Lobus Caudatus)',
+      badge: 'Phân Thùy I',
+      title: 'Phân Thùy I — Thùy Đuôi, Phân Thùy Sau (Lobus Caudatus)',
       subtitle: 'Nằm ở mặt sau cạnh tĩnh mạch chủ dưới; nhận máu trực tiếp từ cả nhánh cửa phải và trái, dẫn lưu tĩnh mạch riêng đổ thẳng vào IVC (bảo tồn trong hội chứng Budd-Chiari).'
     },
     {
       key: 'seg_2',
-      badge: 'Hạ Phân Thùy II',
-      title: 'Hạ Phân Thùy II — Bên Trái Sau (Left Lateral Posterior)',
+      badge: 'Phân Thùy II',
+      title: 'Phân Thùy II — Bên Trái Sau (Left Lateral Posterior)',
       subtitle: 'Phần sau trên của gan trái, bên trái dây chằng liềm, tiếp xúc vòm hoành trái.'
     },
     {
       key: 'seg_3',
-      badge: 'Hạ Phân Thùy III',
-      title: 'Hạ Phân Thùy III — Bên Trái Trước (Left Lateral Anterior)',
+      badge: 'Phân Thùy III',
+      title: 'Phân Thùy III — Bên Trái Trước (Left Lateral Anterior)',
       subtitle: 'Phần trước dưới thùy gan trái nằm bên trái dây chằng liềm, tựa lên mặt trước dạ dày.'
     },
     {
       key: 'seg_4',
-      badge: 'Hạ Phân Thùy IV',
-      title: 'Hạ Phân Thùy IV — Giữa Trái (Left Medial)',
-      subtitle: 'Giới hạn bởi dây chằng liềm bên trái và khe chính Cantlie (tĩnh mạch gan giữa) bên phải; chia nhỏ thành IVa (trên) và IVb (dưới).'
+      badge: 'Phân Thùy IV',
+      title: 'Phân Thùy IV — Giữa Trái (Left Medial)',
+      subtitle: 'Giới hạn bởi dây chằng liềm bên trái và khe cửa chính, nơi có tĩnh mạch gan trung gian, ở bên phải; chia nhỏ thành IVa (trên) và IVb (dưới).'
     },
     {
       key: 'seg_5',
-      badge: 'Hạ Phân Thùy V',
-      title: 'Hạ Phân Thùy V — Giữa Phải Trước (Right Medial Anterior)',
+      badge: 'Phân Thùy V',
+      title: 'Phân Thùy V — Giữa Phải Trước (Right Medial Anterior)',
       subtitle: 'Phần trước dưới gan phải nằm ngay cạnh hố túi mật và bờ dưới gan.'
     },
     {
       key: 'seg_6',
-      badge: 'Hạ Phân Thùy VI',
-      title: 'Hạ Phân Thùy VI — Bên Phải Trước (Right Lateral Anterior)',
-      subtitle: 'Phần ngoài dưới gan phải tạo ấn thận rõ rệt khi áp sát cực trên thận phải và tuyến thượng thận phải.'
+      badge: 'Phân Thùy VI',
+      title: 'Phân Thùy VI — Bên Phải Trước (Right Lateral Anterior)',
+      subtitle: 'Phần ngoài dưới gan phải tạo ấn thận rõ rệt khi áp sát thận phải.'
     },
     {
       key: 'seg_7',
-      badge: 'Hạ Phân Thùy VII',
-      title: 'Hạ Phân Thùy VII — Bên Phải Sau (Right Lateral Posterior)',
+      badge: 'Phân Thùy VII',
+      title: 'Phân Thùy VII — Bên Phải Sau (Right Lateral Posterior)',
       subtitle: 'Nằm ở vòm sau trên gan phải sát vùng trần và tĩnh mạch gan phải, ít di động do dây chằng tam giác phải.'
     },
     {
       key: 'seg_8',
-      badge: 'Hạ Phân Thùy VIII',
-      title: 'Hạ Phân Thùy VIII — Giữa Phải Sau (Right Medial Posterior)',
-      subtitle: 'Khối nhu mô lớn ở vòm hoành phải giữa khe chính Cantlie (TM gan giữa) và khe liên phân thùy phải (TM gan phải).'
+      badge: 'Phân Thùy VIII',
+      title: 'Phân Thùy VIII — Giữa Phải Sau (Right Medial Posterior)',
+      subtitle: 'Khối nhu mô lớn ở vòm hoành phải giữa khe cửa chính, nơi có tĩnh mạch gan trung gian, và tĩnh mạch gan phải.'
     }
   ]),
 
@@ -294,7 +294,7 @@ export const HEATMAP_CATALOG = {
       key: 'lesser_omentum',
       badge: 'Cuống Gan & Lỗ Winslow',
       title: 'Mạc Nối Nhỏ (Omentum Minus / Lesser Omentum)',
-      subtitle: 'Nếp phúc mạc căng từ rốn gan đến bờ cong nhỏ dạ dày và tá tràng; bờ tự do bên phải chứa cuống gan và giới hạn trước lỗ Winslow.'
+      subtitle: 'Nếp phúc mạc căng từ cửa gan đến bờ cong nhỏ dạ dày và tá tràng; bờ tự do bên phải chứa cuống gan và giới hạn trước của lỗ mạc nối, còn gọi là lỗ Winslow.'
     },
     {
       key: 'mesocolon',
@@ -333,7 +333,7 @@ export const HEATMAP_CATALOG = {
       key: 'teeth',
       badge: 'Tiêu Hóa Cơ Học',
       title: 'Răng (Dentes)',
-      subtitle: 'Răng cửa cắn, răng nanh xé, răng tiền hàm và răng hàm nghiền; nhai làm tăng diện tích tiếp xúc của thức ăn với enzym.'
+      subtitle: 'Răng cửa cắn, răng nanh xé, răng tiền cối và răng cối nghiền; nhai làm tăng diện tích tiếp xúc của thức ăn với enzym.'
     },
     {
       key: 'salivary',
@@ -382,15 +382,15 @@ export const HEATMAP_CATALOG = {
     },
     {
       key: 'portal_right',
-      badge: 'Hạ Phân Thùy V-VIII',
+      badge: 'Phân Thùy V-VIII',
       title: 'Nhánh Phải Tĩnh Mạch Cửa (Ramus Dexter)',
-      subtitle: 'Chia nhánh trước cho hạ phân thùy V, VIII và nhánh sau cho hạ phân thùy VI, VII.'
+      subtitle: 'Chia nhánh trước cho phân thùy V, VIII và nhánh sau cho phân thùy VI, VII.'
     },
     {
       key: 'portal_left',
-      badge: 'Hạ Phân Thùy I-IV',
+      badge: 'Phân Thùy I-IV',
       title: 'Nhánh Trái Tĩnh Mạch Cửa (Ramus Sinister)',
-      subtitle: 'Phần ngang cho nhánh vào thùy đuôi, phần rốn cho nhánh vào hạ phân thùy II, III và IV.'
+      subtitle: 'Phần ngang cho nhánh vào thùy đuôi, phần rốn cho nhánh vào phân thùy II, III và IV.'
     },
     {
       key: 'superior_mesenteric',
@@ -417,13 +417,13 @@ export const HEATMAP_CATALOG = {
       key: 'coeliac',
       badge: 'Ba Nhánh Tận',
       title: 'Động Mạch Thân Tạng (Truncus Coeliacus)',
-      subtitle: 'Nhánh dài khoảng 1.25cm từ mặt trước động mạch chủ bụng, chia thành động mạch vị trái, động mạch lách và động mạch gan chung.'
+      subtitle: 'Nhánh dài khoảng 1,25cm từ mặt trước động mạch chủ bụng, chia thành động mạch vị trái, động mạch lách và động mạch gan chung.'
     },
     {
       key: 'hepatic',
       badge: 'Cấp Máu Cho Gan',
       title: 'Động Mạch Gan & Các Nhánh (Arteria Hepatica)',
-      subtitle: 'Động mạch gan chung thành động mạch gan riêng sau khi cho nhánh vị tá tràng, rồi chia nhánh phải và trái vào các hạ phân thùy.'
+      subtitle: 'Động mạch gan chung thành động mạch gan riêng sau khi cho động mạch vị tá tràng và động mạch vị phải, rồi chia nhánh phải và trái vào các phân thùy.'
     },
     {
       key: 'left_gastric',
@@ -462,11 +462,11 @@ export const HEATMAP_CATALOG = {
       key: 'right',
       badge: 'Khe Phải',
       title: 'Tĩnh Mạch Gan Phải (Vena Hepatica Dextra)',
-      subtitle: 'Nằm trong khe phải, ngăn phân thùy trước với phân thùy sau của gan phải.'
+      subtitle: 'Nằm trong khe phải, ngăn tiểu phần giữa-phải (phân thùy V, VIII) với tiểu phần bên-phải (phân thùy VI, VII).'
     },
     {
       key: 'middle',
-      badge: 'Khe Chính Cantlie',
+      badge: 'Khe Cửa Chính',
       title: 'Tĩnh Mạch Gan Trung Gian (Vena Hepatica Media)',
       subtitle: 'Còn gọi là tĩnh mạch gan giữa; nằm trong khe cửa chính, mặt phẳng qua hố túi mật và rãnh tĩnh mạch chủ dưới, ngăn gan phải với gan trái.'
     },
@@ -474,7 +474,7 @@ export const HEATMAP_CATALOG = {
       key: 'left',
       badge: 'Khe Trái',
       title: 'Tĩnh Mạch Gan Trái (Vena Hepatica Sinistra)',
-      subtitle: 'Dẫn lưu chủ yếu hạ phân thùy II và III, thường hợp với tĩnh mạch gan giữa trước khi đổ vào tĩnh mạch chủ dưới.'
+      subtitle: 'Dẫn lưu chủ yếu phân thùy II và III, thường hợp với tĩnh mạch gan trung gian trước khi đổ vào tĩnh mạch chủ dưới.'
     },
     {
       key: 'vena_cava',

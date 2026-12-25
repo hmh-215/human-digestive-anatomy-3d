@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import { computeTubeCutField, transferFieldFromNearest, buildCutTopology, buildCutLayerGeometry } from './CutawayGeometry.js?v=20261224_v44';
+import { measureTubes, computeTubeCutField, levelCutAtCorners, buildCutTopology, buildCutLayerGeometry, cutVertexAttribute } from './CutawayGeometry.js?v=20261225_v51';
+import { assignTubeUVs, createWallLooks, colonSections } from './WallLayerLooks.js?v=20261225_v51';
+import { buildEpiploicFat } from './EpiploicFat.js?v=20261225_v51';
+import { roundedSubdivide, fixRimNormals, joinRims, withoutTelescopedEnd, withoutFlippedFolds } from './SourceMeshRepair.js?v=20261225_v51';
+import { tintStriatedMuscle } from './EsophagusMuscleTint.js?v=20261225_v51';
 
 /**
  * StomachLayersBuilder.js (HollowOrganLayersBuilder)
@@ -16,7 +20,10 @@ import { computeTubeCutField, transferFieldFromNearest, buildCutTopology, buildC
  *   Mucosa (innermost, smallest radius) -> Submucosa -> Stratum Circulare -> Stratum Longitudinale -> Serosa (outermost, largest radius)
  */
 // Cơ quan hình ống cuộn/gập: cắt theo trục lòng ống thay vì theo một mặt phẳng chung
-const TUBE_CUT_ORGANS = new Set(['small_intestine', 'large_intestine', 'bile_duct']);
+const TUBE_CUT_ORGANS = new Set(['small_intestine', 'large_intestine', 'bile_duct', 'gallbladder_tree']);
+
+// Tâm chỗ nối đại tràng lên - ngang và ngang - xuống trong file gốc (cm)
+const COLON_CORNERS = [new THREE.Vector3(-7.5, 109.6, 2.9), new THREE.Vector3(8.3, 111.0, 2.6)];
 
 export class StomachLayersBuilder {
   constructor(proceduralTextures) {
@@ -31,7 +38,7 @@ export class StomachLayersBuilder {
     this.bileDuctWallMeshes = [];
     this.esophagusWallMeshes = [];
     this.baseCenterWorld = new THREE.Vector3(0.688, 0.339, 0.206);
-    this.cutSources = new Map(); // organId -> { geometry, insets, thickness, field, layersBySide }
+    this.cutSources = new Map(); // organId -> { geometry, measure, thickness, field, layersBySide }
 
     // Meshes in DigestiveSystem.glb that have a Blender Solidify inner duplicate shell (second half of vertices)
     this.solidifyMeshNames = new Set([
@@ -126,100 +133,10 @@ export class StomachLayersBuilder {
       cleanGeo.computeVertexNormals();
     }
     cleanGeo.setIndex(newIndices);
+    fixRimNormals(cleanGeo);
     cleanGeo.computeBoundingBox();
     cleanGeo.computeBoundingSphere();
     return cleanGeo;
-  }
-
-  /**
-   * Subdivides low-poly geometries (e.g. Duodenum with 887 vertices) by 1 level
-   * into 3,524 vertices and 7,000 triangles using midpoint edge splitting.
-   * This reduces triangle edge length 2x, providing high polygon density so that
-   * fragment-shader cutaway edges are silky-smooth and zero-jagged!
-   */
-  _subdivideGeometry(srcGeo) {
-    if (!srcGeo || !srcGeo.attributes.position) return srcGeo;
-    const posAttr = srcGeo.attributes.position;
-    if (posAttr.count >= 2500) return srcGeo; // Already high poly (e.g. Stomach, Esophagus)
-
-    const normAttr = srcGeo.attributes.normal;
-    const uvAttr = srcGeo.attributes.uv;
-
-    const indices = srcGeo.index ? Array.from(srcGeo.index.array) : [];
-    if (indices.length === 0) {
-      for (let i = 0; i < posAttr.count; i++) indices.push(i);
-    }
-
-    const newPositions = [];
-    const newNormals = [];
-    const newUVs = [];
-
-    for (let i = 0; i < posAttr.count; i++) {
-      newPositions.push(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
-      if (normAttr) newNormals.push(normAttr.getX(i), normAttr.getY(i), normAttr.getZ(i));
-      if (uvAttr) newUVs.push(uvAttr.getX(i), uvAttr.getY(i));
-    }
-
-    const midpointCache = new Map();
-    const getMidpoint = (i1, i2) => {
-      const key = (i1 < i2) ? `${i1}_${i2}` : `${i2}_${i1}`;
-      if (midpointCache.has(key)) return midpointCache.get(key);
-
-      const idx = newPositions.length / 3;
-      const mx = 0.5 * (posAttr.getX(i1) + posAttr.getX(i2));
-      const my = 0.5 * (posAttr.getY(i1) + posAttr.getY(i2));
-      const mz = 0.5 * (posAttr.getZ(i1) + posAttr.getZ(i2));
-      newPositions.push(mx, my, mz);
-
-      if (normAttr) {
-        let nx = 0.5 * (normAttr.getX(i1) + normAttr.getX(i2));
-        let ny = 0.5 * (normAttr.getY(i1) + normAttr.getY(i2));
-        let nz = 0.5 * (normAttr.getZ(i1) + normAttr.getZ(i2));
-        const len = Math.hypot(nx, ny, nz) || 1.0;
-        newNormals.push(nx / len, ny / len, nz / len);
-      }
-
-      if (uvAttr) {
-        newUVs.push(
-          0.5 * (uvAttr.getX(i1) + uvAttr.getX(i2)),
-          0.5 * (uvAttr.getY(i1) + uvAttr.getY(i2))
-        );
-      }
-
-      midpointCache.set(key, idx);
-      return idx;
-    };
-
-    const newIndices = [];
-    for (let t = 0; t < indices.length; t += 3) {
-      const a = indices[t];
-      const b = indices[t + 1];
-      const c = indices[t + 2];
-
-      const mab = getMidpoint(a, b);
-      const mbc = getMidpoint(b, c);
-      const mca = getMidpoint(c, a);
-
-      newIndices.push(a, mab, mca);
-      newIndices.push(b, mbc, mab);
-      newIndices.push(c, mca, mbc);
-      newIndices.push(mab, mbc, mca);
-    }
-
-    const subGeo = new THREE.BufferGeometry();
-    subGeo.setAttribute('position', new THREE.Float32BufferAttribute(newPositions, 3));
-    if (newNormals.length > 0) {
-      subGeo.setAttribute('normal', new THREE.Float32BufferAttribute(newNormals, 3));
-    } else {
-      subGeo.computeVertexNormals();
-    }
-    if (newUVs.length > 0) {
-      subGeo.setAttribute('uv', new THREE.Float32BufferAttribute(newUVs, 2));
-    }
-    subGeo.setIndex(newIndices);
-    subGeo.computeBoundingBox();
-    subGeo.computeBoundingSphere();
-    return subGeo;
   }
 
   /**
@@ -405,33 +322,25 @@ export class StomachLayersBuilder {
     merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     merged.setIndex(indices);
+    joinRims(merged);
     merged.computeBoundingSphere();
     merged.computeBoundingBox();
     return merged;
   }
 
   /**
-   * Computes clean anatomical UV coordinates on any BufferGeometry based on its bounding box.
+   * uv chiếu phẳng từ phía trước, chỉ còn dùng cho lưỡi, hầu và khẩu cái. Các mô khác xem TissueShader.
    */
-  _assignAnatomicalUVs(geo) {
+  assignPlanarUVs(geo) {
     if (!geo.boundingBox) geo.computeBoundingBox();
-    const bbox = geo.boundingBox;
-    if (!bbox) return;
-
-    const sizeX = Math.max(0.001, bbox.max.x - bbox.min.x);
-    const sizeY = Math.max(0.001, bbox.max.y - bbox.min.y);
-    const sizeZ = Math.max(0.001, bbox.max.z - bbox.min.z);
-    const posAttr = geo.attributes.position;
-    const uvArray = new Float32Array(posAttr.count * 2);
-
-    for (let i = 0; i < posAttr.count; i++) {
-      const nx = (posAttr.getX(i) - bbox.min.x) / sizeX;
-      const ny = (posAttr.getY(i) - bbox.min.y) / sizeY;
-      const nz = (posAttr.getZ(i) - bbox.min.z) / sizeZ;
-      uvArray[i * 2]     = nx * 2.2 + nz * 0.85;
-      uvArray[i * 2 + 1] = ny * 2.6;
+    const { min, max } = geo.boundingBox;
+    const pos = geo.attributes.position;
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uv[i * 2] = (pos.getX(i) - min.x) / Math.max(0.001, max.x - min.x) * 2.2 + (pos.getZ(i) - min.z) / Math.max(0.001, max.z - min.z) * 0.85;
+      uv[i * 2 + 1] = (pos.getY(i) - min.y) / Math.max(0.001, max.y - min.y) * 2.6;
     }
-    geo.setAttribute('uv', new THREE.BufferAttribute(uvArray, 2));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   }
 
   /**
@@ -450,7 +359,6 @@ export class StomachLayersBuilder {
     if (!colonWallMeshes || colonWallMeshes.length === 0) return [];
 
     const baseWallGeo = this._mergeMeshesToGeometry(colonWallMeshes);
-    this._assignAnatomicalUVs(baseWallGeo);
 
     // Hide original separate colon & taenia meshes so only the 5 concentric layers render without Z-fighting
     colonWallMeshes.forEach(m => { m.visible = false; });
@@ -464,43 +372,15 @@ export class StomachLayersBuilder {
     dummyMesh.scale.set(1, 1, 1);
     parentGroup.add(dummyMesh);
 
-    const layers = this.createLayers('large_intestine', dummyMesh, organsData);
+    const layers = this.createLayers('large_intestine', dummyMesh, organsData, taeniaMeshes.map(m => m.geometry));
     parentGroup.remove(dummyMesh);
 
-    // Build dedicated 3D Epiploic Appendages (Bọng Mỡ Mạc Nối) ribbon along the Taenia omentalis line
-    // grouped with the Serosa layer (layers[0]) as per clinical reference
-    const omentalMesh = (taeniaMeshes || []).find(m => m.name === 'Omental_taenia') || (taeniaMeshes || [])[0];
-    if (omentalMesh && layers && layers.length > 0) {
-      const epiploicGeo = omentalMesh.geometry.clone();
-      this._assignAnatomicalUVs(epiploicGeo);
-
-      // Offset vertices outward along their normals by +0.045 cm so the fatty lobules sit proud on the serosa
-      const posAttr = epiploicGeo.attributes.position;
-      const normAttr = epiploicGeo.attributes.normal;
-      const dOffset = 0.045;
-      for (let i = 0; i < posAttr.count; i++) {
-        const nx = normAttr ? normAttr.getX(i) : 0;
-        const ny = normAttr ? normAttr.getY(i) : 0;
-        const nz = normAttr ? normAttr.getZ(i) : 1;
-        posAttr.setXYZ(
-          i,
-          posAttr.getX(i) + nx * dOffset,
-          posAttr.getY(i) + ny * dOffset,
-          posAttr.getZ(i) + nz * dOffset
-        );
-      }
-      epiploicGeo.computeBoundingBox();
-      epiploicGeo.computeBoundingSphere();
-
-      const tex = this.proceduralTextures.getTextures();
-      const epiploicMat = new THREE.MeshStandardMaterial({
-        map: tex.colonEpiploicTexture || tex.serosaTexture,
-        roughness: 0.65,
-        metalness: 0.05,
-        side: THREE.DoubleSide
-      });
-
-      const epiploicMesh = new THREE.Mesh(epiploicGeo, epiploicMat);
+    // Túi thừa mạc nối bám dọc dải sán mạc nối và dải sán tự do, đi cùng lớp thanh mạc
+    const fatRows = taeniaMeshes.filter(m => m.name !== 'Mesocolic_taenia').map(m => m.geometry);
+    if (fatRows.length > 0 && layers.length > 0) {
+      const colonGeo = this.cutSources.get('large_intestine').geometry;
+      const epiploicGeo = buildEpiploicFat(fatRows, colonGeo, colonSections(colonGeo).hasFat);
+      const epiploicMesh = new THREE.Mesh(epiploicGeo, new THREE.MeshStandardMaterial({ color: 0xe9bd55, roughness: 0.5, metalness: 0.02, side: THREE.DoubleSide }));
       epiploicMesh.name = 'colon_epiploic_appendages';
       epiploicMesh.castShadow = true;
       epiploicMesh.receiveShadow = true;
@@ -508,8 +388,8 @@ export class StomachLayersBuilder {
         ...layers[0].userData,
         isEpiploicAppendage: true,
         fullGeometry: epiploicGeo,
-        wallLayerName: 'Bọng Mỡ Mạc Nối (Appendices Epiploicae)',
-        wallLayerDesc: 'Túi mỡ phúc mạc đính dọc theo dải mạc nối của đại tràng',
+        wallLayerName: 'Túi thừa mạc nối (Appendices epiploicae)',
+        wallLayerDesc: 'Các mẩu mỡ nhỏ nằm rải rác trên mặt tự do của đại tràng, không có ở manh tràng, ruột thừa và trực tràng',
         wallLayerColor: '#eab308'
       };
 
@@ -524,32 +404,15 @@ export class StomachLayersBuilder {
 
   /**
    * Builds concentric layer meshes from a base hollow organ mesh.
-   * Signature: createLayers(organId, baseMesh, organsData)
+   * @param {THREE.BufferGeometry[]} [taeniae] Lưới các dải sán, chỉ dùng cho đại tràng
    */
-  createLayers(arg1, arg2, arg3) {
-    let organId = 'stomach';
-    let baseMesh = null;
-    let organsData = null;
-
-    if (typeof arg1 === 'string') {
-      organId = arg1;
-      baseMesh = arg2;
-      organsData = arg3;
-    } else {
-      organId = 'stomach';
-      baseMesh = arg1;
-      organsData = arg2;
-    }
-
+  createLayers(organId, baseMesh, organsData, taeniae = []) {
     if (!baseMesh) return [];
 
     // Strip any Blender Solidify inner shell (e.g. Oesophagus) so all normals point strictly outward
     let origGeo = this._extractOuterSurfaceGeometry(baseMesh);
-    // Subdivide low-poly geometries (e.g. Duodenum with 887 verts -> 3,524 verts)
-    // to provide high polygon density so the cutaway boundary is silky-smooth and zero-jagged
-    if (origGeo && origGeo.attributes.position && origGeo.attributes.position.count < 2500) {
-      origGeo = this._subdivideGeometry(origGeo);
-    }
+    // Lưới gốc ít đỉnh (tá tràng 887, túi mật 363) được chia nhỏ và bo tròn để mặt cắt và viền ngoài không gãy cạnh
+    while (origGeo.attributes.position.count < 2500) origGeo = roundedSubdivide(origGeo);
     origGeo.computeBoundingSphere();
     origGeo.computeBoundingBox();
 
@@ -558,7 +421,6 @@ export class StomachLayersBuilder {
     if (origGeo.boundingBox) {
       origGeo.boundingBox.getCenter(localCenter);
       origGeo.boundingBox.getSize(localSize);
-      this._assignAnatomicalUVs(origGeo);
     }
 
     let organData = (organsData || []).find(o => o.id === organId);
@@ -583,8 +445,8 @@ export class StomachLayersBuilder {
           },
           {
             id: 'bile_submucosa',
-            name: 'Lớp 3: Lớp Đệm Tuyến Dưới Niêm (Tela Submucosa & Glandulae Biliosae)',
-            latinName: 'Tela Submucosa & Glandulae Mucosae Biliosae',
+            name: 'Lớp 3: Lớp Đệm Có Tuyến Nhầy (Lamina Propria & Glandulae Biliosae)',
+            latinName: 'Lamina Propria Mucosae & Glandulae Biliosae',
             layerOrder: 3,
             color: '#e2e8f0'
           },
@@ -623,7 +485,12 @@ export class StomachLayersBuilder {
     }
 
     const tex = this.proceduralTextures.getTextures();
-    const materials = this._getMaterialsForOrgan(organId, tex);
+    const measure = measureTubes(origGeo.attributes.position, origGeo.index);
+    assignTubeUVs(origGeo, measure, organId);
+    const looks = createWallLooks(organId, origGeo, measure, tex, taeniae);
+    if (organId === 'esophagus') {
+      looks.slice(1, 3).forEach(({ material }) => tintStriatedMuscle(material, origGeo.boundingBox)); // cơ dọc, cơ vòng
+    }
 
     const organSysVecs = {
       stomach: new THREE.Vector3(12.0, 7.0, 7.0),
@@ -655,10 +522,12 @@ export class StomachLayersBuilder {
         }
       }
 
-      const mat = materials[idx] || materials[0].clone();
+      const { material, field } = looks[idx];
+      if (field) geo.setAttribute('tissueField', new THREE.BufferAttribute(field, 2));
 
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(geo, material);
       mesh.name = layerDef.id;
+      mesh.renderOrder = -idx; // khi mở mặt cắt lớp trong nằm trước, vẽ trước để GPU bỏ qua phần bị che
       mesh.position.copy(baseMesh.position);
       mesh.rotation.copy(baseMesh.rotation);
       mesh.scale.copy(baseMesh.scale);
@@ -695,6 +564,7 @@ export class StomachLayersBuilder {
     this.organLayersMap.set(organId, layerMeshes);
     this.cutSources.set(organId, {
       geometry: origGeo,
+      measure,
       thickness: maxInset / Math.max(1, count - 1),
       field: null,
       layersBySide: new Map()
@@ -717,300 +587,6 @@ export class StomachLayersBuilder {
     }
 
     return layerMeshes;
-  }
-
-  _getMaterialsForOrgan(organId, tex) {
-    if (organId === 'bile_duct') {
-      return [
-        new THREE.MeshStandardMaterial({
-          map: tex.bileAdventitiaTexture,
-          roughness: 0.35,
-          metalness: 0.04,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.bileMuscleTexture,
-          bumpMap: tex.bileMuscleBump,
-          bumpScale: 0.02,
-          roughness: 0.45,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.bileSubmucosaTexture,
-          bumpMap: tex.bileSubmucosaBump,
-          bumpScale: 0.015,
-          roughness: 0.40,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.bileMucosaTexture,
-          bumpMap: tex.bileMucosaBump,
-          bumpScale: 0.035,
-          roughness: 0.28,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        })
-      ];
-    }
-
-    if (organId === 'gallbladder_tree') {
-      return [
-        new THREE.MeshStandardMaterial({
-          map: tex.gbSerosaTexture,
-          roughness: 0.26,
-          metalness: 0.08,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.gbMuscleTexture,
-          bumpMap: tex.gbMuscleBump,
-          bumpScale: 0.025,
-          roughness: 0.48,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.gbSubmucosaTexture,
-          bumpMap: tex.gbSubmucosaBump,
-          bumpScale: 0.015,
-          roughness: 0.42,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.gbMucosaTexture,
-          bumpMap: tex.gbMucosaBump,
-          bumpScale: 0.045,
-          roughness: 0.34,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        })
-      ];
-    }
-
-    if (organId === 'esophagus') {
-      return [
-        new THREE.MeshStandardMaterial({
-          map: tex.esoAdventitiaTexture,
-          roughness: 0.32,
-          metalness: 0.06,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.esoLongitudinalMuscleTexture,
-          bumpMap: tex.esoLongitudinalMuscleBump,
-          bumpScale: 0.025,
-          roughness: 0.48,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.esoCircularMuscleTexture,
-          bumpMap: tex.esoCircularMuscleBump,
-          bumpScale: 0.025,
-          roughness: 0.50,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.esoSubmucosaTexture,
-          bumpMap: tex.esoSubmucosaBump,
-          bumpScale: 0.015,
-          roughness: 0.42,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.esoMucosaTexture,
-          bumpMap: tex.esoMucosaBump,
-          bumpScale: 0.042,
-          roughness: 0.32,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        })
-      ];
-    }
-
-    if (organId === 'duodenum') {
-      return [
-        new THREE.MeshStandardMaterial({
-          map: tex.duodenumSerosaTexture,
-          roughness: 0.24,
-          metalness: 0.08,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.duodenumLongitudinalMuscleTexture,
-          bumpMap: tex.duodenumLongitudinalMuscleBump,
-          bumpScale: 0.025,
-          roughness: 0.48,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.duodenumCircularMuscleTexture,
-          bumpMap: tex.duodenumCircularMuscleBump,
-          bumpScale: 0.025,
-          roughness: 0.50,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.duodenumSubmucosaTexture,
-          bumpMap: tex.duodenumSubmucosaBump,
-          bumpScale: 0.015,
-          roughness: 0.44,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.duodenumMucosaTexture,
-          bumpMap: tex.duodenumMucosaBump,
-          bumpScale: 0.045,
-          roughness: 0.36,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        })
-      ];
-    }
-
-    if (organId === 'small_intestine') {
-      return [
-        new THREE.MeshStandardMaterial({
-          map: tex.siSerosaTexture,
-          roughness: 0.22,
-          metalness: 0.06,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.siLongitudinalMuscleTexture,
-          bumpMap: tex.siLongitudinalMuscleBump,
-          bumpScale: 0.022,
-          roughness: 0.48,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.siCircularMuscleTexture,
-          bumpMap: tex.siCircularMuscleBump,
-          bumpScale: 0.022,
-          roughness: 0.50,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.siSubmucosaTexture,
-          bumpMap: tex.siSubmucosaBump,
-          bumpScale: 0.012,
-          roughness: 0.42,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.siMucosaTexture,
-          bumpMap: tex.siMucosaBump,
-          bumpScale: 0.040,
-          roughness: 0.38,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        })
-      ];
-    }
-
-    if (organId === 'large_intestine') {
-      return [
-        new THREE.MeshStandardMaterial({
-          map: tex.colonSerosaTexture,
-          roughness: 0.28,
-          metalness: 0.08,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.colonLongitudinalMuscleTexture,
-          bumpMap: tex.colonLongitudinalMuscleBump,
-          bumpScale: 0.035,
-          roughness: 0.48,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.colonCircularMuscleTexture,
-          bumpMap: tex.colonCircularMuscleBump,
-          bumpScale: 0.030,
-          roughness: 0.52,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.colonSubmucosaTexture,
-          bumpMap: tex.colonSubmucosaBump,
-          bumpScale: 0.015,
-          roughness: 0.44,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        }),
-        new THREE.MeshStandardMaterial({
-          map: tex.colonMucosaTexture,
-          bumpMap: tex.colonMucosaBump,
-          bumpScale: 0.045,
-          roughness: 0.35,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        })
-      ];
-    }
-
-    // Default: Stomach (6 materials)
-    return [
-      new THREE.MeshStandardMaterial({
-        map: tex.serosaTexture,
-        roughness: 0.24,
-        metalness: 0.08,
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshStandardMaterial({
-        map: tex.longitudinalMuscleTexture,
-        bumpMap: tex.longitudinalMuscleBump,
-        bumpScale: 0.025,
-        roughness: 0.48,
-        metalness: 0.05,
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshStandardMaterial({
-        map: tex.circularMuscleTexture,
-        bumpMap: tex.circularMuscleBump,
-        bumpScale: 0.025,
-        roughness: 0.50,
-        metalness: 0.05,
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshStandardMaterial({
-        map: tex.obliqueMuscleTexture,
-        bumpMap: tex.obliqueMuscleBump,
-        bumpScale: 0.025,
-        roughness: 0.52,
-        metalness: 0.05,
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshStandardMaterial({
-        map: tex.submucosaTexture,
-        bumpMap: tex.submucosaBump,
-        bumpScale: 0.012,
-        roughness: 0.42,
-        metalness: 0.05,
-        side: THREE.DoubleSide
-      }),
-      new THREE.MeshStandardMaterial({
-        map: tex.mucosaTexture,
-        bumpMap: tex.mucosaBump,
-        bumpScale: 0.045,
-        roughness: 0.34,
-        metalness: 0.05,
-        side: THREE.DoubleSide
-      })
-    ];
   }
 
   /**
@@ -1047,7 +623,8 @@ export class StomachLayersBuilder {
       const geo = source.geometry;
       const pos = geo.attributes.position;
       if (TUBE_CUT_ORGANS.has(organId)) {
-        source.field = computeTubeCutField(pos, geo.index, organId === 'large_intestine' ? this._computeSubMeshCutMidZ(pos, 0.7) : null);
+        source.field = computeTubeCutField(source.measure, pos, organId === 'large_intestine' ? this._computeSubMeshCutMidZ(pos, 0.7) : null);
+        if (organId === 'large_intestine') levelCutAtCorners(source.field, pos, geo.index, COLON_CORNERS);
       } else {
         // Thực quản cắt đứng dọc (nửa trái/phải), các tạng còn lại cắt đứng ngang (nửa trước/sau)
         const isSagittal = organId === 'esophagus';
@@ -1067,9 +644,17 @@ export class StomachLayersBuilder {
     if (!source || !meshes) return null;
     const side = this.getOrganCutSide(organId);
     if (!source.layersBySide.has(side)) {
-      const topology = buildCutTopology(source.geometry.index, this._getCutField(organId), side);
+      let { index } = source.geometry;
+      if (organId === 'large_intestine') index = withoutTelescopedEnd(source.geometry, colonSections(source.geometry).isRectum);
+      if (organId === 'small_intestine') index = withoutFlippedFolds(source.geometry, source.measure);
+      const topology = buildCutTopology(index, this._getCutField(organId), side);
       const normals = source.geometry.attributes.normal;
-      source.layersBySide.set(side, meshes.map(m => buildCutLayerGeometry(m.userData.fullGeometry, topology, source.thickness, normals)));
+      source.layersBySide.set(side, meshes.map(({ userData: { fullGeometry } }) => {
+        const geometry = buildCutLayerGeometry(fullGeometry, topology, source.thickness, normals);
+        const { tissueField } = fullGeometry.attributes;
+        if (tissueField) geometry.setAttribute('tissueField', cutVertexAttribute(geometry, tissueField));
+        return geometry;
+      }));
     }
     return source.layersBySide.get(side);
   }
@@ -1091,18 +676,15 @@ export class StomachLayersBuilder {
   }
 
   /**
-   * Dải bọng mỡ bám trên thanh mạc đại tràng: lấy giá trị cắt của đỉnh thanh mạc gần nhất.
+   * Mỗi túi thừa mạc nối ở lại hoặc bị bỏ nguyên cả mẩu, theo chỗ nó bám trên thanh mạc.
    */
   _getEpiploicCutGeometry() {
     const side = this.getOrganCutSide('large_intestine');
     const cache = this.epiploicMesh.userData.cutBySide || (this.epiploicMesh.userData.cutBySide = new Map());
     if (!cache.has(side)) {
       const full = this.epiploicMesh.userData.fullGeometry;
-      const field = transferFieldFromNearest(
-        this.cutSources.get('large_intestine').geometry.attributes.position,
-        this._getCutField('large_intestine'),
-        full.attributes.position
-      );
+      const wall = this._getCutField('large_intestine');
+      const field = Float32Array.from(full.userData.anchors, v => wall[v]);
       cache.set(side, buildCutLayerGeometry(full, buildCutTopology(full.index, field, side), 0, full.attributes.normal));
     }
     return cache.get(side);

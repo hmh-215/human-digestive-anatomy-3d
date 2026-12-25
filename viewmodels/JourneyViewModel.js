@@ -1,5 +1,5 @@
 import { Observable } from './Observable.js';
-import { JOURNEY_STAGES, JOURNEY_STEPS } from '../data/foodJourney.js?v=20261224_v44';
+import { JOURNEY_STAGES, JOURNEY_STEPS } from '../data/foodJourney.js?v=20261225_v51';
 
 /**
  * JourneyViewModel

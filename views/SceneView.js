@@ -1,14 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ProceduralTextures } from './modules/ProceduralTextures.js?v=20261224_v44';
-import { StomachLayersBuilder } from './modules/StomachLayersBuilder.js?v=20261224_v44';
-import { ExplosionManager } from './modules/ExplosionManager.js?v=20261224_v44';
-import { HoverCalloutView } from './modules/HoverCalloutView.js?v=20261224_v44';
-import { LiverLigamentsBuilder } from './modules/LiverLigamentsBuilder.js?v=20261224_v44';
-import { OrganRegions } from './modules/OrganRegions.js?v=20261224_v44';
-import { FoodJourneyView } from './modules/FoodJourneyView.js?v=20261224_v44';
-import { JourneyCallout } from './modules/JourneyCallout.js?v=20261224_v44';
+import { ProceduralTextures } from './modules/ProceduralTextures.js?v=20261225_v51';
+import { belongsToRecord, isOralRecord } from './modules/OrganMembership.js?v=20261225_v51';
+import { applySolidLook } from './modules/WallLayerLooks.js?v=20261225_v51';
+import { repairSourceMeshes, splitGingiva } from './modules/SourceMeshRepair.js?v=20261225_v51';
+import { StomachLayersBuilder } from './modules/StomachLayersBuilder.js?v=20261225_v51';
+import { ExplosionManager } from './modules/ExplosionManager.js?v=20261225_v51';
+import { ExplodeLabels } from './modules/ExplodeLabels.js?v=20261225_v51';
+import { DissectionCamera } from './modules/DissectionCamera.js?v=20261225_v51';
+import { HoverCalloutView } from './modules/HoverCalloutView.js?v=20261225_v51';
+import { LiverLigamentsBuilder } from './modules/LiverLigamentsBuilder.js?v=20261225_v51';
+import { OrganRegions } from './modules/OrganRegions.js?v=20261225_v51';
+import { FoodJourneyView } from './modules/FoodJourneyView.js?v=20261225_v51';
+import { JourneyCallout } from './modules/JourneyCallout.js?v=20261225_v51';
 
 /**
  * SceneView.js
@@ -25,6 +30,7 @@ export class SceneView {
     this.container = container;
     this.sceneVM = sceneVM;
     this.dissectionVM = dissectionVM;
+    this._explodeShown = dissectionVM.state.explodeFactor || 0;
     this.landmarksVM = landmarksVM;
     this.appVM = appVM;
 
@@ -54,8 +60,9 @@ export class SceneView {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
     this.controls.target.set(0, -0.5, 0);
-    this.controls.maxDistance = 40;
-    this.controls.minDistance = 2;
+    this.controls.maxDistance = 60; // bảng xếp toàn hệ thống trên điện thoại cần lùi xa
+    this.controls.minDistance = 0.5;
+    this.dissectionCamera = new DissectionCamera(this.camera, this.controls);
 
     this.raycaster = new THREE.Raycaster();
     this.mouse = new THREE.Vector2();
@@ -79,6 +86,7 @@ export class SceneView {
     this.liverLigamentsBuilder = new LiverLigamentsBuilder();
     this.liverLigaments = [];
     this.hoverCallout = new HoverCalloutView(this.container);
+    this.explodeLabels = new ExplodeLabels(this.container, (label) => this._pickExplodeLabel(label));
     this.explosionManager = null;
     this.foodJourney = null;
     this.clock = new THREE.Clock();
@@ -188,14 +196,14 @@ export class SceneView {
     if (upperGroup) this.masterRoot.add(upperGroup);
     if (hepaticGroup) this.masterRoot.add(hepaticGroup);
 
-    this.explosionManager = new ExplosionManager(this.scene, this.masterRoot, this.stomachBuilder);
+    this.explosionManager = new ExplosionManager(this.masterRoot, this.stomachBuilder);
 
     const tex = this.proceduralTextures.getTextures();
 
     const materials = {
       liver: new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        map: tex.liverTexture,
+        map: tex.liver,
         roughness: 0.32,
         metalness: 0.10,
         side: THREE.DoubleSide
@@ -204,7 +212,7 @@ export class SceneView {
       stomach: new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide }),
       pancreas: new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        map: tex.pancreasTexture,
+        map: tex.pancreas,
         roughness: 0.58,
         metalness: 0.08,
         side: THREE.DoubleSide
@@ -215,7 +223,7 @@ export class SceneView {
       esophagus: new THREE.MeshStandardMaterial({ color: 0xfbcfe8, roughness: 0.4, metalness: 0.05, side: THREE.DoubleSide }),
       peritoneum_omentum: new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        map: tex.greaterOmentumTexture,
+        map: tex.omentum,
         roughness: 0.60,
         transparent: true,
         opacity: 0.65,
@@ -223,23 +231,23 @@ export class SceneView {
       }),
 
       // Upper GI PBR Materials
-      pharynx: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.pharynxTexture, roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }),
-      tongue: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.tongueTexture, roughness: 0.36, metalness: 0.05, side: THREE.DoubleSide }),
-      palate: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.palateTexture, roughness: 0.40, metalness: 0.04, side: THREE.DoubleSide }),
-      epiglottis: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.palateTexture, roughness: 0.42, metalness: 0.04, side: THREE.DoubleSide }),
-      salivary_gland: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.salivaryGlandTexture, roughness: 0.48, metalness: 0.06, side: THREE.DoubleSide }),
-      salivary_glands: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.salivaryGlandTexture, roughness: 0.48, metalness: 0.06, side: THREE.DoubleSide }),
-      gingiva: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.gingivaTexture, roughness: 0.32, metalness: 0.04, side: THREE.DoubleSide }),
-      teeth: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.teethTexture, roughness: 0.16, metalness: 0.04, side: THREE.DoubleSide }),
-      teeth_and_jaw: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.teethTexture, roughness: 0.20, metalness: 0.04, side: THREE.DoubleSide }),
-      mandible: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.boneTexture, roughness: 0.52, metalness: 0.05, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
-      maxilla: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.boneTexture, roughness: 0.52, metalness: 0.05, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
-      hyoid_bone: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.boneTexture, roughness: 0.50, metalness: 0.05, side: THREE.DoubleSide }),
-      tongue_cap: new THREE.MeshStandardMaterial({ color: 0xe0536c, map: tex.tongueTexture, roughness: 0.38, metalness: 0.04, side: THREE.DoubleSide }),
-      mandible_cap: new THREE.MeshStandardMaterial({ color: 0xf5eedf, map: tex.boneTexture, roughness: 0.48, metalness: 0.05, side: THREE.DoubleSide }),
-      palate_cap: new THREE.MeshStandardMaterial({ color: 0xe87a90, map: tex.palateTexture, roughness: 0.40, metalness: 0.04, side: THREE.DoubleSide }),
-      epiglottis_cap: new THREE.MeshStandardMaterial({ color: 0xe5989b, map: tex.palateTexture, roughness: 0.42, metalness: 0.04, side: THREE.DoubleSide }),
-      hyoid_cap: new THREE.MeshStandardMaterial({ color: 0xf5eedf, map: tex.boneTexture, roughness: 0.48, metalness: 0.05, side: THREE.DoubleSide }),
+      pharynx: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.pharynx, roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }),
+      tongue: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.tongue, roughness: 0.36, metalness: 0.05, side: THREE.DoubleSide }),
+      palate: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.palate, roughness: 0.40, metalness: 0.04, side: THREE.DoubleSide }),
+      epiglottis: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.palate, roughness: 0.42, metalness: 0.04, side: THREE.DoubleSide }),
+      salivary_gland: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.salivaryGland, roughness: 0.48, metalness: 0.06, side: THREE.DoubleSide }),
+      salivary_glands: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.salivaryGland, roughness: 0.48, metalness: 0.06, side: THREE.DoubleSide }),
+      gingiva: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.gingiva, roughness: 0.32, metalness: 0.04, side: THREE.DoubleSide }),
+      teeth: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.teeth, roughness: 0.16, metalness: 0.04, side: THREE.DoubleSide }),
+      teeth_and_jaw: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.teeth, roughness: 0.20, metalness: 0.04, side: THREE.DoubleSide }),
+      mandible: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.bone, roughness: 0.52, metalness: 0.05, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+      maxilla: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.bone, roughness: 0.52, metalness: 0.05, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+      hyoid_bone: new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.bone, roughness: 0.50, metalness: 0.05, side: THREE.DoubleSide }),
+      tongue_cap: new THREE.MeshStandardMaterial({ color: 0xe0536c, map: tex.tongue, roughness: 0.38, metalness: 0.04, side: THREE.DoubleSide }),
+      mandible_cap: new THREE.MeshStandardMaterial({ color: 0xf5eedf, map: tex.bone, roughness: 0.48, metalness: 0.05, side: THREE.DoubleSide }),
+      palate_cap: new THREE.MeshStandardMaterial({ color: 0xe87a90, map: tex.palate, roughness: 0.40, metalness: 0.04, side: THREE.DoubleSide }),
+      epiglottis_cap: new THREE.MeshStandardMaterial({ color: 0xe5989b, map: tex.palate, roughness: 0.42, metalness: 0.04, side: THREE.DoubleSide }),
+      hyoid_cap: new THREE.MeshStandardMaterial({ color: 0xf5eedf, map: tex.bone, roughness: 0.48, metalness: 0.05, side: THREE.DoubleSide }),
 
       // Hepatic & Circulatory PBR Materials
       portal_system: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.18, side: THREE.DoubleSide }),
@@ -318,6 +326,8 @@ export class SceneView {
         });
       }
     });
+
+    repairSourceMeshes(meshesToProcess);
 
     meshesToProcess.forEach((child) => {
       const organId = inferOrganId(child.name, child.userData);
@@ -412,23 +422,9 @@ export class SceneView {
         const indexAttr = geom && geom.index;
 
         if (indexAttr && posAttr) {
-          const upperIndices = [];
-          const lowerIndices = [];
-          const count = indexAttr.count;
+          const { upper: upperIndices, lower: lowerIndices } = splitGingiva(geom);
 
-          for (let i = 0; i < count; i += 3) {
-            const a = indexAttr.getX(i);
-            const b = indexAttr.getX(i + 1);
-            const c = indexAttr.getX(i + 2);
-            const avgY = (posAttr.getY(a) + posAttr.getY(b) + posAttr.getY(c)) / 3.0;
-            if (avgY > 153.5) {
-              upperIndices.push(a, b, c);
-            } else {
-              lowerIndices.push(a, b, c);
-            }
-          }
-
-          const baseGingivaMat = materials.gingiva || new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.gingivaTexture, roughness: 0.32, metalness: 0.04, side: THREE.DoubleSide });
+          const baseGingivaMat = materials.gingiva || new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex.gingiva, roughness: 0.32, metalness: 0.04, side: THREE.DoubleSide });
 
           const upperGeom = geom.clone();
           upperGeom.setIndex(upperIndices);
@@ -483,6 +479,8 @@ export class SceneView {
             };
           });
 
+          [upperGingiva, lowerGingiva].forEach(gMesh => applySolidLook(gMesh.material, tex, gMesh.geometry));
+
           if (child.parent) {
             child.parent.add(upperGingiva);
             child.parent.add(lowerGingiva);
@@ -536,7 +534,8 @@ export class SceneView {
         baseMat = materials.hyoid_cap;
       } else if (organId === 'oral_cavity') {
         let subPart = 'teeth';
-        if (low.includes('mandib')) subPart = 'mandible';
+        if (low.includes('gland')) subPart = 'salivary_glands'; // xét trước: "submandibular" cũng chứa "mandib"
+        else if (low.includes('mandib')) subPart = 'mandible';
         else if (low.includes('maxill')) subPart = 'maxilla';
         else if (low.includes('gingiva')) subPart = 'gingiva';
         else if (low.includes('tongue')) subPart = 'tongue';
@@ -544,7 +543,6 @@ export class SceneView {
         else if (low.includes('palate') || low.includes('uvula')) subPart = 'palate';
         else if (low.includes('epiglottis')) subPart = 'epiglottis';
         else if (low.includes('hyoid')) subPart = 'hyoid';
-        else if (low.includes('gland')) subPart = 'salivary_glands';
         child.userData.oralSubPart = subPart;
         if (['mandible', 'maxilla', 'hyoid', 'teeth'].includes(subPart)) {
           child.userData.isBone = true;
@@ -555,6 +553,8 @@ export class SceneView {
         baseMat = materials[organId] || materials.teeth_and_jaw || materials.stomach;
         if (low.includes('tooth') || low.includes('teeth') || low.includes('incisor') || low.includes('canine') || low.includes('premolar') || low.includes('molar')) {
           baseMat = materials.teeth;
+        } else if (low.includes('gland')) {
+          baseMat = materials.salivary_glands;
         } else if (low.includes('mandib') || low.includes('maxill')) {
           baseMat = materials.mandible;
         } else if (low.includes('gingiva')) {
@@ -563,8 +563,6 @@ export class SceneView {
           baseMat = materials.epiglottis;
         } else if (low.includes('palate') || low.includes('uvula')) {
           baseMat = materials.palate;
-        } else if (low.includes('gland')) {
-          baseMat = materials.salivary_glands;
         } else if (low.includes('tongue')) {
           baseMat = materials.tongue;
         } else if (low.includes('pharynx')) {
@@ -585,7 +583,7 @@ export class SceneView {
 
       // Ensure mesh has UV coordinates for diffuse textures
       if (child.isMesh && child.geometry && !child.geometry.attributes.uv) {
-        this.stomachBuilder._assignAnatomicalUVs(child.geometry);
+        this.stomachBuilder.assignPlanarUVs(child.geometry);
       }
 
       const mat = baseMat.clone();
@@ -604,13 +602,14 @@ export class SceneView {
       // 50% Midsagittal Cutaway Shader for Oral Cavity (soft tissues, jawbones, teeth, and glands)
       if (organId === 'oral_cavity') {
         const rawNameLow = child.name.toLowerCase();
-        const isLeftStructure = rawNameLow.endsWith('l') || rawNameLow.includes('maxillal') || rawNameLow.includes('_l');
+        const isLeftStructure = rawNameLow.endsWith('l');
         const isRightStructure = rawNameLow.endsWith('r') || rawNameLow.includes('maxillar') || rawNameLow.includes('_r');
         const isMidline = ['mandib', 'gingiva', 'tongue', 'pharynx', 'palat', 'uvula', 'epiglottis', 'hyoid'].some(k => rawNameLow.includes(k));
 
         if (!child.userData.isOralCap && (isMidline || isLeftStructure)) {
           mat.side = THREE.DoubleSide;
           mat.userData.uCutawayActive = { value: 0.0 };
+          mat.customProgramCacheKey = () => (isLeftStructure ? 'oral-left' : 'oral-midline'); // hai luật cắt khác nhau
           mat.onBeforeCompile = (shader) => {
             shader.uniforms.uCutawayActive = mat.userData.uCutawayActive;
             shader.vertexShader = `
@@ -667,6 +666,7 @@ export class SceneView {
         };
       }
 
+      applySolidLook(mat, tex, child.geometry);
       child.material = mat;
       child.castShadow = true;
       child.receiveShadow = true;
@@ -728,8 +728,8 @@ export class SceneView {
     // Record normalized world center of all hollow organs after masterRoot transform is finalized
     this.stomachBuilder.recordBaseCenterWorld();
 
-    // Assign 3D explosion vectors for both Whole-System Knolling Grid and Isolated Organ explosion
-    this.explosionManager.assignExplosionVectors(this.clickableMeshes, center);
+    this.explosionManager.setMeshes(this.clickableMeshes);
+    this._fitExplosionToContainer();
 
     this.layerMap = {
       oral_cavity: 1, pharynx: 1, tongue: 1, teeth_and_jaw: 1, salivary_glands: 1,
@@ -1007,7 +1007,7 @@ export class SceneView {
     if (organId === 'liver') {
       const segMatch = low.match(/\((i|ii|iii|iv|v|vi|vii|viii)\)/i);
       if (segMatch) {
-        subPartTitle = `Hạ Phân Thùy Gan ${segMatch[1].toUpperCase()} (Couinaud)`;
+        subPartTitle = `Phân Thùy Gan ${segMatch[1].toUpperCase()} (Couinaud)`;
       }
     } else if (organId === 'large_intestine') {
       if (low.includes('appendix')) subPartTitle = 'Ruột Thừa (Vermiform Appendix)';
@@ -1108,7 +1108,7 @@ export class SceneView {
           tag: 'Hệ thống ống tụy ngoại tiết',
           badge: 'Đổ Vào Nhú Tá Bé',
           title: 'Ống Tụy Phụ (Santorini Duct)',
-          subtitle: 'Tách từ ống tụy chính ở đầu tụy, dẫn lưu dịch tụy đổ vào Nhú tá bé (nằm trên Nhú tá lớn 2 cm).',
+          subtitle: 'Dẫn lưu phần trên đầu tụy, đổ vào nhú tá bé ở phía trên nhú tá lớn khoảng 2 cm; khoảng 9% số người không nối với ống tụy chính.',
           color: '#38bdf8'
         };
       } else if (low.includes('duct')) {
@@ -1130,7 +1130,7 @@ export class SceneView {
       const seg = (mesh.userData.couinaudSeg || '').toUpperCase();
       if (low.includes('portal_vein_segment') || seg) {
         const roman = seg.replace('SEGMENT_', '') || (low.match(/segment_([ivx]+)/i) ? low.match(/segment_([ivx]+)/i)[1].toUpperCase() : '');
-        subPartTitle = `Nhánh TM Cửa Hạ Phân Thùy ${roman} (Portal Branch ${roman})`;
+        subPartTitle = `Nhánh TM Cửa Phân Thùy ${roman} (Portal Branch ${roman})`;
       } else if (low.includes('right_portal_trunk')) {
         subPartTitle = 'Thân Phải Tĩnh Mạch Cửa (Right Portal Trunk)';
       } else if (low.includes('left_portal_trunk')) {
@@ -1144,7 +1144,7 @@ export class SceneView {
       } else if (low.includes('middle_colic_vein')) {
         subPartTitle = 'Tĩnh Mạch Đại Tràng Giữa (Middle Colic Vein - Dẫn máu đại tràng ngang)';
       } else if (low.includes('gastro-omental') || low.includes('gastro_omental')) {
-        subPartTitle = 'Tĩnh Mạch Mạc Nối Dạ Dày (Gastro-omental Vein)';
+        subPartTitle = 'Tĩnh Mạch Vị Mạc Nối (Gastro-omental Vein)';
       } else if (low.includes('splenic')) {
         subPartTitle = 'Tĩnh Mạch Lách & Nhánh Tụy Vị (Splenic Vein)';
       } else {
@@ -1154,7 +1154,7 @@ export class SceneView {
       const seg = (mesh.userData.couinaudSeg || '').toUpperCase();
       if (low.includes('segment') || seg) {
         const roman = seg.replace('SEGMENT_', '') || (low.match(/segment_([ivx]+)/i) ? low.match(/segment_([ivx]+)/i)[1].toUpperCase() : '');
-        subPartTitle = `Động Mạch Cấp Máu Hạ Phân Thùy ${roman} (Segmental Hepatic Artery ${roman})`;
+        subPartTitle = `Động Mạch Cấp Máu Phân Thùy ${roman} (Segmental Hepatic Artery ${roman})`;
       } else if (low.includes('right_hepatic_artery_trunk')) {
         subPartTitle = 'Thân Động Mạch Gan Phải (Right Hepatic Artery)';
       } else if (low.includes('left_hepatic_artery_trunk')) {
@@ -1180,17 +1180,17 @@ export class SceneView {
       } else if (low.includes('gastric_artery')) {
         subPartTitle = 'Động Mạch Vị Trái (LGA)';
       } else if (low.includes('superior_mesenteric')) {
-        subPartTitle = 'Động Mạch Mạc Treo Tràng Trên (SMA - Cấp máu toàn bộ ruột non)';
+        subPartTitle = 'Động Mạch Mạc Treo Tràng Trên (SMA - Cấp máu ruột non và đại tràng phải)';
       } else {
         subPartTitle = 'Cây Động Mạch Cấp Máu Gan & Ống Tiêu Hóa';
       }
     } else if (organId === 'hepatic_veins') {
       if (low.includes('right_hepatic_vein')) {
-        subPartTitle = 'Tĩnh Mạch Gan Phải (Right Hepatic Vein - Khe liên phân thùy phải)';
+        subPartTitle = 'Tĩnh Mạch Gan Phải (Right Hepatic Vein)';
       } else if (low.includes('middle_hepatic_vein')) {
-        subPartTitle = 'Tĩnh Mạch Gan Giữa (Middle Hepatic Vein - Khe chính Cantlie)';
+        subPartTitle = 'Tĩnh Mạch Gan Trung Gian (Middle Hepatic Vein)';
       } else if (low.includes('left_hepatic_vein')) {
-        subPartTitle = 'Tĩnh Mạch Gan Trái (Left Hepatic Vein - Khe liên phân thùy trái)';
+        subPartTitle = 'Tĩnh Mạch Gan Trái (Left Hepatic Vein)';
       } else if (low.includes('cava')) {
         subPartTitle = 'Tĩnh Mạch Chủ Dưới (IVC - Đoạn ổ bụng)';
       } else {
@@ -1226,7 +1226,7 @@ export class SceneView {
       const obj = hit.object;
       if (!obj.visible) continue;
       // Ignore ghosted non-selected organs (opacity <= 0.15) when an organ is actively selected
-      if (selectedId && obj.userData.organId !== selectedId && obj.material && obj.material.transparent && obj.material.opacity <= 0.15) {
+      if (selectedId && !belongsToRecord(obj, selectedId) && obj.material && obj.material.transparent && obj.material.opacity <= 0.15) {
         continue;
       }
       if (this._isCutAway(hit)) continue;
@@ -1256,7 +1256,7 @@ export class SceneView {
       const isWall = !!(prev.userData.isWallLayer || prev.userData.isStomachWallLayer);
       if (isWall && prev.userData.wallLayerId === activeLayerId) {
         prev.material.emissive.setHex(0x331111);
-      } else if (!isWall && prev.userData.organId === selectedId) {
+      } else if (!isWall && belongsToRecord(prev, selectedId)) {
         prev.material.emissive.setHex(0x221508);
       } else if (prev.userData.organId === 'gallbladder_tree' && !selectedId) {
         prev.material.emissive.setHex(0x064e3b);
@@ -1288,6 +1288,10 @@ export class SceneView {
       }
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
+      if (this._fitExplosionToContainer() && this.dissectionVM.state.explodeFactor > 0 && !this.foodJourney?.isActive) {
+        this._syncExplosion();
+        this.focusRecord();
+      }
     }
   }
 
@@ -1496,21 +1500,19 @@ export class SceneView {
     this.explosionManager.updateExplosion({
       explodeFactor: this.dissectionVM.state.explodeFactor,
       selectedOrganId: this.sceneVM.state.selectedOrganId,
-      isCutawayOpen: this.dissectionVM.state.isCutawayOpen,
-      clickableMeshes: this.clickableMeshes,
-      stomachWallMeshes: this.stomachWallMeshes,
-      organLayersMap: this.stomachBuilder ? this.stomachBuilder.organLayersMap : null
+      isCutawayOpen: this.dissectionVM.state.isCutawayOpen
     });
+    this._syncExplodeLabels();
 
     // Update Midsagittal 50% Cutaway for Oral Cavity & Coronal Cutaway for Vessels (Isolated organ mode only)
     const isCutaway = this.dissectionVM.state.isCutawayOpen;
     const selectedId = this.sceneVM.state.selectedOrganId;
-    const shouldCutOral = isCutaway && (selectedId === 'oral_cavity');
+    const shouldCutOral = isCutaway && isOralRecord(selectedId);
     const shouldCutStomachVessels = isCutaway && (selectedId === 'stomach');
     this._setOralCut(shouldCutOral);
     this.clickableMeshes.forEach((mesh) => {
       if (mesh.userData.isOralCap) {
-        mesh.visible = shouldCutOral;
+        mesh.visible = shouldCutOral && belongsToRecord(mesh, selectedId);
       }
       if (['portal_system', 'hepatic_artery', 'hepatic_veins'].includes(mesh.userData.organId) && mesh.material && mesh.material.userData && mesh.material.userData.uVesselCutActive) {
         mesh.material.userData.uVesselCutActive.value = shouldCutStomachVessels ? 1.0 : 0.0;
@@ -1528,49 +1530,17 @@ export class SceneView {
       }
       this._updateOrganVisuals(selectedId);
       this._syncExplosion();
-      if (selectedId === 'stomach') {
-        this.focusStomach();
-      } else if (selectedId === 'duodenum') {
-        this.focusDuodenum();
-      } else if (selectedId === 'small_intestine') {
-        this.focusSmallIntestine();
-      } else if (selectedId === 'large_intestine') {
-        this.focusColon();
-      } else if (selectedId === 'gallbladder_tree') {
-        this.focusGallbladder();
-      } else if (selectedId === 'esophagus') {
-        this.focusEsophagus();
-      } else if (selectedId === 'liver') {
-        this.focusLiver();
-      } else if (selectedId === 'oral_cavity') {
-        this.focusOralCavity();
-      } else if (selectedId) {
-        this.focusOrgan(selectedId);
-      }
+      if (selectedId) this.focusRecord();
     });
 
-    this.dissectionVM.subscribe('explodeFactor', (factor) => {
+    this.dissectionVM.subscribe('explodeFactor', (factor = 0) => {
+      const before = this._explodeShown;
+      this._explodeShown = factor;
+      if (!this.explosionManager || this.foodJourney?.isActive) return;
       this._syncExplosion();
-      // In Whole-System Knolling Grid mode, frame the 4 horizontal rows comfortably at 1:1 true scale
-      if (!this.sceneVM.state.selectedOrganId && factor >= 0.85) {
-        this.controls.target.set(0.0, -1.0, 0.0);
-        // The grid is about 33 units wide: step back further when the canvas column is narrow
-        const gridDistance = Math.max(24.0, 33.0 / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect));
-        this.controls.maxDistance = Math.max(40.0, gridDistance);
-        if (this.camera.position.z < gridDistance * 0.95) {
-          this.camera.position.set(0.0, -1.0, gridDistance);
-        }
-      } else if (this.sceneVM.state.selectedOrganId === 'gallbladder_tree') {
-        const t = Math.max(0, Math.min(1, factor || 0));
-        const center = this._getGallbladderCombinedCenter();
-        const dist = 6.2 + t * 6.6;
-        this.controls.target.set(center.x, center.y, center.z);
-        this.camera.position.set(center.x, center.y + 0.15, center.z + dist);
-      } else if (this.sceneVM.state.selectedOrganId === 'oral_cavity') {
-        const t = Math.max(0, Math.min(1, factor || 0));
-        this.controls.target.set(0.0, 3.50, 0.35);
-        this.camera.position.set(0.6 + t * 0.3, 3.65, 3.8 + t * 1.3);
-      }
+      const { frame } = this.explosionManager;
+      const at = (t) => frame.call(this.explosionManager, this.sceneVM.state.selectedOrganId, this.dissectionVM.state.isCutawayOpen, t);
+      this.dissectionCamera.follow(at(before), at(factor), Math.abs(factor - before));
     });
 
     this.dissectionVM.subscribe('visibleLayers', (layers) => {
@@ -1579,6 +1549,7 @@ export class SceneView {
 
     this.dissectionVM.subscribe('activeWallLayerId', (layerId) => {
       this._highlightActiveWallLayer(layerId);
+      this.explodeLabels.highlight(layerId);
     });
 
     this.dissectionVM.subscribe('isIsolateMode', () => {
@@ -1587,6 +1558,9 @@ export class SceneView {
 
     this.dissectionVM.subscribe('isCutawayOpen', () => {
       this._syncExplosion();
+      // Miệng và thực quản cắt bỏ nửa trái nên phải đổi hướng nhìn; tạng khác giữ nguyên góc người dùng đang xoay
+      const selectedId = this.sceneVM.state.selectedOrganId;
+      if (selectedId && (selectedId === 'esophagus' || isOralRecord(selectedId))) this.focusRecord();
     });
 
     this.dissectionVM.subscribe('organDisplayMode', () => {
@@ -1622,11 +1596,9 @@ export class SceneView {
           this.explosionManager.updateExplosion({
             explodeFactor: 0.0,
             selectedOrganId: null,
-            isCutawayOpen: false,
-            clickableMeshes: this.clickableMeshes,
-            stomachWallMeshes: this.stomachWallMeshes,
-            organLayersMap: this.stomachBuilder ? this.stomachBuilder.organLayersMap : null
+            isCutawayOpen: false
           });
+          this._syncExplodeLabels();
         }
         this._updateOrganVisuals(null);
         this._ensureTorsoLoaded();
@@ -1709,9 +1681,7 @@ export class SceneView {
         const layerIdx = mesh.userData.wallLayerIndex || 0;
         const isClosedUnexploded = (explodeFactor < 0.005) && !isCutaway;
 
-        const isGBTreeSelected = (selectedId === 'gallbladder_tree') &&
-          (organId === 'gallbladder_tree' || organId === 'bile_duct' || (mesh.userData.wallLayerId && mesh.userData.wallLayerId.startsWith('bile_')));
-        const isSelectedOrChild = (selectedId === organId) || isGBTreeSelected;
+        const isSelectedOrChild = belongsToRecord(mesh, selectedId);
 
         // When a hollow organ is completely closed (0% explode, no cutaway),
         // or when viewing another organ in non-exploded mode, inner layers (idx > 0)
@@ -1754,7 +1724,7 @@ export class SceneView {
       }
 
       if (mesh.userData.isOralCap) {
-        const shouldCutOral = isCutaway && (selectedId === 'oral_cavity');
+        const shouldCutOral = isCutaway && isOralRecord(selectedId) && belongsToRecord(mesh, selectedId);
         mesh.visible = shouldCutOral;
         if (shouldCutOral) {
           mesh.material.transparent = false;
@@ -1817,7 +1787,7 @@ export class SceneView {
             if (mesh.material.emissive) mesh.material.emissive.setHex(0x000000);
           }
         }
-      } else if (organId === selectedId) {
+      } else if (belongsToRecord(mesh, selectedId)) {
         mesh.visible = true;
         // Opaque solid organ (Liver, etc.) with authentic texture visible
         mesh.material.transparent = false;
@@ -1892,7 +1862,7 @@ export class SceneView {
     const selectedId = this.sceneVM.state.selectedOrganId;
     const isIsolate = this.dissectionVM.state.isIsolateMode;
     const isCutaway = this.dissectionVM.state.isCutawayOpen;
-    const isSelected = (organId) => selectedId === organId || (selectedId === 'gallbladder_tree' && organId === 'bile_duct');
+    const isSelected = (mesh) => belongsToRecord(mesh, selectedId);
 
     // Bỏ texture và bump map khi vào chế độ phân vùng, trả lại nguyên trạng khi về Mô Học.
     // Chỉ chạm vào vật liệu khi chế độ thật sự đổi: hàm này chạy ở mỗi khung hình khi kéo thanh tách lớp
@@ -1939,7 +1909,7 @@ export class SceneView {
         const isPancreaticDuct = organId === 'pancreas' && mesh.name.toLowerCase().includes('duct');
         if (!isPancreaticDuct) setHeatmapMaterial(mesh, true); // ống tụy luôn giữ màu xanh sứ
 
-        if (isSelected(organId)) {
+        if (isSelected(mesh)) {
           mesh.visible = !isOralCap || isCutaway;
           setSurface(mesh, 1);
           if (!isPancreaticDuct) this.organRegions.paint(mesh);
@@ -1958,8 +1928,8 @@ export class SceneView {
       this.clickableMeshes.forEach(mesh => setHeatmapMaterial(mesh, false));
 
       // Toggle concentric layer visibility
-      this.stomachBuilder.organLayersMap.forEach((layers, organId) => {
-        if (selectedId && !isSelected(organId)) {
+      this.stomachBuilder.organLayersMap.forEach((layers) => {
+        if (selectedId && !isSelected(layers[0])) {
           // Another organ is selected: hide inner layers, ghost or hide outer layer
           layers.forEach((lMesh, idx) => {
             lMesh.visible = idx === 0 && !isIsolate;
@@ -1975,7 +1945,7 @@ export class SceneView {
       });
 
       this.clickableMeshes.forEach(mesh => {
-        if (mesh.userData.isOralCap) mesh.visible = isCutaway && selectedId === 'oral_cavity';
+        if (mesh.userData.isOralCap) mesh.visible = isCutaway && isOralRecord(selectedId) && isSelected(mesh);
       });
     }
 
@@ -2006,134 +1976,36 @@ export class SceneView {
     });
   }
 
-  focusStomach() {
-    const center = this.stomachBuilder
-      ? this.stomachBuilder.getBaseCenter('stomach')
-      : new THREE.Vector3(0.688, 0.339, 0.206);
-
-    this._smoothMoveCameraTarget(
-      [center.x - 0.25, center.y + 0.10, center.z],
-      [center.x - 0.25, center.y + 0.30, center.z + 8.6]
-    );
+  /** Đưa camera tới góc chuẩn của hồ sơ đang chọn, vừa khung ở mức tách hiện tại. */
+  focusRecord() {
+    if (!this.explosionManager) return;
+    const { explodeFactor, isCutawayOpen } = this.dissectionVM.state;
+    this.dissectionCamera.flyToFrame(this.explosionManager.frame(this.sceneVM.state.selectedOrganId, isCutawayOpen, explodeFactor));
   }
 
-  focusDuodenum() {
-    const center = this.stomachBuilder
-      ? this.stomachBuilder.getBaseCenter('duodenum')
-      : new THREE.Vector3(-0.3, 0.1, 0.0);
-
-    this._smoothMoveCameraTarget(
-      [center.x - 0.20, center.y + 0.05, center.z],
-      [center.x - 0.20, center.y + 0.20, center.z + 6.4]
-    );
+  /** Khung hình đổi cỡ thì xếp lại các mảnh cho vừa. @returns {boolean} có xếp lại hay không */
+  _fitExplosionToContainer() {
+    const { clientWidth, clientHeight } = this.container;
+    return Boolean(clientWidth && clientHeight && this.explosionManager?.setViewport(clientWidth, clientHeight, this.camera.fov));
   }
 
-  focusSmallIntestine() {
-    const center = this.stomachBuilder
-      ? this.stomachBuilder.getBaseCenter('small_intestine')
-      : new THREE.Vector3(0.0, -0.6, 0.0);
-
-    this._smoothMoveCameraTarget(
-      [center.x - 0.25, center.y + 0.05, center.z],
-      [center.x - 0.25, center.y + 0.25, center.z + 8.4]
-    );
+  _syncExplodeLabels() {
+    const { explodeFactor, isCutawayOpen, activeWallLayerId } = this.dissectionVM.state;
+    const isOn = explodeFactor > 0.01 && this.appVM.state.activeMode === 'dissection';
+    this.explodeLabels.set(isOn ? this.explosionManager.labels(this.sceneVM.state.selectedOrganId, isCutawayOpen, explodeFactor) : []);
+    this.explodeLabels.highlight(activeWallLayerId);
   }
 
-  focusColon() {
-    const center = this.stomachBuilder
-      ? this.stomachBuilder.getBaseCenter('large_intestine')
-      : new THREE.Vector3(0.0, -0.3, 0.0);
-
-    this._smoothMoveCameraTarget(
-      [center.x - 0.20, center.y + 0.05, center.z],
-      [center.x - 0.20, center.y + 0.25, center.z + 11.6]
-    );
-  }
-
-  _getGallbladderCombinedCenter() {
-    const bbox = new THREE.Box3();
-    const meshes = [
-      ...(this.gallbladderWallMeshes || []),
-      ...(this.bileDuctWallMeshes || [])
-    ];
-    if (meshes.length > 0) {
-      meshes.forEach(m => {
-        m.updateWorldMatrix(true, false);
-        bbox.expandByObject(m);
-      });
-      return bbox.getCenter(new THREE.Vector3());
-    }
-    return new THREE.Vector3(-0.4, 0.1, 0.1);
-  }
-
-  focusGallbladder() {
-    const center = this._getGallbladderCombinedCenter();
-    const t = Math.max(0, Math.min(1, this.dissectionVM?.state?.explodeFactor || 0));
-    const dist = 6.2 + t * 6.6;
-    this._smoothMoveCameraTarget(
-      [center.x, center.y, center.z],
-      [center.x, center.y + 0.15, center.z + dist]
-    );
-  }
-
-  focusEsophagus() {
-    const center = this.stomachBuilder
-      ? this.stomachBuilder.getBaseCenter('esophagus')
-      : new THREE.Vector3(0.1, 2.2, -0.2);
-
-    this._smoothMoveCameraTarget(
-      [center.x - 0.15, center.y, center.z],
-      [center.x - 0.15, center.y + 0.15, center.z + 8.2]
-    );
-  }
-
-  focusLiver() {
-    const meshes = this.clickableMeshes.filter(m => m.userData.organId === 'liver');
-    const bbox = new THREE.Box3();
-    meshes.forEach(m => {
-      m.updateWorldMatrix(true, false);
-      bbox.expandByObject(m);
-    });
-    const center = meshes.length > 0 ? bbox.getCenter(new THREE.Vector3()) : new THREE.Vector3(-0.6, 0.8, 0.0);
-
-    this._smoothMoveCameraTarget(
-      [center.x - 0.25, center.y + 0.05, center.z],
-      [center.x - 0.25, center.y + 0.25, center.z + 9.2]
-    );
-  }
-
-  focusOralCavity() {
-    // Focus on oral cavity with optimal antero-lateral angle looking into midsagittal interior
-    this._smoothMoveCameraTarget(
-      [0.0, 3.50, 0.35],
-      [0.6, 3.65, 3.8]
-    );
-  }
-
-  focusOrgan(organId) {
-    const meshes = this.clickableMeshes.filter(m => m.userData.organId === organId);
-    if (meshes.length === 0) return;
-
-    const bbox = new THREE.Box3();
-    meshes.forEach(m => {
-      m.updateWorldMatrix(true, false);
-      bbox.expandByObject(m);
-    });
-    const center = bbox.getCenter(new THREE.Vector3());
-    const size = bbox.getSize(new THREE.Vector3());
-    const dist = Math.max(4.8, Math.min(11.0, Math.max(size.x, size.y, size.z) * 2.2));
-
-    this._smoothMoveCameraTarget(
-      [center.x, center.y, center.z],
-      [center.x, center.y + 0.3, center.z + dist]
-    );
+  _pickExplodeLabel({ layerId, organId }) {
+    if (layerId) this.dissectionVM.setActiveWallLayer(layerId);
+    else if (organId) this.sceneVM.selectOrgan(organId);
   }
 
   animateToggleExplode() {
     if (!this.explosionManager) return;
     const current = this.dissectionVM.state.explodeFactor || 0;
     const target = current > 0.3 ? 0.0 : 1.0;
-    this.explosionManager.animateExplodeTo(this.dissectionVM, target, 650);
+    this.explosionManager.animateExplodeTo(this.dissectionVM, target);
   }
 
   _updateLayerVisibility(visibleLayers) {
@@ -2143,8 +2015,6 @@ export class SceneView {
 
   _smoothMoveCameraTarget(targetCoords, posCoords) {
     const target = new THREE.Vector3(...targetCoords);
-    const startTarget = this.controls.target.clone();
-    const startPos = this.camera.position.clone();
     let endPos = posCoords ? new THREE.Vector3(...posCoords) : null;
     if (endPos && this.camera.aspect < 0.95) {
       // Compensate narrower horizontal FOV in portrait mobile views so organs fit cleanly side-to-side
@@ -2153,19 +2023,7 @@ export class SceneView {
       endPos = target.clone().add(offset);
     }
 
-    let progress = 0;
-    const animateFocus = () => {
-      progress += 0.06;
-      const t = 1 - Math.pow(1 - Math.min(1, progress), 3);
-      this.controls.target.lerpVectors(startTarget, target, t);
-      if (endPos) {
-        this.camera.position.lerpVectors(startPos, endPos, t);
-      }
-      if (progress < 1) {
-        requestAnimationFrame(animateFocus);
-      }
-    };
-    animateFocus();
+    this.dissectionCamera.flyTo(target, endPos);
   }
 
   setOrganCutSide(organId, side) {
@@ -2237,6 +2095,7 @@ export class SceneView {
     }
     this.controls.update();
     if (this.foodJourney?.isActive) this.journeyCallout.update(deltaSeconds);
+    this.explodeLabels.update((world) => this._projectWorldToScreen(world));
 
     if (this._pinnedCallout && this.hoverCallout) {
       const pos = this._projectWorldToScreen(this._pinnedCallout.worldPoint);

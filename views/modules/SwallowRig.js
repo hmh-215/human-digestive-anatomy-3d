@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { JOURNEY_PARTS } from '../../data/foodJourney.js?v=20261224_v44';
+import { JOURNEY_PARTS } from '../../data/foodJourney.js?v=20261225_v51';
 
 /**
  * SwallowRig.js

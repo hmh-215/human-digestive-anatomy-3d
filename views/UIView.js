@@ -1,5 +1,6 @@
-import { getOrganHeatmapRegions } from '../data/heatmapCatalog.js?v=20261224_v44';
-import { JourneyPanelView } from './JourneyPanelView.js?v=20261224_v44';
+import { getOrganHeatmapRegions } from '../data/heatmapCatalog.js?v=20261225_v51';
+import { HOLLOW, SOLID, SYSTEM } from '../data/explodeLayouts.js?v=20261225_v51';
+import { JourneyPanelView } from './JourneyPanelView.js?v=20261225_v51';
 
 /**
  * UIView.js
@@ -12,6 +13,13 @@ import { JourneyPanelView } from './JourneyPanelView.js?v=20261224_v44';
  * - Single Unified Explode Slider (0% - 100%) + One-Click Animated Explode Button
  * - Organ record under the body map (bottom popup on portrait phones) with ĐHYHN clinical & histological cards
  */
+/** Mô học vi thể là phần đọc thêm: để cuối thẻ và đóng sẵn, vì ứng dụng tập trung vào giải phẫu đại thể. */
+const histologyDetails = (text) => (text ? `
+  <details class="histology-details">
+    <summary>Mô học vi thể</summary>
+    <p>${text}</p>
+  </details>` : '');
+
 export class UIView {
   constructor(appVM) {
     this.appVM = appVM;
@@ -394,6 +402,11 @@ export class UIView {
     }
   }
 
+  _setExplodeText({ title, hint }) {
+    this.explodeModeLabel.textContent = title;
+    if (this.dissectionVM.state.organDisplayMode === 'layers') this.explodeHelperText.textContent = hint;
+  }
+
   _bindViewModelEvents() {
     // 1. Update 2-Tab state, Context Header, Explode Labels, and Right Info Drawer on Organ Selection
     this.sceneVM.subscribe('selectedOrganId', (organId) => {
@@ -419,55 +432,7 @@ export class UIView {
         if (organ) {
           this._syncStageTitle();
 
-          if (organId === 'stomach') {
-            this.explodeModeLabel.textContent = 'Tách lớp dạ dày';
-            this.explodeHelperText.textContent = 'Các lớp trong tiến về phía người xem, nằm gọn trong lòng lớp ngoài tương ứng';
-          } else if (organId === 'esophagus') {
-            this.explodeModeLabel.textContent = 'Tách lớp thực quản';
-            this.explodeHelperText.textContent = 'Vỏ xơ Adventitia → Cơ dọc → Cơ vòng → Dưới niêm mạc → Biểu mô lát tầng';
-          } else if (organId === 'duodenum') {
-            this.explodeModeLabel.textContent = 'Tách lớp tá tràng';
-            this.explodeHelperText.textContent = 'Thanh mạc → Cơ dọc → Cơ vòng → Tuyến Brunner dưới niêm → Nếp vòng Kerckring';
-          } else if (organId === 'small_intestine') {
-            this.explodeModeLabel.textContent = 'Tách lớp ruột non';
-            this.explodeHelperText.textContent = 'Thanh mạc → Cơ dọc Auerbach → Cơ vòng → Dưới niêm mạc → Nhung mao Villi';
-          } else if (organId === 'large_intestine') {
-            this.explodeModeLabel.textContent = 'Tách lớp đại tràng';
-            this.explodeHelperText.textContent = 'Từ trong ra ngoài: Niêm mạc → Dưới niêm → Cơ vòng & Cơ dọc → Thanh mạc';
-          } else if (organId === 'gallbladder_tree') {
-            this.explodeModeLabel.textContent = 'Tách lớp túi mật và đường mật';
-            this.explodeHelperText.textContent = 'Thanh mạc & mô xơ quanh cơ → Lớp cơ trơn → Lớp đệm Lamina propria → Niêm mạc tổ ong';
-          } else if (organId === 'liver') {
-            this.explodeModeLabel.textContent = 'Tách 8 hạ phân thùy gan';
-            this.explodeHelperText.textContent = 'Tách rời 8 hạ phân thùy gan (I → VIII) với nhu mô gan sắc nét';
-          } else if (organId === 'portal_system') {
-            this.explodeModeLabel.textContent = 'Hệ tĩnh mạch cửa gan';
-            this.explodeHelperText.textContent = 'TMC hợp bởi TM mạc treo tràng trên & TM tỳ, chia nhánh vào 8 hạ phân thùy gan';
-          } else if (organId === 'hepatic_artery') {
-            this.explodeModeLabel.textContent = 'Động mạch thân tạng và gan';
-            this.explodeHelperText.textContent = 'Thân tạng → ĐM gan chung → ĐM gan riêng chia 2 ngành P/T cấp máu dinh dưỡng gan';
-          } else if (organId === 'hepatic_veins') {
-            this.explodeModeLabel.textContent = 'Các tĩnh mạch gan';
-            this.explodeHelperText.textContent = '3 tĩnh mạch gan (Phải, Giữa, Trái) dẫn lưu máu khử oxy từ các hạ phân thùy gan đổ trực tiếp vào TMC dưới';
-          } else if (organId === 'oral_cavity') {
-            this.explodeModeLabel.textContent = 'Vùng miệng và hầu';
-            this.explodeHelperText.textContent = 'Bấm "Mặt cắt dọc 50%" để xem mặt phẳng cắt dọc chính giữa mặt qua răng, cơ lưỡi và 3 tầng thành hầu';
-          } else if (organId === 'pharynx') {
-            this.explodeModeLabel.textContent = 'Hầu và họng';
-            this.explodeHelperText.textContent = 'Tỵ hầu → Khẩu hầu → Thanh hầu nối tiếp miệng thực quản tại C6';
-          } else if (organId === 'tongue') {
-            this.explodeModeLabel.textContent = 'Lưỡi';
-            this.explodeHelperText.textContent = 'Khối cơ vân linh hoạt đảm nhiệm nhai, đảo thức ăn, nuốt và thụ cảm vị giác';
-          } else if (organId === 'teeth_and_jaw') {
-            this.explodeModeLabel.textContent = 'Cung răng và xương hàm';
-            this.explodeHelperText.textContent = 'Bộ 32 răng vĩnh viễn cắm sâu vào cung huyệt răng của xương hàm trên và xương hàm dưới';
-          } else if (organId === 'salivary_glands') {
-            this.explodeModeLabel.textContent = 'Tuyến nước bọt';
-            this.explodeHelperText.textContent = '3 cặp tuyến đối xứng: Tuyến mang tai, Tuyến dưới hàm, Tuyến dưới lưỡi';
-          } else {
-            this.explodeModeLabel.textContent = 'Tách cấu trúc';
-            this.explodeHelperText.textContent = 'Tách rời các cấu trúc con để rê chuột xem nhãn giải phẫu chi tiết';
-          }
+          this._setExplodeText(HOLLOW[organId] || SOLID[organId]);
 
           if (!document.body.classList.contains('layout-portrait')) {
             this._showOrganDrawer(organ);
@@ -476,8 +441,7 @@ export class UIView {
       } else {
         this._setDockTabUI('system');
         this._syncStageTitle();
-        this.explodeModeLabel.textContent = 'Xếp hàng toàn hệ thống';
-        this.explodeHelperText.textContent = 'Kéo thanh trượt hoặc bấm nút để xếp toàn bộ cơ quan và lớp mô học theo 4 hàng ngang';
+        this._setExplodeText(SYSTEM);
         this._hideOrganDrawer();
       }
     });
@@ -538,7 +502,10 @@ export class UIView {
       }
 
       if (this.explodeHelperText) {
-        if (!isLayers) {
+        if (isLayers) {
+          const organId = this.sceneVM.state.selectedOrganId;
+          this._setExplodeText(HOLLOW[organId] || SOLID[organId] || SYSTEM);
+        } else {
           this.explodeHelperText.textContent = 'Chế độ Phân Vùng: Chạm hoặc rê chuột lên cơ quan để ghim điểm mô tả phân vùng chức năng';
         }
       }
@@ -686,9 +653,9 @@ export class UIView {
             <span class="wall-layer-thickness-badge">${posBadge} • ${layer.thickness}</span>
           </div>
           <div class="wall-sub-block"><strong>Đại thể:</strong> ${layer.description}</div>
-          <div class="wall-sub-block"><strong>Mô học vi thể:</strong> ${layer.histology}</div>
           <div class="wall-sub-block"><strong>Sinh lý:</strong> ${layer.physiology}</div>
           <div class="wall-clinical-sub"><strong>Lâm sàng:</strong> ${layer.clinicalNotes}</div>
+          ${histologyDetails(layer.histology)}
         </div>
       `;
       this.drawerEl.classList.add('open');
@@ -709,6 +676,7 @@ export class UIView {
         </div>
         <div class="heatmap-region-desc">${organ.structure || payload.subtitle || ''}</div>
         ${organ.clinicalNotes ? `<div class="wall-clinical-sub"><strong>Lâm sàng:</strong> ${organ.clinicalNotes}</div>` : ''}
+        ${histologyDetails(organ.histology)}
       </div>
     `;
     this.drawerEl.classList.add('open');
@@ -846,14 +814,12 @@ export class UIView {
                   <strong>Đại thể:</strong> ${l.description}
                 </div>
                 <div class="wall-sub-block">
-                  <strong>Mô học vi thể:</strong> ${l.histology}
-                </div>
-                <div class="wall-sub-block">
                   <strong>Sinh lý:</strong> ${l.physiology}
                 </div>
                 <div class="wall-clinical-sub">
                   <strong>Lâm sàng:</strong> ${l.clinicalNotes}
                 </div>
+                ${histologyDetails(l.histology)}
               </div>
             `;
             }).join('')}
@@ -888,6 +854,7 @@ export class UIView {
           <h4>Ý nghĩa ngoại khoa và lâm sàng</h4>
           <p>${organ.clinicalNotes}</p>
         </div>
+        ${histologyDetails(organ.histology)}
       </div>
     `;
 
@@ -908,7 +875,9 @@ export class UIView {
     };
 
     this.drawerContentEl.querySelectorAll('.wall-layer-card').forEach(card => {
-      card.addEventListener('click', () => selectLayerHandler(card.dataset.layerId));
+      card.addEventListener('click', ({ target }) => {
+        if (!target.closest('.histology-details')) selectLayerHandler(card.dataset.layerId);
+      });
     });
     this.drawerContentEl.querySelectorAll('.mobile-layer-pill[data-layer-id]').forEach(pill => {
       pill.addEventListener('click', () => selectLayerHandler(pill.dataset.layerId));

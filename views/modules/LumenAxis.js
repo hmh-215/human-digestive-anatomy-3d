@@ -1,4 +1,4 @@
-import { buildAdjacency, geodesicFrom, gaussianSmooth } from './CutawayGeometry.js?v=20261224_v44';
+import { buildAdjacency, geodesicFrom, gaussianSmooth } from './CutawayGeometry.js?v=20261225_v51';
 
 /**
  * LumenAxis.js

@@ -1,697 +1,383 @@
 import * as THREE from 'three';
+import { arrange, shelve } from './ExplodeLayout.js?v=20261225_v51';
+import { HOLLOW, SOLID, SYSTEM, layerName } from '../../data/explodeLayouts.js?v=20261225_v51';
+import { isOralRecord } from './OrganMembership.js?v=20261225_v51';
 
 /**
  * ExplosionManager.js
- * Module 3: Context-Aware 3D Explosion Controller & Smooth Animation Engine.
+ * Thanh bóc tách. Lớp thành tạng rỗng tách dọc theo một trục, đều nhau, nên lúc nào cũng thấy lớp nào trong lớp nào
+ * ngoài. Các mảnh khác (phân thùy, xương hàm, hệ mạch...) và bảng toàn hệ thống đi từ chỗ giải phẫu ra một
+ * mặt phẳng vuông góc với hướng nhìn, đúng tỉ lệ thật, không mảnh nào che mảnh nào.
  *
- * Supports two dedicated modes driven by `explodeFactor` (0..1):
- *   1. Tab 1 — Whole-System 2D Knolling Catalog Grid (when `!selectedOrganId`):
- *      Arranges all digestive organs, Couinaud liver segments (I-VIII), and all concentric
- *      histological layers into 4 horizontal catalog rows in the Z=0 coronal plane
- *      (Human Atlas Knolling style).
- *   2. Tab 2 — Isolated Organ Layer / Sub-assembly Explosion (when `selectedOrganId` is set):
- *      - Hollow Organs (Stomach, Duodenum, Small Intestine, Colon, Gallbladder, Esophagus):
- *        Telescoping Inner-to-User Depth Cascade (`centeredStep = idx - (N - 1) / 2`) so
- *        outer layers stay at the back as a cradle and inner layers move forward toward
- *        the user (+Z) nested cleanly inside the outer layers without cutting across walls.
- *      - Solid/Segmented Organs (Liver Couinaud I-VIII, Pancreas + Ducts):
- *        Separates anatomical sub-segments radially for inspection.
+ * Mảnh nào có những mesh nào và đứng cạnh mảnh nào: data/explodeLayouts.js. Tính chỗ đứng: ExplodeLayout.js.
+ * Vị trí chỉ phụ thuộc mức tách nên kéo thanh tới lui luôn ra cùng một hình. `frame` cho biết camera cần đứng đâu để
+ * thấy trọn hình ở mức tách bất kỳ.
  */
+const FOV_FILL = 0.95;          // phần khung hình dành cho cả hình khi đã tách hết
+const HOME_FILL = 0.74;         // khi chưa tách: chừa chỗ cho nhãn rê chuột
+const PIECE_WINDOW = 0.8;
+const GATHER_END = 0.5;         // toàn hệ thống: nửa đầu các cơ quan rời nhau còn nguyên khối, nửa sau mới tách từng cơ quan
+const LABEL_FROM = 0.9;         // mảnh gần tới chỗ thì hiện nhãn
+
+const LAYER_LABEL_FROM = 0.3;   // mức tách mà các lớp đã đủ rời để đọc tên
+const CLOUD = 1200;             // số đỉnh đại diện cho hình dạng một tạng khi tính khung nhìn
+
+const smooth = (x) => { const t = THREE.MathUtils.clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+
+/** Góc quay quanh trục đứng (rad, dương = từ bên trái cơ thể) để nhìn thẳng vào mặt tách. */
+const viewAngle = (recordId, isCut) => {
+  // Miệng và thực quản cắt bỏ nửa trái: phải đứng chếch bên trái mới thấy mặt cắt
+  if (isOralRecord(recordId)) return isCut ? 1.0 : 0.25;
+  return recordId === 'esophagus' && isCut ? 1.05 : 0;
+};
+
 export class ExplosionManager {
-  constructor(scene, masterRoot, stomachBuilder) {
-    this.scene = scene;
+  constructor(masterRoot, stomachBuilder) {
     this.masterRoot = masterRoot;
     this.stomachBuilder = stomachBuilder;
+    this.meshes = [];
+    this.view = { width: 860, height: 690, fov: 40 };
+    this._plans = new Map();
+    this._extents = new Map();
     this._animFrameId = null;
-
-    this.guideLineGroup = new THREE.Group();
-    this.guideLineGroup.name = 'Explosion_Guide_Lines';
-    this.scene.add(this.guideLineGroup);
-    this._initStomachGuideLine();
   }
 
-  _initStomachGuideLine() {
-    const geo = new THREE.BufferGeometry();
-    const mat = new THREE.LineDashedMaterial({
-      color: 0xe11d48,
-      dashSize: 0.14,
-      gapSize: 0.09,
-      transparent: true,
-      opacity: 0.85,
-      depthTest: false
+  /** Gọi một lần sau khi dựng xong mọi mesh. */
+  setMeshes(clickableMeshes) {
+    this.meshes = clickableMeshes;
+    clickableMeshes.forEach(({ userData, position, scale }) => {
+      userData.initialPos ??= position.clone();
+      userData.initialScale ??= scale.clone();
     });
-    this.stomachGuideLine = new THREE.Line(geo, mat);
-    this.stomachGuideLine.renderOrder = 999;
-    this.stomachGuideLine.visible = false;
-    this.guideLineGroup.add(this.stomachGuideLine);
+    this._plans.clear();
   }
 
-  /**
-   * Computes both:
-   *   1. Whole-System 4-Row Knolling Grid target positions & scales (`knollingTargetCenter`, `knollingScale`)
-   *   2. Isolated Organ sub-part explosion vectors (`subExplodeVec`)
-   */
-  assignExplosionVectors(clickableMeshes, systemLocalCenter) {
-    const refCenter = systemLocalCenter ? systemLocalCenter.clone() : new THREE.Vector3(0, 0, 0);
+  /** @returns {boolean} khung hình có đổi hay không */
+  setViewport(width, height, fov) {
+    if (this.view.width === width && this.view.height === height && this.view.fov === fov) return false;
+    this.view = { width, height, fov };
+    this._plans.clear();
+    return true;
+  }
 
-    // Ensure every mesh has accurate geometry-space localCenter, localSize, initialPos, initialScale
-    clickableMeshes.forEach((mesh) => {
-      if (!mesh.userData.initialPos) {
-        mesh.userData.initialPos = mesh.position.clone();
-      }
-      if (!mesh.userData.initialScale) {
-        mesh.userData.initialScale = mesh.scale.clone();
-      }
-      if (!mesh.userData.localCenter || !mesh.userData.localSize) {
-        const g = mesh.geometry;
-        if (g) {
-          if (!g.boundingBox) g.computeBoundingBox();
-          const lc = new THREE.Vector3();
-          const ls = new THREE.Vector3(6, 6, 6);
-          if (g.boundingBox) {
-            g.boundingBox.getCenter(lc);
-            g.boundingBox.getSize(ls);
-          }
-          mesh.userData.localCenter = lc;
-          mesh.userData.localSize = ls;
-        } else {
-          mesh.userData.localCenter = new THREE.Vector3();
-          mesh.userData.localSize = new THREE.Vector3(6, 6, 6);
-        }
-      }
+  _isNarrow() {
+    return this.view.width < 500;
+  }
 
-      // Compute sub-part explosion vector for isolated solid/segmented organs (Liver, Pancreas, Biliary)
-      const organId = mesh.userData.organId;
-      const low = (mesh.userData.rawName || mesh.name || '').toLowerCase();
-      const subVec = new THREE.Vector3(0, 0, 0);
+  // ---------------------------------------------------------------- mảnh
 
-      if (organId === 'liver') {
-        if (mesh.userData.isLigament) {
-          const ligName = (mesh.name || mesh.userData.subPartId || '').toLowerCase();
-          if (ligName.includes('falciform')) {
-            // Lifts forward (+Z) away from the anterior groove for unobstructed inspection
-            subVec.set(0.8, 1.2, 7.5);
-          } else if (ligName.includes('round')) {
-            // Lifts forward (+Z) and downward toward anterior abdominal wall/umbilicus
-            subVec.set(1.0, -2.5, 8.5);
-          } else if (ligName.includes('coronary_ligament_superior')) {
-            // Lifts upward (+Y) above the liver dome, freeing Segments VIII & II
-            subVec.set(-1.0, 8.2, 0.5);
-          } else if (ligName.includes('coronary_ligament_inferior')) {
-            // Lifts downward and backward behind the right lobe
-            subVec.set(-6.5, -4.5, -7.0);
-          } else if (ligName.includes('left_triangular')) {
-            // Expands outward to the left away from the left lobe
-            subVec.set(10.5, 4.5, 0.5);
-          } else if (ligName.includes('right_triangular')) {
-            // Expands outward to the right away from the right lobe
-            subVec.set(-11.5, 4.5, -1.0);
-          } else if (ligName.includes('venosum')) {
-            // Lifts backward into posterior plane away from caudate lobe
-            subVec.set(0.0, 3.8, -5.5);
-          } else {
-            subVec.set(0.0, 4.0, 4.0);
-          }
-        } else if (low.includes('(i)')) subVec.set(0.5, 4.5, -2.5);
-        else if (low.includes('(ii)')) subVec.set(6.5, 3.8, -1.0);
-        else if (low.includes('(iii)')) subVec.set(6.8, -3.2, 1.8);
-        else if (low.includes('(iv)')) subVec.set(1.5, -2.8, 2.2);
-        else if (low.includes('(v)')) subVec.set(-3.2, -4.2, 2.0);
-        else if (low.includes('(vi)')) subVec.set(-8.2, -3.8, -1.5);
-        else if (low.includes('(vii)')) subVec.set(-8.0, 4.2, -1.5);
-        else if (low.includes('(viii)')) subVec.set(-3.0, 4.8, 1.5);
-        else subVec.set(-1.5, 1.0, 1.0);
-      } else if (organId === 'gallbladder_tree') {
-        // Non-wall-layer bile duct moves slightly to the back-right when gallbladder layers telescope forward-left
-        subVec.set(6.5, -1.2, -4.5);
-      } else if (organId === 'pancreas') {
-        if (low.includes('accessory')) subVec.set(-4.5, 2.5, 5.5);
-        else if (low.includes('duct')) subVec.set(0.0, 0.0, 6.5);
-        else subVec.set(0.0, 0.0, -2.5);
-      } else if (organId === 'peritoneum_omentum') {
-        if (low.includes('lesser')) subVec.set(4.0, 6.0, 5.0);
-        else if (low.includes('greater')) subVec.set(0.0, -4.0, 8.0);
-        else if (low.includes('mesocolon')) subVec.set(0.0, 2.0, -5.0);
-        else subVec.set(-6.0, -6.0, 4.0);
-      } else if (mesh.userData.couinaudSeg) {
-        // Segmental vascular pedicles (Portal vein branch & Hepatic artery branch)
-        // follow the exact explosion vector of their corresponding Couinaud segment!
-        const cSeg = (mesh.userData.couinaudSeg || '').toLowerCase();
-        if (cSeg.includes('_i') && !cSeg.includes('_ii') && !cSeg.includes('_iii') && !cSeg.includes('_iv')) subVec.set(0.5, 4.5, -2.5);
-        else if (cSeg.includes('_ii') && !cSeg.includes('_iii')) subVec.set(6.5, 3.8, -1.0);
-        else if (cSeg.includes('_iii')) subVec.set(6.8, -3.2, 1.8);
-        else if (cSeg.includes('_iv')) subVec.set(1.5, -2.8, 2.2);
-        else if (cSeg.includes('_v') && !cSeg.includes('_vi') && !cSeg.includes('_vii') && !cSeg.includes('_viii')) subVec.set(-3.2, -4.2, 2.0);
-        else if (cSeg.includes('_vi') && !cSeg.includes('_vii')) subVec.set(-8.2, -3.8, -1.5);
-        else if (cSeg.includes('_vii')) subVec.set(-8.0, 4.2, -1.5);
-        else if (cSeg.includes('_viii')) subVec.set(-3.0, 4.8, 1.5);
-      } else if (organId === 'portal_system') {
-        if (low.includes('superior_mesenteric')) subVec.set(0.0, -3.5, 2.5);
-        else if (low.includes('splenic')) subVec.set(4.0, 1.0, 1.5);
-        else if (low.includes('inferior_mesenteric')) subVec.set(-2.5, -4.0, 2.0);
-        else if (low.includes('right_colic')) subVec.set(-3.5, -2.5, 2.0);
-        else if (low.includes('middle_colic')) subVec.set(-2.0, -1.5, 2.5);
-        else subVec.set(0.0, 2.0, 3.0);
-      } else if (organId === 'hepatic_artery') {
-        if (low.includes('coeliac')) subVec.set(0.0, 1.0, -2.0);
-        else if (low.includes('common')) subVec.set(2.0, 1.5, 0.5);
-        else if (low.includes('proper')) subVec.set(1.5, 3.5, 2.0);
-        else subVec.set(1.0, 2.0, 1.0);
-      } else if (organId === 'hepatic_veins') {
-        if (low.includes('right_hepatic')) subVec.set(-4.0, 2.5, 0.0);
-        else if (low.includes('middle_hepatic')) subVec.set(-1.0, 2.0, 1.5);
-        else if (low.includes('left_hepatic')) subVec.set(2.0, 2.5, 1.0);
-        else subVec.set(0.0, 4.0, -2.0);
-      } else if (organId === 'oral_cavity') {
-        const isRight = low.endsWith('r') || low.includes('_r') || low.includes('right');
+  _named(pattern, organId) {
+    return this.meshes.filter(m => pattern.test(m.name) && (!organId || m.userData.organId === organId));
+  }
 
-        // 1. Salivary Glands: Parsed first so submandibular is never falsely classified under 'mandib'
-        if (low.includes('gland')) {
-          const signX = isRight ? -1.0 : 1.0;
-          if (low.includes('parotid')) {
-            const isAcc = low.includes('accessory');
-            subVec.set(signX * 4.8, isAcc ? 1.0 : 0.4, isAcc ? 0.6 : -0.6);
-          } else if (low.includes('submandibular')) {
-            subVec.set(signX * 3.8, -2.6, 1.2);
-          } else if (low.includes('sublingual')) {
-            subVec.set(signX * 2.2, -1.2, 3.2);
-          } else {
-            subVec.set(signX * 4.0, 0.0, 0.0);
-          }
-        }
-        // 2. Upper Dental Apparatus: Maxilla + Upper Teeth + Upper Gingiva (Elevated superior arch)
-        else if (low.includes('maxill') || low.includes('upper_') || (low.includes('upper') && (low.includes('tooth') || low.includes('teeth') || low.includes('incisor') || low.includes('canine') || low.includes('premolar') || low.includes('molar') || low.includes('gingiva')))) {
-          subVec.set(0.0, 3.6, 0.8);
-        }
-        // 3. Lower Dental Apparatus: Mandible + Lower Teeth + Lower Gingiva (Depressed inferior arch)
-        else if (low.includes('mandib') || low.includes('lower_') || (low.includes('lower') && (low.includes('tooth') || low.includes('teeth') || low.includes('incisor') || low.includes('canine') || low.includes('premolar') || low.includes('molar') || low.includes('gingiva')))) {
-          subVec.set(0.0, -3.6, 0.8);
-        }
-        // 4. Tongue: Clean central forward projection with zero arch collision
-        else if (low.includes('tongue')) {
-          subVec.set(0.0, 0.0, 4.2);
-        }
-        // 5. Pharynx & Soft Palate: Posterior depth column with vertical stratification
-        else if (low.includes('naso')) {
-          subVec.set(0.0, 2.5, -3.2);
-        } else if (low.includes('palate') || low.includes('uvula')) {
-          subVec.set(0.0, 1.2, -2.6);
-        } else if (low.includes('oro')) {
-          subVec.set(0.0, 0.0, -3.6);
-        } else if (low.includes('epiglottis')) {
-          subVec.set(0.0, -1.4, -2.2);
-        } else if (low.includes('hyoid')) {
-          subVec.set(0.0, -2.6, -0.6);
-        } else if (low.includes('laryngo')) {
-          subVec.set(0.0, -3.2, -3.6);
-        } else {
-          subVec.set(0.0, 0.0, 2.0);
-        }
-      } else if (organId === 'pharynx') {
-        if (low.includes('naso')) subVec.set(0.0, 4.0, 0.0);
-        else if (low.includes('oro')) subVec.set(0.0, 1.5, 1.0);
-        else if (low.includes('laryngo')) subVec.set(0.0, -2.0, 1.0);
-        else if (low.includes('palate') || low.includes('uvula')) subVec.set(0.0, 1.0, -2.0);
-        else if (low.includes('epiglottis')) subVec.set(0.0, -1.0, 2.0);
-        else subVec.set(0.0, 1.0, 0.0);
-      } else if (organId === 'teeth_and_jaw') {
-        const isUpper = low.includes('maxill') || (low.includes('upper') && (low.includes('tooth') || low.includes('teeth') || low.includes('incisor') || low.includes('canine') || low.includes('premolar') || low.includes('molar')));
-        if (isUpper) subVec.set(0.0, 2.5, 2.5);
-        else subVec.set(0.0, -2.5, 2.5);
-      } else if (organId === 'salivary_glands') {
-        if (low.includes('parotid')) subVec.set(low.includes('r') ? -4.5 : 4.5, 2.0, -1.0);
-        else if (low.includes('submandibular')) subVec.set(low.includes('r') ? -3.5 : 3.5, -2.0, 1.0);
-        else subVec.set(0.0, -3.0, 3.0);
-      } else if (organId === 'tongue') {
-        subVec.set(0.0, -1.0, 2.5);
-      }
+  /** Các mảnh của một hồ sơ: [{ id, label, meshes, layerId?, organId? }] theo thứ tự rời đi. */
+  _pieces(recordId, isCut) {
+    if (HOLLOW[recordId]) {
+      const layers = this.stomachBuilder.organLayersMap;
+      const companion = recordId === 'gallbladder_tree' ? layers.get('bile_duct') : null; // ống mật đi cùng lớp tương ứng của túi mật
+      return (layers.get(recordId) || []).map((mesh, i) => ({
+        id: mesh.userData.wallLayerId,
+        label: layerName(mesh.userData.wallLayerId),
+        layerId: mesh.userData.wallLayerId,
+        meshes: companion?.[i] ? [mesh, companion[i]] : [mesh]
+      }));
+    }
+    const { byOrgan, context, pieces } = SOLID[recordId] || {};
+    if (byOrgan) {
+      return Object.entries(byOrgan).map(([organId, label]) => ({
+        id: organId, label, organId,
+        meshes: this._named(/./, organId),
+        around: organId === recordId ? this._named(/./, context) : []
+      }));
+    }
+    const organId = isOralRecord(recordId) ? 'oral_cavity' : recordId;
+    return Object.entries(pieces || {})
+      .filter(([id]) => !(isCut && id.endsWith('_left')))
+      .map(([id, [label, pattern, shortLabel]]) => ({
+        id,
+        label: this._isNarrow() && shortLabel ? shortLabel : label,
+        // Cuống mạch của mỗi phân thùy đi theo phân thùy đó
+        meshes: [...this._named(pattern, organId), ...(recordId === 'liver' ? this.meshes.filter(m => m.userData.couinaudSeg === `segment_${id}`) : [])]
+      }));
+  }
 
-      mesh.userData.subExplodeVec = subVec;
-    });
-
-    // =========================================================================
-    // BUILD 4-ROW KNOLLING CATALOG GRID (Human Atlas 2D Row Layout)
-    // =========================================================================
-    // Identify compound anatomical structures that move as a unified exhibit in knolling:
-    // 1. Mandible anchors the entire dental & jaw apparatus: all upper/lower teeth, gingiva, maxillae, tongue
-    const mandibleMesh = clickableMeshes.find(m => (m.userData.rawName || m.name || '') === 'Mandible')
-      || clickableMeshes.find(m => (m.userData.rawName || m.name || '').toLowerCase() === 'mandible');
-    
-    // 2. Pharynx complex anchors pharynx, soft palate, uvula, epiglottis, hyoid bone
-    const pharynxAnchor = clickableMeshes.find(m => (m.userData.rawName || m.name || '') === 'Oropharynx')
-      || clickableMeshes.find(m => (m.userData.rawName || m.name || '').toLowerCase().includes('pharynx'));
-
-    // 3. Salivary glands complex anchors bilateral parotid, submandibular, and sublingual glands
-    const salivaryAnchor = clickableMeshes.find(m => (m.userData.rawName || m.name || '').toLowerCase().includes('parotid_glandl'))
-      || clickableMeshes.find(m => (m.userData.rawName || m.name || '').toLowerCase().includes('parotid'));
-
-    // 4. Portal venous branches follow Hepatic_portal_vein
-    const portalAnchor = clickableMeshes.find(m => {
-      const n = (m.userData.rawName || m.name || '').toLowerCase();
-      return n === 'hepatic_portal_vein' || n === 'portal_vein' || n.includes('hepatic_portal');
-    }) || clickableMeshes.find(m => (m.userData.rawName || m.name || '').toLowerCase().includes('portal'));
-    
-    // 5. Hepatic arterial branches follow Coeliac_trunk
-    const celiacAnchor = clickableMeshes.find(m => {
-      const n = (m.userData.rawName || m.name || '').toLowerCase();
-      return n.includes('coeliac') || n.includes('celiac');
-    });
-    
-    // 6. Hepatic veins follow Inferior_vena_cava
-    const ivcAnchor = clickableMeshes.find(m => (m.userData.rawName || m.name || '').toLowerCase().includes('cava'));
-
-    clickableMeshes.forEach((mesh) => {
-      const organId = mesh.userData.organId;
-      const low = (mesh.userData.rawName || mesh.name || '').toLowerCase();
-
-      // Clear any prior knolling anchor
-      mesh.userData.knollingAnchor = null;
-
-      if (organId === 'oral_cavity' || organId === 'teeth_and_jaw') {
-        const isTeethOrJawOrTongue = low.includes('tooth') || low.includes('teeth') || low.includes('incisor') ||
-          low.includes('canine') || low.includes('premolar') || low.includes('molar') ||
-          low.includes('mandib') || low.includes('maxill') || low.includes('gingiva') || low.includes('tongue');
-        const isPharynxOrPalate = low.includes('pharynx') || low.includes('palate') || low.includes('uvula') || low.includes('epiglottis') || low.includes('hyoid');
-        const isGland = low.includes('gland');
-
-        if (isTeethOrJawOrTongue && mandibleMesh && mesh !== mandibleMesh) {
-          mesh.userData.knollingAnchor = mandibleMesh;
-        } else if (isPharynxOrPalate && pharynxAnchor && mesh !== pharynxAnchor) {
-          mesh.userData.knollingAnchor = pharynxAnchor;
-        } else if (isGland && salivaryAnchor && mesh !== salivaryAnchor) {
-          mesh.userData.knollingAnchor = salivaryAnchor;
-        }
-      } else if (organId === 'tongue') {
-        if (mandibleMesh && mesh !== mandibleMesh) {
-          mesh.userData.knollingAnchor = mandibleMesh;
-        }
-      } else if (organId === 'pharynx') {
-        if (pharynxAnchor && mesh !== pharynxAnchor) {
-          mesh.userData.knollingAnchor = pharynxAnchor;
-        }
-      } else if (organId === 'salivary_glands') {
-        if (salivaryAnchor && mesh !== salivaryAnchor) {
-          mesh.userData.knollingAnchor = salivaryAnchor;
-        }
-      } else if (organId === 'portal_system') {
-        if (portalAnchor && mesh !== portalAnchor) {
-          mesh.userData.knollingAnchor = portalAnchor;
-        }
-      } else if (organId === 'hepatic_artery') {
-        if (celiacAnchor && mesh !== celiacAnchor) {
-          mesh.userData.knollingAnchor = celiacAnchor;
-        }
-      } else if (organId === 'hepatic_veins') {
-        if (ivcAnchor && mesh !== ivcAnchor) {
-          mesh.userData.knollingAnchor = ivcAnchor;
-        }
-      } else if (organId === 'large_intestine') {
-        if (mesh.name === 'colon_epiploic_appendages' || mesh.userData.isEpiploicAppendage) {
-          const colonSerosa = clickableMeshes.find(m => m.name === 'colon_serosa');
-          if (colonSerosa) {
-            mesh.userData.knollingAnchor = colonSerosa;
-          }
-        }
-      } else if (organId === 'gallbladder_tree' || (mesh.userData.wallLayerId && mesh.userData.wallLayerId.startsWith('bile_'))) {
-        const wallIdx = mesh.userData.wallLayerIndex;
-        if (wallIdx !== undefined && mesh.userData.wallLayerId && mesh.userData.wallLayerId.startsWith('bile_')) {
-          const gbMeshes = clickableMeshes.filter(m => m.userData.wallLayerId && m.userData.wallLayerId.startsWith('gb_'));
-          if (gbMeshes[wallIdx]) {
-            mesh.userData.knollingAnchor = gbMeshes[wallIdx];
-          }
-        }
-      } else if (mesh.userData.isLigament) {
-        const anchorTag = (mesh.userData.couinaudAnchor || '').toLowerCase();
-        const cRoman = anchorTag.replace('segment_', '');
-        const anchorMesh = clickableMeshes.find(m => {
-          if (m.userData.organId !== 'liver' || m.userData.isLigament) return false;
-          const mName = (m.userData.rawName || m.name || '').toLowerCase();
-          return mName.includes(`(${cRoman})`) || mName.includes(`_${cRoman}`) || (m.userData.couinaudSeg && m.userData.couinaudSeg.toLowerCase().includes(cRoman));
-        });
-        if (anchorMesh) {
-          mesh.userData.knollingAnchor = anchorMesh;
-        }
-      }
-    });
-
-    const row1 = []; // Upper GI: Oral Cavity / Teeth / Jaws / Pharynx -> Esophagus (5) -> Stomach (6) -> Duodenum (5)
-    const row2 = []; // Hepatobiliary, Pancreas & Hepatic Vascular System: Liver (8) -> Gallbladder (4 + duct) -> Pancreas (3) -> Portal Tree -> Hepatic Artery Tree -> Hepatic Vein Tree
-    const row3 = []; // Small Intestine (5) + Peritoneum/Omentum (4)
-    const row4 = []; // Large Intestine / Whole Colon Frame (5)
-
-    const sortByLayerOrName = (a, b) => {
-      const oa = a.userData.wallLayerOrder || 99;
-      const ob = b.userData.wallLayerOrder || 99;
-      if (oa !== ob) return oa - ob;
-      return (a.name || '').localeCompare(b.name || '');
-    };
-
-    // Filter out anchored dependent meshes so only primary knolling anchors hold a grid slot
-    const byOrganPrimary = (id) => clickableMeshes
-      .filter(m => m.userData.organId === id && !m.userData.knollingAnchor)
-      .sort(sortByLayerOrName);
-
-    row1.push(
-      ...byOrganPrimary('oral_cavity'),
-      ...byOrganPrimary('teeth_and_jaw'),
-      ...byOrganPrimary('salivary_glands'),
-      ...byOrganPrimary('tongue'),
-      ...byOrganPrimary('pharynx'),
-      ...byOrganPrimary('esophagus'),
-      ...byOrganPrimary('stomach'),
-      ...byOrganPrimary('duodenum')
-    );
-
-    row2.push(
-      ...byOrganPrimary('liver'),
-      ...byOrganPrimary('gallbladder_tree'),
-      ...byOrganPrimary('pancreas'),
-      ...byOrganPrimary('portal_system'),
-      ...byOrganPrimary('hepatic_artery'),
-      ...byOrganPrimary('hepatic_veins')
-    );
-
-    row3.push(...byOrganPrimary('small_intestine'), ...byOrganPrimary('peritoneum_omentum'));
-    row4.push(...byOrganPrimary('large_intestine'));
-
-    const rowsConfig = [
-      { items: row1, yOffset: 44.0, xShift: 0.0, gapX: 5.0, minSlotW: 8.5 },
-      { items: row2, yOffset: 12.0, xShift: 0.0, gapX: 5.0, minSlotW: 8.5 },
-      { items: row3, yOffset: -24.0, xShift: 0.0, gapX: 7.0, minSlotW: 18.0 },
-      { items: row4, yOffset: -66.0, xShift: 0.0, gapX: 9.0, minSlotW: 30.0 }
-    ];
-
-    rowsConfig.forEach((rowCfg) => {
-      const items = rowCfg.items;
-      if (!items || items.length === 0) return;
-
-      const slotWidths = items.map((mesh) => {
-        let w = (mesh.userData.localSize ? mesh.userData.localSize.x : 6);
-        const orgId = mesh.userData.organId;
-        if (orgId === 'portal_system' || orgId === 'hepatic_artery' || orgId === 'hepatic_veins') {
-          w = Math.max(w, 12.0);
-        } else if (orgId === 'peritoneum_omentum') {
-          w = Math.max(w, 18.0);
-        } else if (orgId === 'large_intestine') {
-          w = Math.max(w, 28.0);
-        }
-        // Strictly 100% 1:1 Anatomical Scale: preserve authentic organ proportions without shrinking
-        mesh.userData.knollingScale = 1.0;
-        return Math.max(rowCfg.minSlotW, w);
-      });
-
-      const totalWidth = slotWidths.reduce((acc, w) => acc + w, 0) + Math.max(0, items.length - 1) * rowCfg.gapX;
-      let cursorX = -totalWidth / 2.0 + (rowCfg.xShift || 0);
-
-      items.forEach((mesh, idx) => {
-        const w = slotWidths[idx];
-        const centerX = cursorX + w / 2.0;
-        cursorX += w + rowCfg.gapX;
-
-        mesh.userData.knollingTargetCenter = new THREE.Vector3(
-          refCenter.x + centerX,
-          refCenter.y + rowCfg.yOffset,
-          refCenter.z
-        );
-      });
-    });
-
-    // Mark 1:1 true scale for all anchored dependent structures
-    clickableMeshes.forEach((mesh) => {
-      if (mesh.userData.knollingAnchor) {
-        mesh.userData.knollingScale = 1.0;
-      }
-    });
+  _systemRuns() {
+    const pieces = [];
+    const runs = SYSTEM.runs.map(({ id, name, forward = 0, pieces: patterns }) => {
+      let parts;
+      if (patterns) parts = patterns.map((pattern, i) => ({ id: `${id}${i}`, meshes: this._named(pattern, id) }));
+      else if (id === 'liver') {
+        const ligaments = this.meshes.filter(m => m.userData.isLigament);
+        parts = this._pieces(id).filter(p => /^[IV]+$/.test(p.id)).map(p => ({
+          id: p.id,
+          meshes: [...p.meshes.filter(m => m.userData.organId === id), ...ligaments.filter(m => m.userData.couinaudAnchor === `segment_${p.id}`)]
+        }));
+      } else parts = this._pieces(id);
+      parts = parts.filter(({ meshes }) => meshes.length).map(({ id: partId, meshes }) => ({ id: `${id}/${partId}`, label: null, meshes, organId: id }));
+      pieces.push(...parts);
+      return { id, name, forward, ids: parts.map(p => p.id) };
+    }).filter(({ ids }) => ids.length);
+    return { runs, pieces };
   }
 
   /**
-   * Applies the current explosion factor (0..1) based on active mode:
-   * - Tab 1 (`!selectedOrganId`): Interpolates every mesh into the 4-Row Knolling Catalog Grid.
-   * - Tab 2 (`selectedOrganId`): Telescopes inner histological layers toward the user (+Z)
-   *   so inner layers sit neatly inside outer layers without cutting through outer shell walls.
+   * Hộp của mesh theo hệ trục nhìn (phải, lên, về phía người xem), tính từ đúng các đỉnh đang dùng: lợi trên và lợi dưới
+   * dùng chung một bộ đỉnh nên không thể lấy boundingBox của geometry.
    */
-  updateExplosion({
-    explodeFactor,
-    selectedOrganId,
-    isCutawayOpen,
-    clickableMeshes,
-    stomachWallMeshes,
-    organLayersMap
-  }) {
-    const t = Math.max(0, Math.min(1, explodeFactor || 0));
-    const layersMap = organLayersMap || (this.stomachBuilder ? this.stomachBuilder.organLayersMap : null);
-
-    // 1. Handle Whole-System Knolling Grid Mode (Tab 1: `!selectedOrganId`)
-    if (!selectedOrganId) {
-      // Step 1: Position all primary (unanchored) knolling slot holders at true 1:1 scale
-      clickableMeshes.forEach((mesh) => {
-        if (mesh.userData.knollingAnchor) return; // Processed in Step 2
-
-        const initPos = mesh.userData.initialPos || new THREE.Vector3();
-        const initScale = mesh.userData.initialScale || new THREE.Vector3(1, 1, 1);
-        const localCenter = mesh.userData.localCenter || new THREE.Vector3();
-        const targetCenter = mesh.userData.knollingTargetCenter;
-
-        mesh.scale.copy(initScale); // Strictly 100% 1:1 true scale
-
-        if (t > 0.001 && targetCenter) {
-          const startCenterX = initPos.x + localCenter.x * initScale.x;
-          const startCenterY = initPos.y + localCenter.y * initScale.y;
-          const startCenterZ = initPos.z + localCenter.z * initScale.z;
-
-          const curCenterX = startCenterX + (targetCenter.x - startCenterX) * t;
-          const curCenterY = startCenterY + (targetCenter.y - startCenterY) * t;
-          const curCenterZ = startCenterZ + (targetCenter.z - startCenterZ) * t;
-
-          mesh.position.set(
-            curCenterX - localCenter.x * initScale.x,
-            curCenterY - localCenter.y * initScale.y,
-            curCenterZ - localCenter.z * initScale.z
-          );
-        } else {
-          mesh.position.copy(initPos);
-        }
-        mesh.updateWorldMatrix(true, false);
-      });
-
-      // Step 2: Strictly rigid translation for all anchored dependent meshes (teeth, jaw, vessels)
-      clickableMeshes.forEach((mesh) => {
-        const anchor = mesh.userData.knollingAnchor;
-        if (!anchor) return;
-        if (mesh.parent === anchor) return; // Meshes parented directly to anchor inherit transform automatically
-
-        const initPos = mesh.userData.initialPos || new THREE.Vector3();
-        const initScale = mesh.userData.initialScale || new THREE.Vector3(1, 1, 1);
-        mesh.scale.copy(initScale); // Strictly 100% 1:1 true scale
-
-        if (t > 0.001) {
-          const anchorInitPos = anchor.userData.initialPos || anchor.position;
-          const anchorDelta = anchor.position.clone().sub(anchorInitPos);
-          mesh.position.copy(initPos).add(anchorDelta);
-        } else {
-          mesh.position.copy(initPos);
-        }
-        mesh.updateWorldMatrix(true, false);
-      });
-
-      if (this.stomachBuilder) {
-        this.stomachBuilder.updateClipping(null, isCutawayOpen);
+  _extent(mesh, angle) {
+    const geometry = mesh.userData.fullGeometry || mesh.geometry; // lớp thành đang mở mặt cắt vẫn tính theo hình đầy đủ
+    const key = `${geometry.uuid}/${angle}`;
+    if (!this._extents.has(key)) {
+      const { position } = geometry.attributes, { index } = geometry;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      const count = index ? index.count : position.count;
+      for (let i = 0; i < count; i++) {
+        const v = index ? index.getX(i) : i;
+        const x = position.getX(v), z = position.getZ(v);
+        const p = [x * cos - z * sin, position.getY(v), x * sin + z * cos];
+        for (let k = 0; k < 3; k++) { if (p[k] < min[k]) min[k] = p[k]; if (p[k] > max[k]) max[k] = p[k]; }
       }
-      this.stomachGuideLine.visible = false;
-      return;
+      this._extents.set(key, { min, max });
+    }
+    return this._extents.get(key);
+  }
+
+  _box(meshes, angle) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    meshes.forEach(mesh => {
+      const box = this._extent(mesh, angle);
+      for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], box.min[k]); max[k] = Math.max(max[k], box.max[k]); }
+    });
+    return { center: min.map((v, k) => (v + max[k]) / 2), size: min.map((v, k) => max[k] - v) };
+  }
+
+  // ---------------------------------------------------------------- phương án xếp hình
+
+  /** Chỗ đứng cuối cùng của mọi mảnh, tính một lần cho mỗi (hồ sơ, mặt cắt, cỡ khung hình). */
+  _plan(recordId, isCut) {
+    const key = `${recordId}/${viewAngle(recordId, isCut)}`;
+    if (this._plans.has(key)) return this._plans.get(key);
+    if (HOLLOW[recordId]) {
+      this._plans.set(key, this._layerPlan(recordId, isCut));
+      return this._plans.get(key);
     }
 
-    // =========================================================================
-    // 2. Tab 2 — Isolated Organ Mode (`selectedOrganId` is active)
-    // =========================================================================
-    // Reset scales to 100% true anatomical scale and handle non-wall visceral meshes
-    clickableMeshes.forEach((mesh) => {
-      if (mesh.userData.initialScale) {
-        mesh.scale.copy(mesh.userData.initialScale);
-      }
-      if (mesh.userData.isWallLayer || mesh.userData.isStomachWallLayer) return;
+    const angle = viewAngle(recordId, isCut);
+    const { runs, pieces: all } = recordId ? { pieces: this._pieces(recordId, isCut) } : this._systemRuns();
+    const pieces = all.filter(({ meshes }) => meshes.length).map(piece => ({ ...piece, home: this._box([...piece.meshes, ...(piece.around || [])], angle) }));
+    const byId = Object.fromEntries(pieces.map(p => [p.id, { w: p.home.size[0], h: p.home.size[1], label: p.label }]));
+    const view = { w: this.view.width * FOV_FILL, h: this.view.height * FOV_FILL };
+    const tree = SOLID[recordId]?.byOrgan ? { grid: pieces.map(p => p.id) } : (this._isNarrow() && SOLID[recordId]?.narrow) || SOLID[recordId]?.layout;
+    const layout = runs ? shelve(runs, byId, view) : arrange(tree || { grid: [] }, byId, view);
 
-      const initPos = mesh.userData.initialPos;
-      if (!initPos) return;
+    const whole = this._box(pieces.flatMap(p => [...p.meshes, ...(p.around || [])]), angle);
+    const cells = new Map(layout?.cells.map(c => [c.id, c]));
+    // Hệ mạch đang chọn đứng yên trong gan, hai hệ kia tránh sang chỗ trống
+    const anchor = pieces.find(p => p.id === recordId);
+    const origin = anchor
+      ? [anchor.home.center[0] - cells.get(anchor.id).x, anchor.home.center[1] - cells.get(anchor.id).y]
+      : whole.center;
+    const span = PIECE_WINDOW;
+    pieces.forEach((piece, i) => {
+      const cell = cells.get(piece.id);
+      piece.move = [origin[0] + cell.x - piece.home.center[0], origin[1] + cell.y - piece.home.center[1], whole.center[2] - piece.home.center[2]];
+      if (piece === anchor) piece.move[2] = 0;
+      piece.start = pieces.length > 1 ? (i / (pieces.length - 1)) * (1 - span) : 0;
+      piece.span = span;
+    });
+    runs?.forEach(run => this._gather(run, pieces, whole));
+    const plan = { angle, pieces, whole, origin, layout, labels: this._labels(pieces, layout, origin, whole, recordId) };
+    this._plans.set(key, plan);
+    return plan;
+  }
 
-      const isLiverSegmentalVessel = (selectedOrganId === 'liver' && !!mesh.userData.couinaudSeg);
-      const isPortalSegmental = (selectedOrganId === 'portal_system' && !!mesh.userData.couinaudSeg);
+  /**
+   * Bảng toàn hệ thống: cả cơ quan đi nguyên khối tới giữa phần hàng của nó, rồi các mảnh mới tỏa ra hai bên trong phần
+   * hàng đó. `forward` và `step` chỉ nhích về phía người xem khi đang đi, để hai cơ quan hoặc hai lớp không xuyên nhau.
+   */
+  _gather({ id, ids, forward }, pieces, whole) {
+    const members = pieces.filter(p => ids.includes(p.id));
+    const edge = (k, sign, isMoved) => sign * Math.max(...members.map(p => sign * (p.home.center[k] + (isMoved ? p.move[k] : 0)) + p.home.size[k] / 2));
+    const middle = (k, isMoved) => (edge(k, 1, isMoved) + edge(k, -1, isMoved)) / 2;
+    const gather = [middle(0, true) - middle(0, false), middle(1, true) - middle(1, false), whole.center[2] - middle(2, false)];
+    members.forEach((piece, i) => Object.assign(piece, {
+      gather, forward,
+      step: HOLLOW[id] ? (i - (members.length - 1) / 2) * piece.home.size[2] * 0.5 : 0
+    }));
+  }
 
-      if ((mesh.userData.organId === selectedOrganId || isLiverSegmentalVessel || isPortalSegmental) && t > 0) {
-        const vec = mesh.userData.subExplodeVec;
-        if (vec) {
-          mesh.position.copy(initPos).addScaledVector(vec, t * 1.15);
-        } else {
-          mesh.position.copy(initPos);
-        }
-      } else {
-        mesh.position.copy(initPos);
-      }
+  /** Các lớp trải đều trên một trục, lớp giữa đứng yên. */
+  _layerPlan(recordId, isCut) {
+    const { axis, turn } = HOLLOW[recordId];
+    const pieces = this._pieces(recordId, isCut).map((piece, i, { length }) => ({
+      ...piece,
+      step: new THREE.Vector3(...axis).multiplyScalar(i - (length - 1) / 2)
+    }));
+    // Mọi lớp cùng một dáng, nên chỉ cần lấy mẫu lớp ngoài cùng
+    const cloud = pieces[0].meshes.flatMap(({ userData, geometry }) => {
+      const { position } = (userData.fullGeometry || geometry).attributes;
+      const stride = Math.max(1, Math.floor(position.count / CLOUD));
+      return Array.from({ length: Math.floor(position.count / stride) }, (_, i) => new THREE.Vector3().fromBufferAttribute(position, i * stride));
+    });
+    const box = new THREE.Box3().setFromPoints(cloud);
+    const home = viewAngle(recordId, isCut);
+    return { isLayered: true, pieces, cloud, center: box.getCenter(new THREE.Vector3()), bottom: box.min.y, home, turn: home || turn };
+  }
+
+  _layerFrame({ pieces, cloud, center, home, turn }, t) {
+    const angle = THREE.MathUtils.lerp(home, turn, smooth(t));
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const { width, height, fov } = this.view;
+    const tanY = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * THREE.MathUtils.lerp(HOME_FILL, 0.86, smooth(t));
+    const tanX = tanY * width / height;
+    const tanDown = tanY * THREE.MathUtils.lerp(1, 0.82, smooth(t / LAYER_LABEL_FROM)); // chừa chỗ phía dưới cho tên lớp
+    // Khoảng lùi nhỏ nhất để mọi điểm nằm trong nón nhìn, kể cả lớp trong đang tiến sát camera
+    const reach = [-Infinity, -Infinity, -Infinity, -Infinity];
+    pieces.forEach(({ step }) => cloud.forEach(point => {
+      const x = point.x - center.x + step.x * t, y = point.y - center.y + step.y * t, z = point.z - center.z + step.z * t;
+      const right = x * cos - z * sin, near = x * sin + z * cos;
+      reach[0] = Math.max(reach[0], near + right / tanX);
+      reach[1] = Math.max(reach[1], near - right / tanX);
+      reach[2] = Math.max(reach[2], near + y / tanY);
+      reach[3] = Math.max(reach[3], near - y / tanDown);
+    }));
+    const pan = [(reach[0] - reach[1]) / 2 * tanX, (reach[2] - reach[3]) / (1 / tanY + 1 / tanDown)];
+    const distance = Math.max((reach[0] + reach[1]) / 2, (reach[2] * tanY + reach[3] * tanDown) / (tanY + tanDown));
+    const scale = this.masterRoot.scale.x;
+    const target = this._toRoot([pan[0], pan[1], 0], angle).add(center).multiplyScalar(scale).add(this.masterRoot.position);
+    return { target, distance: distance * scale, angle };
+  }
+
+  _labels(pieces, layout, origin, whole, recordId) {
+    if (!layout) return [];
+    if (layout.labels) {
+      return layout.labels.map(({ run, x, y }) => ({ text: run.name, organId: run.id, at: [origin[0] + x, origin[1] + y, whole.center[2]], after: 0.9 }));
+    }
+    return layout.cells.map(({ id, x, y }) => {
+      const piece = pieces.find(p => p.id === id);
+      return {
+        text: piece.label, layerId: piece.layerId, organId: piece.organId === recordId ? undefined : piece.organId,
+        // Mép trước của mảnh gần người xem hơn mặt phẳng giữa nên trông thấp hơn: hạ nhãn theo để không đè lên hình
+        at: [origin[0] + x, origin[1] + y - piece.home.size[1] / 2, whole.center[2] + piece.home.size[2] * 0.35],
+        after: piece.start + piece.span * LABEL_FROM
+      };
+    });
+  }
+
+  _offset({ move, start, span, gather, forward, step }, t) {
+    if (gather) {
+      const go = smooth(t / GATHER_END), spread = smooth((t - GATHER_END) / (1 - GATHER_END));
+      const at = gather.map((v, k) => v * go + (move[k] - v) * spread);
+      at[2] += forward * Math.sin(Math.PI * go) + step * Math.sin(Math.PI * spread);
+      return at;
+    }
+    const p = smooth((t - start) / span);
+    return [move[0] * p, move[1] * p, move[2] * p];
+  }
+
+  _toRoot([right, up, near], angle, target = new THREE.Vector3()) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    return target.set(right * cos + near * sin, up, -right * sin + near * cos);
+  }
+
+  // ---------------------------------------------------------------- dùng từ SceneView
+
+  updateExplosion({ explodeFactor, selectedOrganId, isCutawayOpen }) {
+    const plan = this._plan(selectedOrganId, isCutawayOpen);
+    const moved = new Map();
+    if (explodeFactor > 0) {
+      plan.pieces.forEach(piece => {
+        const offset = plan.isLayered
+          ? piece.step.clone().multiplyScalar(explodeFactor)
+          : this._toRoot(this._offset(piece, explodeFactor), plan.angle);
+        piece.meshes.forEach(mesh => moved.set(mesh, offset));
+      });
+    }
+    this.meshes.forEach(mesh => {
+      const { initialPos, initialScale } = mesh.userData;
+      mesh.scale.copy(initialScale);
+      mesh.position.copy(initialPos);
+      if (moved.has(mesh)) mesh.position.add(moved.get(mesh));
       mesh.updateWorldMatrix(true, false);
     });
+    this.stomachBuilder.updateClipping(selectedOrganId, isCutawayOpen);
+  }
 
-    // 3. Task 6: Telescoping Inner-to-User Layer Explosion for all 6 Hollow Organs
-    const hollowOrgans = [
-      'stomach',
-      'duodenum',
-      'small_intestine',
-      'large_intestine',
-      'gallbladder_tree',
-      'bile_duct',
-      'esophagus'
-    ];
-
-    // Step vectors: when multiplied by `centeredStep = idx - (N - 1) / 2`:
-    //   - idx = 0 (Outermost Serosa/Adventitia, centeredStep < 0) moves to Back-Right (+X, -Y, -Z) as the outer cradle
-    //   - idx = N-1 (Innermost Mucosa, centeredStep > 0) moves to Front-Left (-X, +Y, +Z) closest to the viewer,
-    //     nested cleanly inside the concave cavity of the outer layers without cutting across outer walls!
-    // Step vectors strictly aligned along the outward normal vector (n_cut)
-    // at the center of each cutaway plane, guaranteeing zero lateral shearing and zero layer overlap:
-    //   - Stomach: n_cut = (-0.28, 0.12, 0.95) along anterior curved crest
-    //   - Duodenum: n_cut = (-0.55, 0.08, 0.83) along C-loop outer convexity
-    //   - Small Intestine: n_cut = (0.0, 0.0, 1.0) along anterior apex loops
-    //   - Large Intestine: n_cut = (0.0, 0.0, 1.0) along anterior Taenia coli (zero X/Y shearing)
-    //   - Gallbladder: n_cut = (-0.35, -0.38, 0.85) along fundus/body oblique cut
-    //   - Bile Duct: n_cut = (-0.25, -0.28, 0.90) along tubular midline
-    //   - Esophagus: n_cut = (0.7, 0.0, 0.7) along left-anterior longitudinal midline
-    const organStepVectors = {
-      stomach: new THREE.Vector3(-2.8, 1.2, 9.8),
-      duodenum: new THREE.Vector3(-5.2, 0.8, 8.5),
-      small_intestine: new THREE.Vector3(0.0, 0.0, 10.2),
-      large_intestine: new THREE.Vector3(0.0, 0.0, 12.0),
-      gallbladder_tree: new THREE.Vector3(6.8, 0.0, 0.0),
-      bile_duct: new THREE.Vector3(6.8, 0.0, 0.0),
-      esophagus: new THREE.Vector3(4.5, 0.0, 5.5)
-    };
-
-    const organColors = {
-      stomach: 0xe11d48,
-      duodenum: 0xf97316,
-      small_intestine: 0xf87171,
-      large_intestine: 0x84cc16,
-      gallbladder_tree: 0x10b981,
-      bile_duct: 0x10b981,
-      esophagus: 0xec4899
-    };
-
-    let activeGuidePoints = null;
-    let activeGuideColor = 0xe11d48;
-    const tempBox = new THREE.Box3();
-
-    hollowOrgans.forEach((organId) => {
-      let layerMeshes = null;
-      if (layersMap && layersMap.has(organId)) {
-        layerMeshes = layersMap.get(organId);
-      } else if (organId === 'stomach' && stomachWallMeshes && stomachWallMeshes.length > 0) {
-        layerMeshes = stomachWallMeshes;
+  /**
+   * Chỗ camera cần đứng để thấy trọn hình ở mức tách `t`, theo toạ độ thế giới.
+   * @returns {{ target: THREE.Vector3, distance: number, angle: number }}
+   */
+  frame(recordId, isCut, t) {
+    const plan = this._plan(recordId, isCut);
+    if (plan.isLayered) return this._layerFrame(plan, t);
+    const { pieces, angle, whole, origin, layout } = plan;
+    const min = [Infinity, Infinity], max = [-Infinity, -Infinity];
+    let front = -Infinity;
+    pieces.forEach(piece => {
+      const offset = this._offset(piece, t);
+      for (let k = 0; k < 2; k++) {
+        const at = piece.home.center[k] + offset[k], half = piece.home.size[k] / 2;
+        min[k] = Math.min(min[k], at - half);
+        max[k] = Math.max(max[k], at + half);
       }
-
-      if (!layerMeshes || layerMeshes.length === 0) return;
-
-      const isThisOrganSelected = (selectedOrganId === organId) || (selectedOrganId === 'gallbladder_tree' && organId === 'bile_duct');
-      const N = layerMeshes.length;
-      const stepVec = organStepVectors[organId] || new THREE.Vector3(-6.0, 1.0, 4.5);
-      const guidePoints = [];
-
-      layerMeshes.forEach((mesh, idx) => {
-        const initPos = mesh.userData.initialPos || new THREE.Vector3();
-        const initScale = mesh.userData.initialScale || new THREE.Vector3(1, 1, 1);
-        const pos = initPos.clone();
-
-        if (isThisOrganSelected && t > 0) {
-          // Task 6 Reversed Telescoping Order:
-          // idx = 0 (Serosa, outermost) -> -(N-1)/2 (furthest back, cradles inner layers)
-          // idx = N-1 (Mucosa, innermost) -> +(N-1)/2 (nearest to user +Z, nested inside outer layers)
-          const centeredStep = idx - ((N - 1) / 2.0);
-          const offset = new THREE.Vector3(
-            stepVec.x * centeredStep,
-            stepVec.y * centeredStep,
-            stepVec.z * centeredStep
-          );
-          pos.addScaledVector(offset, t);
-
-          // Strictly preserve 100% authentic 1:1 anatomical scale without artificial compression
-          mesh.scale.copy(initScale);
-        } else {
-          mesh.scale.copy(initScale);
-        }
-
-        mesh.position.copy(pos);
-        mesh.updateWorldMatrix(true, false);
-
-        if (selectedOrganId === organId && t > 0.02 && mesh.visible) {
-          tempBox.setFromObject(mesh);
-          guidePoints.push(tempBox.getCenter(new THREE.Vector3()));
-        }
-      });
-
-      if (selectedOrganId === organId && guidePoints.length >= 2) {
-        activeGuidePoints = guidePoints;
-        activeGuideColor = organColors[organId] || 0xe11d48;
-      }
+      front = Math.max(front, piece.home.center[2] + offset[2] + piece.home.size[2] / 2);
     });
-
-    // Update per-layer local 50% longitudinal cutaway planes
-    if (this.stomachBuilder) {
-      this.stomachBuilder.updateClipping(selectedOrganId, isCutawayOpen);
+    // Nhãn ở rìa rộng hơn mảnh của nó: khi gần tách hết thì tính theo cả bảng xếp, gồm chỗ của nhãn
+    if (layout) {
+      const spread = smooth(t * 2 - 1);
+      [layout.w, layout.h].forEach((size, k) => {
+        min[k] = THREE.MathUtils.lerp(min[k], Math.min(min[k], origin[k] - size / 2), spread);
+        max[k] = THREE.MathUtils.lerp(max[k], Math.max(max[k], origin[k] + size / 2), spread);
+      });
     }
+    const { width, height, fov } = this.view;
+    const fill = THREE.MathUtils.lerp(HOME_FILL, FOV_FILL, smooth(t));
+    const halfTan = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * fill;
+    const scale = this.masterRoot.scale.x;
+    // Nhãn đứng trên mặt phẳng giữa, phần lồi ra trước của mảnh trông to hơn nên lùi thêm một phần
+    const bulge = (front - whole.center[2]) * THREE.MathUtils.lerp(1, 0.75, smooth(t));
+    const distance = Math.max((max[1] - min[1]) / 2 / halfTan, (max[0] - min[0]) / 2 / (halfTan * width / height)) + bulge;
+    const target = this._toRoot([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, whole.center[2]], angle).multiplyScalar(scale).add(this.masterRoot.position);
+    return { target, distance: distance * scale, angle };
+  }
 
-    // Update 3D dashed leader line connecting the exploded layers
-    if (activeGuidePoints && activeGuidePoints.length >= 2 && activeGuidePoints.every(p => p && typeof p.x === 'number' && !isNaN(p.x)) && t > 0.02) {
-      try {
-        // Số lớp khác nhau giữa các cơ quan nên bộ đệm phải được cấp lại theo số điểm
-        this.stomachGuideLine.geometry.dispose();
-        this.stomachGuideLine.geometry = new THREE.BufferGeometry().setFromPoints(activeGuidePoints);
-        this.stomachGuideLine.material.color.setHex(activeGuideColor);
-        this.stomachGuideLine.computeLineDistances();
-        this.stomachGuideLine.visible = true;
-      } catch (err) {
-        this.stomachGuideLine.visible = false;
-      }
-    } else {
-      this.stomachGuideLine.visible = false;
+  /** Nhãn của mức tách hiện tại: { text, world, isShown, layerId?, organId? } */
+  labels(recordId, isCut, t) {
+    const plan = this._plan(recordId, isCut);
+    if (plan.isLayered) {
+      // Hai lớp ngoài cùng và trong cùng được giữ chỗ trước, khi chật thì lớp giữa nhường
+      const { pieces } = plan;
+      return [pieces.at(-1), ...pieces.slice(0, -1)].map(({ label, layerId, step }) => ({
+        text: label, layerId,
+        isShown: t >= LAYER_LABEL_FROM,
+        world: new THREE.Vector3(plan.center.x, plan.bottom, plan.center.z).addScaledVector(step, t)
+          .multiplyScalar(this.masterRoot.scale.x).add(this.masterRoot.position)
+      }));
     }
+    const { labels, angle } = plan;
+    return labels.map(label => ({
+      ...label,
+      isShown: t >= label.after,
+      world: this._toRoot(label.at, angle).multiplyScalar(this.masterRoot.scale.x).add(this.masterRoot.position)
+    }));
   }
 
   stopAnimation() {
-    if (this._animFrameId) {
-      cancelAnimationFrame(this._animFrameId);
-      this._animFrameId = null;
-    }
+    if (this._animFrameId) cancelAnimationFrame(this._animFrameId);
+    this._animFrameId = null;
   }
 
-  /**
-   * Smoothly animates explosion factor from current value to target (0 or 1).
-   */
-  animateExplodeTo(dissectionVM, targetFactor, durationMs = 650) {
-    if (this._animFrameId) {
-      cancelAnimationFrame(this._animFrameId);
-      this._animFrameId = null;
-    }
-
-    const startFactor = dissectionVM.state.explodeFactor || 0;
-    const delta = targetFactor - startFactor;
-    if (Math.abs(delta) < 0.005) {
-      dissectionVM.setExplodeFactor(targetFactor);
-      return;
-    }
-
+  /** Chạy mức tách tới `target` rồi dừng. */
+  animateExplodeTo(dissectionVM, target, durationMs = 1100) {
+    this.stopAnimation();
+    const from = dissectionVM.state.explodeFactor || 0;
     const startTime = performance.now();
-    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
-
     const step = (now) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / durationMs);
-      const eased = easeOutCubic(progress);
-      dissectionVM.setExplodeFactor(startFactor + delta * eased);
-
-      if (progress < 1) {
-        this._animFrameId = requestAnimationFrame(step);
-      } else {
-        this._animFrameId = null;
-      }
+      const progress = THREE.MathUtils.clamp((now - startTime) / durationMs, 0, 1);
+      this._animFrameId = progress < 1 ? requestAnimationFrame(step) : null;
+      dissectionVM.setExplodeFactor(THREE.MathUtils.lerp(from, target, 1 - (1 - progress) ** 2));
     };
-
     this._animFrameId = requestAnimationFrame(step);
   }
 }

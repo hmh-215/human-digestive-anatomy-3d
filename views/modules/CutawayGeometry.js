@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /**
  * CutawayGeometry.js
  * Dựng mặt cắt dọc 50% bằng hình học thật thay cho shader `discard`:
- *   1. computeTubeCutField(): trường khoảng cách có dấu tới mặt phẳng cắt, bám theo trục lòng ống.
+ *   1. measureTubes(): đo ống theo trục lòng ống; computeTubeCutField(): khoảng cách có dấu tới mặt cắt.
  *   2. buildCutTopology():    cắt tam giác theo đường đẳng trị 0 (một lần cho mỗi cơ quan).
  *   3. buildCutLayerGeometry(): áp cấu trúc đã cắt cho từng lớp mô học, kèm mặt cắt đặc
  *      có bề dày đúng bằng khoảng cách tới lớp kế trong.
@@ -111,25 +111,40 @@ export function gaussianSmooth(data, stride, weights, sigma) {
   return out;
 }
 
+/** Đỉnh trùng vị trí dùng chung một số, để các đoạn lưới chạm mép nhau được đo như một ống liền. */
+function weldCoincident(pos, count) {
+  const first = new Map();
+  return Uint32Array.from({ length: count }, (_, v) => {
+    const key = `${Math.round(pos[v * 3] * 500)},${Math.round(pos[v * 3 + 1] * 500)},${Math.round(pos[v * 3 + 2] * 500)}`;
+    if (!first.has(key)) first.set(key, v);
+    return first.get(key);
+  });
+}
+
 /**
- * Trường cắt dọc cho cơ quan hình ống. Mỗi quai được cắt đôi theo trục lòng ống của chính nó,
- * nên các quai chồng lên nhau khi nhìn từ trước (ruột non, góc đại tràng) không ảnh hưởng lẫn nhau.
+ * Đo lưới hình ống theo trục lòng ống của chính nó, mỗi mảnh lưới rời một trục.
  *
- * @param {Float32Array} [jointMidZ] Chỉ dùng cho đại tràng (ghép từ nhiều đoạn lưới rời): cắt theo mặt
- *   phẳng đứng ngang, và ở hai đầu mỗi đoạn chuyển dần sang giá trị Z giữa chung này để chỗ nối liền mạch.
+ * @returns {{ along: Float32Array, toViewer: Float32Array, toSide: Float32Array, radial: Float32Array, dist: Float64Array, tubes: object[] }}
+ *   Theo từng đỉnh, đơn vị cm: `along` vị trí dọc trục tính từ một đầu; `toViewer`, `toSide` khoảng cách
+ *   tới trục theo hướng về người xem và theo hướng ngang; `radial` véc tơ từ trục tới đỉnh.
+ *   `dist` là khoảng cách trên bề mặt từ đầu ống; `tubes` liệt kê đỉnh, chiều dài và bán kính của từng mảnh.
  */
-export function computeTubeCutField(posAttr, indexAttr, jointMidZ = null) {
+export function measureTubes(posAttr, indexAttr) {
   const pos = posAttr.array;
-  const index = indexAttr.array;
   const count = posAttr.count;
-  const field = new Float32Array(count);
+  const alias = weldCoincident(pos, count);
+  const index = indexAttr.array.map(v => alias[v]);
+  const along = new Float32Array(count);
+  const toViewer = new Float32Array(count);
+  const toSide = new Float32Array(count);
+  const radial = new Float32Array(count * 3);
   const adj = buildAdjacency(pos, index, count);
   const dist = new Float64Array(count).fill(Infinity);
   const component = new Int32Array(count).fill(-1);
   const comps = [];
 
   for (let seed = 0; seed < count; seed++) {
-    if (component[seed] !== -1) continue;
+    if (component[seed] !== -1 || alias[seed] !== seed) continue;
     const first = [];
     const end = geodesicFrom([seed], adj, dist, first);
     first.forEach(v => { dist[v] = Infinity; });
@@ -151,9 +166,11 @@ export function computeTubeCutField(posAttr, indexAttr, jointMidZ = null) {
     comp.tris.push(t);
   }
 
-  comps.forEach(({ verts, length, area, tris }) => {
+  comps.forEach((comp) => {
+    const { verts, length, area, tris } = comp;
+    comp.radius = 0;
     if (length < 1e-6 || tris.length === 0) return;
-    const radius = area / (2 * Math.PI * length);
+    const radius = comp.radius = area / (2 * Math.PI * length);
     const bins = Math.max(4, Math.min(4000, Math.ceil(length / (radius * 0.35))));
     const step = length / bins;
 
@@ -200,7 +217,7 @@ export function computeTubeCutField(posAttr, indexAttr, jointMidZ = null) {
     verts.forEach(v => {
       const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
       const guess = Math.min(bins - 1, Math.floor(dist[v] / step));
-      let best = Infinity, value = 0;
+      let best = Infinity;
       for (let i = Math.max(0, guess - reach); i <= Math.min(bins - 2, guess + reach); i++) {
         const p = i * 3, q = p + 3;
         const dx = axis[q] - axis[p], dy = axis[q + 1] - axis[p + 1], dz = axis[q + 2] - axis[p + 2];
@@ -210,21 +227,109 @@ export function computeTubeCutField(posAttr, indexAttr, jointMidZ = null) {
         const d2 = rx * rx + ry * ry + rz * rz;
         if (d2 < best) {
           best = d2;
-          value = jointMidZ ? rz : rx * (smoothDirs[p] * (1 - u) + smoothDirs[q] * u)
-                + ry * (smoothDirs[p + 1] * (1 - u) + smoothDirs[q + 1] * u)
-                + rz * (smoothDirs[p + 2] * (1 - u) + smoothDirs[q + 2] * u);
+          const ox = smoothDirs[p] * (1 - u) + smoothDirs[q] * u;
+          const oy = smoothDirs[p + 1] * (1 - u) + smoothDirs[q + 1] * u;
+          const oz = smoothDirs[p + 2] * (1 - u) + smoothDirs[q + 2] * u;
+          const l = Math.sqrt(l2);
+          along[v] = (i + 0.5 + u) * step;
+          radial[v * 3] = rx; radial[v * 3 + 1] = ry; radial[v * 3 + 2] = rz;
+          toViewer[v] = rx * ox + ry * oy + rz * oz;
+          toSide[v] = (rx * (dy * oz - dz * oy) + ry * (dz * ox - dx * oz) + rz * (dx * oy - dy * ox)) / l;
         }
       }
-      if (jointMidZ) {
-        const endDistance = Math.min(dist[v], length - dist[v]);
-        const w = 1 - THREE.MathUtils.smoothstep(endDistance, radius * 1.5, radius * 4);
-        value += (z - jointMidZ[v] - value) * w;
-      }
-      field[v] = value;
     });
   });
 
+  alias.forEach((source, v) => {
+    if (source === v) return;
+    along[v] = along[source];
+    toViewer[v] = toViewer[source];
+    toSide[v] = toSide[source];
+    dist[v] = dist[source];
+    radial.copyWithin(v * 3, source * 3, source * 3 + 3);
+    comps[component[source]].verts.push(v);
+  });
+
+  return { along, toViewer, toSide, radial, tubes: comps.map(({ verts, length, radius }) => ({ verts, length, radius })), dist };
+}
+
+/**
+ * Trường cắt dọc cho cơ quan hình ống. Mỗi quai được cắt đôi theo trục lòng ống của chính nó,
+ * nên các quai chồng lên nhau khi nhìn từ trước (ruột non, góc đại tràng) không ảnh hưởng lẫn nhau.
+ *
+ * @param {object} measure Kết quả measureTubes()
+ * @param {THREE.BufferAttribute} posAttr
+ * @param {Float32Array} [jointMidZ] Chỉ dùng cho đại tràng, nơi trực tràng là một ống rời lồng vào đại tràng
+ *   sigma: ở hai đầu mỗi ống, mặt cắt chuyển dần sang giá trị Z giữa chung này để chỗ nối liền mạch.
+ */
+export function computeTubeCutField(measure, posAttr, jointMidZ = null) {
+  if (!jointMidZ) return measure.toViewer;
+  const field = measure.toViewer.slice();
+  measure.tubes.forEach(({ verts, length, radius }) => {
+    if (!radius) return;
+    verts.forEach(v => {
+      const endDistance = Math.min(measure.dist[v], length - measure.dist[v]);
+      const w = 1 - THREE.MathUtils.smoothstep(endDistance, radius * 1.5, radius * 4);
+      field[v] += (posAttr.getZ(v) - jointMidZ[v] - field[v]) * w;
+    });
+  });
   return field;
+}
+
+/**
+ * Ở góc gan và góc lách, đại tràng vừa rẽ ngang vừa đổi hướng trước sau. Cắt theo trục ống ở đó làm lộ một
+ * gờ thành ruột giữa lòng ống. Quanh hai góc này mặt cắt đi qua giữa lòng ống nằm trước nhất theo hướng nhìn.
+ *
+ * @param {Float32Array} field Kết quả computeTubeCutField(), được sửa tại chỗ
+ * @param {THREE.Vector3[]} corners Tâm chỗ nối ở mỗi góc
+ */
+export function levelCutAtCorners(field, posAttr, indexAttr, corners, near = 3, far = 5.5) {
+  const cell = 0.2;
+  const index = indexAttr.array;
+  const pos = posAttr.array;
+  corners.forEach((corner) => {
+    const size = Math.ceil(far * 2 / cell);
+    const x0 = corner.x - far, y0 = corner.y - far;
+    const hits = Array.from({ length: size * size }, () => []);
+    for (let t = 0; t < index.length; t += 3) {
+      const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3];
+      const minX = Math.min(pos[a], pos[b], pos[c]), maxX = Math.max(pos[a], pos[b], pos[c]);
+      const minY = Math.min(pos[a + 1], pos[b + 1], pos[c + 1]), maxY = Math.max(pos[a + 1], pos[b + 1], pos[c + 1]);
+      if (maxX < x0 || minX > x0 + 2 * far || maxY < y0 || minY > y0 + 2 * far) continue;
+      const area = (pos[b] - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[c] - pos[a]) * (pos[b + 1] - pos[a + 1]);
+      if (Math.abs(area) < 1e-9) continue;
+      for (let i = Math.max(0, Math.ceil((minX - x0) / cell)); i <= Math.min(size - 1, (maxX - x0) / cell); i++) {
+        for (let j = Math.max(0, Math.ceil((minY - y0) / cell)); j <= Math.min(size - 1, (maxY - y0) / cell); j++) {
+          const x = x0 + i * cell, y = y0 + j * cell;
+          const wb = ((x - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[c] - pos[a]) * (y - pos[a + 1])) / area;
+          const wc = ((pos[b] - pos[a]) * (y - pos[a + 1]) - (x - pos[a]) * (pos[b + 1] - pos[a + 1])) / area;
+          if (wb < 0 || wc < 0 || wb + wc > 1) continue;
+          hits[i * size + j].push(pos[a + 2] * (1 - wb - wc) + pos[b + 2] * wb + pos[c + 2] * wc);
+        }
+      }
+    }
+    // Giữa hai mặt trước nhất của từng tia nhìn, rồi làm mượt giữa các tia
+    const samples = [];
+    hits.forEach((z, id) => {
+      z.sort((p, q) => q - p);
+      const back = z.find(value => value < z[0] - 0.6);
+      if (back !== undefined) samples.push([x0 + Math.floor(id / size) * cell, y0 + (id % size) * cell, (z[0] + back) / 2]);
+    });
+    for (let v = 0; v < posAttr.count; v++) {
+      const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+      const w = 1 - THREE.MathUtils.smoothstep(Math.hypot(x - corner.x, y - corner.y, z - corner.z), near, far);
+      if (w <= 0) continue;
+      let sum = 0, weight = 0;
+      samples.forEach(([sx, sy, sz]) => {
+        const d2 = (sx - x) ** 2 + (sy - y) ** 2;
+        if (d2 > 2.5) return;
+        const k = Math.exp(-d2 / 0.32);
+        sum += k * sz;
+        weight += k;
+      });
+      if (weight > 0) field[v] += (z - sum / weight - field[v]) * w;
+    }
+  });
 }
 
 /** Chép giá trị trường từ đỉnh gần nhất của lưới nguồn (tra bằng lưới băm không gian). */
@@ -378,6 +483,10 @@ export function buildCutLayerGeometry(layerGeo, topology, thickness, insetNormal
   geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  if (caps) {
+    // Đánh dấu mặt cắt đặc để TissueShader lấy màu trung bình; lưới nguyên vẹn không có thuộc tính này nên bằng 0
+    geo.setAttribute('cutFace', new THREE.BufferAttribute(new Float32Array(total).fill(1, base + E), 1));
+  }
   geo.setIndex(new THREE.BufferAttribute(index, 1));
   // Giữ khung bao của cơ quan nguyên vẹn để tâm camera và đường dẫn không nhảy khi bật/tắt mặt cắt
   geo.boundingBox = layerGeo.boundingBox.clone();

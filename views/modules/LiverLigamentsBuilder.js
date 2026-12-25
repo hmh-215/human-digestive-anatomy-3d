@@ -156,8 +156,8 @@ export class LiverLigamentsBuilder {
       vietnameseName: 'Dây Chằng Liềm',
       latinName: 'Ligamentum Falciforme Hepatis',
       englishName: 'Falciform Ligament of Liver',
-      description: 'Nếp phúc mạc hình lưỡi liềm bám từ rãnh liên thùy mặt trước-trên của gan lên cơ hoành và thành bụng trước, phân chia hình thể ngoài gan thành thùy phải và thùy trái.',
-      clinicalNotes: 'Trong phẫu thuật nội soi ổ bụng, dây chằng liềm là mốc định vị đường giữa và là ranh giới phân tách thùy gan trái (HPT IV) khỏi thùy gan phải.',
+      description: 'Nếp phúc mạc hình lưỡi liềm đi từ mặt hoành của gan tới cơ hoành và phần thành bụng trước ở trên rốn, phân chia hình thể ngoài gan thành thùy phải và thùy trái.',
+      clinicalNotes: 'Trong phẫu thuật nội soi ổ bụng, dây chằng liềm là mốc định vị đường giữa và ngăn phân thùy II, III ở bên trái với phân thùy IV ở bên phải.',
       initialPos: falciformMesh.position.clone(),
       initialScale: falciformMesh.scale.clone(),
       couinaudAnchor: 'segment_IV'
@@ -410,7 +410,7 @@ export class LiverLigamentsBuilder {
       latinName: 'Ligamentum Venosum',
       englishName: 'Ligamentum Venosum',
       description: 'Dải sợi xơ nằm trong khe dây chằng tĩnh mạch ở mặt sau gan, là di tích thoái hóa của ống tĩnh mạch Arantius thời kỳ phôi thai.',
-      clinicalNotes: 'Là ranh giới phân cách Thùy đuôi (HPT I) ở bên phải với Thùy gan trái (HPT II) ở bên trái.',
+      clinicalNotes: 'Là ranh giới phân cách Thùy đuôi (phân thùy I) ở bên phải với Thùy gan trái (phân thùy II, III) ở bên trái.',
       initialPos: venosumMesh.position.clone(),
       initialScale: venosumMesh.scale.clone(),
       couinaudAnchor: 'segment_I'

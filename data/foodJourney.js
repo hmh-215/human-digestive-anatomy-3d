@@ -1,7 +1,8 @@
 /**
  * Nội dung chế độ Hành trình thức ăn: 9 chặng, mỗi chặng gồm vài bước.
  * Số liệu giải phẫu theo "Giải Phẫu Người", ĐH Y Hà Nội, NXB Y học 2006 (số trang in trên sách, ghi trong `page`).
- * Sinh lý, chuyển hóa và thời gian theo OpenStax Anatomy and Physiology, chương 23, mục 23.3 tới 23.7.
+ * Sinh lý, chuyển hóa và thời gian theo "Sinh lý học", ĐH Y Hà Nội, NXB Y học 2025, bài 11 (trang 228-264);
+ * chỗ sách không nêu thì theo OpenStax Anatomy and Physiology, chương 23, mục 23.3 tới 23.7.
  *
  * Mỗi bước:
  * - seconds: thời lượng đoạn hoạt hình ở tốc độ 1x, không phải thời gian thật
@@ -48,7 +49,7 @@ export const JOURNEY_STAGES = [
     id: 'pharynx',
     name: 'Hầu',
     organs: ['oral_cavity'],
-    realTime: 'Cả động tác nuốt khoảng 4-8 giây với thức ăn đặc',
+    realTime: 'Khoảng 1-2 giây',
     steps: [
       {
         id: 'close_airway', name: 'Đóng nắp thanh môn', seconds: 4, parts: ['epiglottis'],
@@ -67,7 +68,7 @@ export const JOURNEY_STAGES = [
     id: 'esophagus',
     name: 'Thực quản',
     organs: ['esophagus'],
-    realTime: 'Vài giây',
+    realTime: 'Khoảng 8-10 giây, ăn ở tư thế đứng khoảng 5-8 giây',
     page: '229-230',
     steps: [
       {
@@ -101,7 +102,7 @@ export const JOURNEY_STAGES = [
       {
         id: 'gastric_juice', name: 'Tiết dịch vị', seconds: 4.5, streams: ['gastric'],
         summary: 'Acid và pepsin bắt đầu cắt đạm.',
-        phenomenon: 'Tuyến ở niêm mạc tiết acid HCl làm môi trường rất chua, pH 1.5-3.5. Acid biến pepsinogen thành pepsin là dạng hoạt động. Lớp chất nhầy giàu bicarbonat bảo vệ thành dạ dày khỏi acid.',
+        phenomenon: 'Tuyến ở niêm mạc tiết acid HCl làm môi trường rất chua, dịch vị lúc mới tiết có pH khoảng 1. Acid biến pepsinogen thành pepsin là dạng hoạt động, làm việc mạnh nhất ở pH 2-3. Lớp chất nhầy giàu bicarbonat bảo vệ thành dạ dày khỏi acid.',
         changes: {
           protein: { form: 'Polypeptid', how: 'Pepsin cắt chuỗi đạm dài' },
           fat: { form: 'Một phần nhỏ thành acid béo', how: 'Lipase lưỡi và lipase dạ dày' }
@@ -225,7 +226,7 @@ export const JOURNEY_STAGES = [
       {
         id: 'absorb_water', name: 'Hút nước', seconds: 6.4,
         summary: 'Bướu đại tràng co để trộn bã và hút phần lớn nước còn lại.',
-        phenomenon: 'Các bướu đại tràng co khoảng 30 phút một lần, mỗi lần khoảng 1 phút, để trộn bã và đẩy sang bướu kế tiếp. Bã lỏng đặc dần lại.',
+        phenomenon: 'Mỗi lần co, các bướu đại tràng thắt mạnh dần trong khoảng 30 giây rồi giãn ra trong 60 giây, để trộn bã và đẩy sang bướu kế tiếp. Bã lỏng đặc dần lại.',
         absorption: 'Phần lớn nước còn lại được hút vào máu.',
         note: 'Đại tràng không tiết enzym tiêu hóa.'
       },
@@ -236,12 +237,12 @@ export const JOURNEY_STAGES = [
         changes: {
           fiber: { form: 'Một phần thành khí', how: 'Vi khuẩn đại tràng lên men' }
         },
-        absorption: 'Vi khuẩn tạo biotin, acid pantothenic và vitamin K. Một phần được hấp thu ở đại tràng.'
+        absorption: 'Vi khuẩn tạo vitamin K, B12, thiamin và riboflavin. Một phần được hấp thu ở đại tràng.'
       },
       {
         id: 'mass_movement', name: 'Sóng lớn đẩy phân', seconds: 4.8,
-        summary: 'Mỗi ngày 3-4 lần, một sóng lớn đẩy phân về phía trực tràng.',
-        phenomenon: 'Mỗi ngày 3-4 lần, thường trong hoặc ngay sau bữa ăn, một sóng co mạnh bắt đầu từ đại tràng ngang đẩy cả khối phân về phía trực tràng.',
+        summary: 'Mỗi ngày một vài đợt, sóng lớn đẩy phân về phía trực tràng.',
+        phenomenon: 'Sóng co mạnh bắt đầu từ đại tràng ngang, ép phân thành khối và đẩy về phía trực tràng. Mỗi đợt kéo dài 10-30 phút, nửa ngày tới một ngày mới có lại, và mạnh hơn sau bữa ăn.',
         note: 'Phân gồm bã không tiêu hóa được, vi khuẩn, tế bào niêm mạc bong ra, muối vô cơ và nước.'
       }
     ]
